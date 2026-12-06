@@ -1978,7 +1978,7 @@ function renderZhuanxiang() {
       catParam = 'zhuanxiang-laoxiang';
     } else if (currentSub === 'xiangcun') {
       list = COLLEGES.filter(c => c.plan2026RuralDoctor > 0 && !c.stoppedEnrollment);
-      tipText = '下列院校2026年招收乡村医生定向培养计划生，签订定向协议。';
+      tipText = '下列院校2026年招收乡村医生定向培养计划生，签订定向协议。注：2027年省教育厅分类考试通知的专项计划仅含退役军人、革命老区两项，乡村医生已不再列入。';
       planField = 'plan2026RuralDoctor';
       planLabel = '乡村医生';
       catParam = 'zhuanxiang-xiangcun';
