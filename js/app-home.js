@@ -131,7 +131,14 @@ function renderFooter() {
   // 非盈利 / 永久免费 标识（全站每页可见）
   const free = document.createElement('div');
   free.className = 'free-flag';
-  free.textContent = '本站为非盈利性质 · 永久免费';
+  free.textContent = '本站为非盈利性质 · 永久免费 · 不代报名';
+
+  // 防诈骗声明（页脚常驻；仿站冒名是本站面临的最现实风险）
+  const anti = document.createElement('div');
+  anti.className = 'foot-anti';
+  anti.innerHTML = '唯一官方地址：<b>heyanxingyan.github.io/anhui-danzhao</b><br>'
+    + '本站不向考生收取任何费用、不代报名、无「内部指标」、不承诺录取。'
+    + '凡以本平台名义收费、代办、包过的，均为假冒。';
 
   // 署名水印
   const foot = document.createElement('div');
@@ -139,8 +146,13 @@ function renderFooter() {
   foot.textContent = '抖音@星焉 整理制作';
 
   const bar = document.querySelector('.tabbar');
-  if (bar) { page.insertBefore(nav, bar); page.insertBefore(free, bar); page.insertBefore(foot, bar); }
-  else { page.appendChild(nav); page.appendChild(free); page.appendChild(foot); }
+  if (bar) {
+    page.insertBefore(nav, bar); page.insertBefore(free, bar);
+    page.insertBefore(anti, bar); page.insertBefore(foot, bar);
+  } else {
+    page.appendChild(nav); page.appendChild(free);
+    page.appendChild(anti); page.appendChild(foot);
+  }
 }
 
 function renderIndex() {

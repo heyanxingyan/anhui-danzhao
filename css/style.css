@@ -2155,6 +2155,21 @@ body[data-page="compare"] .navbar {
   padding: 12px 12px 0;
 }
 
+/* 防诈骗声明（页脚，每页可见） */
+.foot-anti {
+  margin: 6px 14px 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #fff8e6;
+  border: 1px solid #f5e0a8;
+  color: #8a6d1f;
+  font-size: 11px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.foot-anti b { color: #b8860b; }
+
 /* 首页备考卡内「查看完整时间轴」入口 */
 .prep-more {
   display: inline-block;
