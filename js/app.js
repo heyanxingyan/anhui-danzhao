@@ -60,8 +60,10 @@ function withECharts(cb) {
 // 说明：2026-10 起剔除了早期估算生成的 minScore2024/minScore2025（与官方分全面冲突），
 // 所以这里不再回退到那两个字段——查不到就如实说「待查证」，不猜。
 function scoreLabel(c) {
-  if (c.minScore2026 != null) return '2026最低 ' + c.minScore2026 + ' 分';
-  return '分数待查证';
+  const lines = [];
+  if (!c.isDuikouBenke && Number.isFinite(c.minScore2026)) lines.push('普高 ' + c.minScore2026);
+  if (Number.isFinite(c.minScore2026Zhongzhi)) lines.push((c.isDuikouBenke ? '对口本科 ' : '中职 ') + c.minScore2026Zhongzhi);
+  return lines.length ? '2026 校级最低分 · ' + lines.join(' / ') : '校级最低分待查证';
 }
 
 // ========== 底部 Tab 导航渲染 ==========
@@ -194,7 +196,15 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   if (handlers[page]) handlers[page]();
-  applyPrepStatus();
+  if (document.querySelector('[data-prep-badge], [data-prep-reg-flag], [data-prep-reg-hint]')) {
+    applyPrepStatus();
+    document.addEventListener('visibilitychange', applyPrepStatus);
+    window.addEventListener('pageshow', applyPrepStatus);
+    setTimeout(() => {
+      applyPrepStatus();
+      setInterval(applyPrepStatus, 60000);
+    }, 60000 - Date.now() % 60000);
+  }
   renderFooter();
 });
 
@@ -221,13 +231,13 @@ function prepRegState(now) {
     const hours = Math.max(1, Math.ceil((PREP_REG_START - t) / 3600000));
     return { key: 'before', label: '即将开始', hint: (days >= 1 ? `距开始 ${days} 天` : `距开始 ${hours} 小时`) + ' · 缴费截止1月24日17:00' };
   }
-  if (t <= PREP_REG_END) {
+  if (t < PREP_REG_END) {
     const ms = PREP_REG_END - t;
     const days = Math.floor(ms / 86400000);
     const hours = Math.max(1, Math.ceil(ms / 3600000));
     return { key: 'open', label: '报名进行中', hint: (days >= 1 ? `报名剩余 ${days} 天` : `报名剩余 ${hours} 小时`) + ' · 缴费截止1月24日17:00' };
   }
-  return { key: 'closed', label: '报名已截止', hint: '报名已结束' };
+  return { key: 'closed', label: '报名已截止', hint: t < Date.parse('2027-01-24T17:00:00+08:00') ? '已报名请及时缴费' : '报名及缴费已结束' };
 }
 
 function applyPrepStatus() {
@@ -2301,30 +2311,6 @@ function renderRanking() {
 /* ============================================================
  * 11. 院校对比页
  * ============================================================ */
-/* 把 score2026 那段"说明性长文"压成一个能在手机上看的短结论。
- * 该字段全站 94 条都是段落（无一是纯数字），直接塞进表格会让一行高到 1000px 以上。
- * 返回值: { text: 主显示, tag: 来源标签, full: 原文(用于 title 提示) }
- */
-function compactScore2026(c) {
-  const raw = String(c.score2026 || '').trim();
-  if (!raw) return { text: '待公布', tag: '', full: '' };
-  // 来源标签
-  let tag = '';
-  const tagMatch = raw.match(/^【([^】]+)】/);
-  if (tagMatch) {
-    const t = tagMatch[1];
-    tag = /未公布|待核|估算/.test(t) ? '未公布' : t.slice(0, 8);
-  }
-  // 优先取"校考合格线"这类明确数值
-  const xiao = raw.match(/校考合格线[^。；]*?(\d{2,3})\s*分/);
-  if (xiao) return { text: xiao[1] + ' 分', tag: '校考线', full: raw };
-  // 其次任意"普高/中职…N分"
-  const any = raw.match(/(?:普高|中职|职业适应性|职业技能)[^。；0-9]{0,10}?(\d{2,3})\s*分/);
-  if (any) return { text: any[1] + ' 分', tag: tag || '参考', full: raw };
-  // 没有数字就只给短标签，绝不放长文
-  return { text: tag || '未公布', tag: '', full: raw };
-}
-
 /* 按入口赛道过滤分数长文本：逐句（。；分隔）检查，
  * 高中入口去掉只讲中职的句子，中职入口去掉只讲普高/高中的句子；
  * 同时提到两条赛道的句子（如"普高/中职均未公布"）保留，否则语义会断。
@@ -2861,10 +2847,10 @@ function renderCompare() {
     return arr.length ? arr.join(' · ') : '';
   };
 
-  const scoreCell = (c) => {
-    const s = compactScore2026(c);
-    const tag = s.tag ? `<span class="cmp-tag">${esc(s.tag)}</span>` : '';
-    return `<span class="cmp-scorebox"><span class="cmp-score">${esc(s.text)}</span>${tag}</span>`;
+  const scoreCell = (key) => (c) => {
+    if (Boolean(c.isDuikouBenke) !== (key === 'b')) return '不适用';
+    const line = predLine(c, key);
+    return line == null ? '待查证' : '<span class="cmp-score">' + line + ' 分</span>';
   };
 
   // 行定义：{ label, fn } —— fn 返回 HTML
@@ -2898,8 +2884,9 @@ function renderCompare() {
     {
       title: '2026 分数',
       rows: [
-        { label: '最低分', fn: scoreCell },
-        { label: '中职最低', fn: (c) => txt(c.minScore2026Zhongzhi, '未公布') },
+        { label: '普高最低', fn: scoreCell('g') },
+        { label: '中职高职最低', fn: scoreCell('z') },
+        { label: '对口本科最低', fn: scoreCell('b') },
         { label: '分数说明', fn: (c) => txt(c.score2026, '暂未查到官方公布分数') },
       ],
     },
@@ -3029,7 +3016,7 @@ function renderFavorites() {
   const copyBtn = document.getElementById('fav-copy-btn');
   if (copyBtn) {
     copyBtn.addEventListener('click', () => {
-      const lines = list.map((c, i) => `${i + 1}. ${c.name}（${c.city} · ${c.nature} · ${c.type}）${scoreLabel(c) !== '分数待查证' ? ' — ' + scoreLabel(c) : ''}`);
+      const lines = list.map((c, i) => `${i + 1}. ${c.name}（${c.city} · ${c.nature} · ${c.type}）${scoreLabel(c) !== '校级最低分待查证' ? ' — ' + scoreLabel(c) : ''}`);
       const text = `我收藏了 ${list.length} 所安徽单招院校：\n${lines.join('\n')}\n\n来源：https://heyanxingyan.github.io/anhui-danzhao/`;
       navigator.clipboard.writeText(text).then(() => toast('已复制到剪贴板')).catch(() => toast('复制失败，请手动复制'));
     });
@@ -3068,7 +3055,7 @@ const FAQ_LIST = [
   { q: '单招没被录取怎么办？', a: '单招未录取不影响后续普通高考，考生可继续参加6月普通高考及志愿填报。' },
   { q: '在哪里报名？什么时候报名？', a: '先完成2027年普通高考报名取得考生号；分类考试/对口招生报名时间为2027年1月19日10:00至1月23日17:00，报名网站 https://xgk.ahzsks.cn/ ，报名费60元，须在1月24日17:00前缴费，逾期视为放弃。报名阶段不填院校专业志愿；文化素质测试为2月28日9:00–11:30，志愿填报为3月6日10:00–3月9日17:00。' },
   { q: '民办院校和公办院校文凭一样吗？', a: '文凭均为国家承认的全日制学历，区别主要在学费（民办较高）与办学性质，毕业证效力相同。' },
-  { q: '如何选择适合自己的院校？', a: '建议综合参考：2026 各校最低分（本站分数页）、就业/专升本率、校考占比、有无面试、所在城市与专业，并用"分数推荐"按冲/稳/保梯度搭配。' }
+  { q: '如何选择适合自己的院校？', a: '建议综合参考：2026 各校最低分（本站分数页）、就业/专升本率、校考占比、有无面试、所在城市与专业，并用"分数推荐"按生源类别查找相近分数，再核对各校计分规则。' }
 ];
 
 function renderFaq() {
@@ -3093,81 +3080,47 @@ function renderFaq() {
 }
 
 /* ============================================================
- * 15. 分数推荐页（冲/稳/保）
+ * 15. 按生源类别查找相近的校级最低分
  * ============================================================ */
-/* 推荐用的参考线 = 2026 官方公布的最低录取分。
- * 历史上有一版估算出来的 minScore2024/minScore2025（与官方分全面冲突，已剔除），
- * 绝不能再拿它当推荐依据，也绝不为了凑数去估一个。
- * 返回 null 表示这所院校没有可比的官方分 —— 推荐页直接跳过，不排行。 */
-function predLine(c) {
-  if (c.minScore2026 != null && isFinite(c.minScore2026)) return Number(c.minScore2026);
-  return null;
+function predLine(c, key = 'g') {
+  if (c.stoppedEnrollment || Boolean(c.isDuikouBenke) !== (key === 'b')) return null;
+  const line = key === 'g' ? c.minScore2026 : c.minScore2026Zhongzhi;
+  return Number.isFinite(line) ? line : null;
 }
 
 function renderRecommend() {
   renderTabbar('index');
   const body = document.getElementById('rec-body');
-  const btn = document.getElementById('rec-btn');
   const input = document.getElementById('rec-score');
-
+  const track = document.getElementById('rec-track');
   function run() {
-    const s = Number(input.value);
-    if (!s || s < 0) { toast('请输入有效分数'); return; }
-
-    const chong = [], wen = [], bao = [];
-    COLLEGES.forEach(c => {
-      const line = predLine(c);
-      if (line == null) return;           // 没有官方分就不参与推荐
-      const diff = line - s; // 正：院校线高于考生分
-      if (diff >= 5 && diff <= 15) chong.push({ c, diff });
-      else if (Math.abs(diff) <= 5) wen.push({ c, diff });
-      else if (diff <= -5 && diff >= -15) bao.push({ c, diff });
-    });
-
-    function card(item, tone) {
-      const { c, diff } = item;
-      return `
-      <a href="college-detail.html?id=${c.id}" class="college-card" style="display:block">
-        <div class="head">
-          <div class="name">${c.name}</div>
-          <span class="score" style="color:${tone.color};font-weight:600">${compactScore2026(c).text}</span>
-        </div>
-        <div class="tags">
-          <span class="tag ${c.nature === '公办' ? 'tag-public' : 'tag-private'}">${c.nature}</span>
-          <span class="tag tag-type">${c.city}</span>
-        </div>
-        <div class="meta-row"><span>${tone.label}（线差 ${Math.abs(diff)} 分）</span></div>
-      </a>`;
-    }
-
-    const total = chong.length + wen.length + bao.length;
-    if (!total) {
-      // 全部院校都没有官方可查证的分数线时，别让用户看到三个空档位（像坏了）
-      body.innerHTML = `
-        <div class="empty" style="padding:40px 20px;text-align:center">
-          <div style="font-size:44px;margin-bottom:12px">📭</div>
-          <div style="font-size:16px;font-weight:600;margin-bottom:8px">暂无可比对的官方分数线</div>
-          <div style="font-size:13px;color:#8c8c8c;line-height:1.9">
-            分数推荐需要院校官方公布的录取最低分作参照。<br>
-            本站在持续从院校官网补充，未查到的院校一律留空，不用估算值代替。<br>
-            可先到<a href="score-trend.html" style="color:var(--primary)">2026 各校最低分</a>看已查明的院校。
-          </div>
-        </div>`;
+    const n = input.valueAsNumber;
+    if (!Number.isFinite(n) || !input.validity.valid) {
+      body.textContent = '请输入 0 至 1000 的查询分数，最多保留三位小数。';
       return;
     }
-
-    body.innerHTML = `
-      <div class="rec-group"><div class="rec-title" style="color:#ff4d4f">🔥 冲一冲（${chong.length}）</div>
-        ${chong.length ? chong.map(x => card(x, { color:'#ff4d4f', label:'冲刺' })).join('') : '<div class="note">本档暂无匹配院校</div>'}</div>
-      <div class="rec-group"><div class="rec-title" style="color:#1677ff">🎯 稳一稳（${wen.length}）</div>
-        ${wen.length ? wen.map(x => card(x, { color:'#1677ff', label:'稳妥' })).join('') : '<div class="note">本档暂无匹配院校</div>'}</div>
-      <div class="rec-group"><div class="rec-title" style="color:#52c41a">🛡️ 保一保（${bao.length}）</div>
-        ${bao.length ? bao.map(x => card(x, { color:'#52c41a', label:'保底' })).join('') : '<div class="note">本档暂无匹配院校</div>'}</div>
-      <div class="note" style="text-align:center">参照各校官方公布的最低录取分，梯度区间为±5/5-15分，仅供参考</div>`;
+    const key = track.value;
+    const label = track.selectedOptions[0].textContent;
+    const rows = [];
+    for (const c of COLLEGES) {
+      const line = predLine(c, key);
+      if (!Number.isFinite(line)) continue;
+      const diff = Math.round(line * 1000) - Math.round(n * 1000);
+      if (Math.abs(diff) <= 15000) rows.push({c,line,diff});
+    }
+    rows.sort((a,b) => Math.abs(a.diff) - Math.abs(b.diff));
+    body.innerHTML = '<div class="rec-group"><div class="rec-title">' + label + '（' + rows.length + '）</div>' +
+      (rows.map(({c,line,diff}) => {
+        const delta = diff === 0 ? '与输入分数相同' : '比输入分数' + (diff > 0 ? '高 ' : '低 ') + Math.abs(diff)/1000 + ' 分';
+        return '<a class="college-card" style="display:block" href="college-detail.html?id=' + c.id +
+          '"><div class="name">' + campusEsc(c.name) + '</div><div>2026 校级最低分 <b>' + line +
+          ' 分</b></div><div class="meta-row">' + delta + ' · ' + campusEsc(c.city) + ' · ' + campusEsc(c.nature) + '</div></a>';
+      }).join('') || '<div class="note">该类别已收录的校级最低分中，暂无相差 15 分以内的院校。可调整分数或查看<a href="score-trend.html">各校分数</a>。</div>') + '</div>';
   }
-
-  btn.addEventListener('click', run);
+  document.getElementById('rec-btn').addEventListener('click', run);
   input.addEventListener('keydown', e => { if (e.key === 'Enter') run(); });
+  input.addEventListener('input', () => { body.textContent = ''; });
+  track.addEventListener('change', () => { if (input.value) run(); else body.textContent = ''; });
 }
 
 /* ============================================================

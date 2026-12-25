@@ -7,7 +7,7 @@
  */
 'use strict';
 
-const CACHE = 'adz-20261225a';
+const CACHE = 'adz-20261225b';
 const NAV_TIMEOUT = 3000;
 const MAX_ENTRIES = 240;
 
@@ -48,18 +48,19 @@ self.addEventListener('fetch', (e) => {
       try {
         const net = fetch(req);
         const timeout = new Promise((_, rej) => setTimeout(() => rej(new Error('slow')), NAV_TIMEOUT));
-        const res = await Promise.race([net, timeout]);
+        const res = await Promise.race([net, timeout]).catch(async () => {
+          const cached = await cache.match(req, { ignoreSearch: true });
+          return cached || net;
+        });
         if (res && res.ok) {
           cache.put(req, res.clone()).catch(() => {});
           return res;
         }
-        throw new Error('bad status');
+        return res;
       } catch (err) {
         const hit = await cache.match(req, { ignoreSearch: true });
         if (hit) return hit;
-        const home = await cache.match('/anhui-danzhao/index.html');
-        if (home) return home;
-        throw err;
+        return new Response('<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>页面暂时无法加载</title><main style="padding:2rem;font:16px/1.7 sans-serif"><h2>页面暂时无法加载</h2><p>网络连接较慢或已断开，本页尚未缓存。请检查网络后重试。</p><a href="">重新加载</a>　<a href="./index.html">返回首页</a></main></html>', {status:503, headers:{'Content-Type':'text/html;charset=utf-8','Cache-Control':'no-store'}});
       }
     })());
     return;

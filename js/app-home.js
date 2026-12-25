@@ -55,13 +55,13 @@ function prepRegState(now) {
     const hours = Math.max(1, Math.ceil((PREP_REG_START - t) / 3600000));
     return { key: 'before', label: '即将开始', hint: (days >= 1 ? `距开始 ${days} 天` : `距开始 ${hours} 小时`) + ' · 缴费截止1月24日17:00' };
   }
-  if (t <= PREP_REG_END) {
+  if (t < PREP_REG_END) {
     const ms = PREP_REG_END - t;
     const days = Math.floor(ms / 86400000);
     const hours = Math.max(1, Math.ceil(ms / 3600000));
     return { key: 'open', label: '报名进行中', hint: (days >= 1 ? `报名剩余 ${days} 天` : `报名剩余 ${hours} 小时`) + ' · 缴费截止1月24日17:00' };
   }
-  return { key: 'closed', label: '报名已截止', hint: '报名已结束' };
+  return { key: 'closed', label: '报名已截止', hint: t < Date.parse('2027-01-24T17:00:00+08:00') ? '已报名请及时缴费' : '报名及缴费已结束' };
 }
 
 function applyPrepStatus() {
@@ -239,7 +239,15 @@ function renderIndex() {
 document.addEventListener('DOMContentLoaded', () => {
   if (document.body && document.body.dataset.page === 'index') {
     if (typeof renderIndex === 'function') renderIndex();
-    applyPrepStatus();
+    if (document.querySelector('[data-prep-badge], [data-prep-reg-flag], [data-prep-reg-hint]')) {
+      applyPrepStatus();
+      document.addEventListener('visibilitychange', applyPrepStatus);
+      window.addEventListener('pageshow', applyPrepStatus);
+      setTimeout(() => {
+        applyPrepStatus();
+        setInterval(applyPrepStatus, 60000);
+      }, 60000 - Date.now() % 60000);
+    }
     renderFooter();
     // 注意：initPrepCollapse() 已在 renderIndex() 内部调用，这里不要再调一次。
     // 重复调用会导致一次点击触发两次 setState（展开又立刻收起），

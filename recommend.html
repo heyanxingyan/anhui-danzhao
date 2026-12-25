@@ -5,8 +5,8 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>分数推荐 - 安徽单招信息查询</title>
-  <link rel="stylesheet" href="css/style.css?v=20261225a">
-  <script src="js/init.js?v=20261225a" defer></script>
+  <link rel="stylesheet" href="css/style.css?v=20261225b">
+  <script src="js/init.js?v=20261225b" defer></script>
 </head>
 <body data-page="recommend">
   <div class="page">
@@ -15,22 +15,30 @@
       <div class="title">分数推荐</div>
     </div>
 
+    <div style="padding:14px 12px 4px">
+      <label for="rec-track">生源类别</label>
+      <select id="rec-track" style="font:inherit;padding:6px;border-radius:8px">
+        <option value="g">普高 · 高职</option>
+        <option value="z">中职 · 高职</option>
+        <option value="b">中职 · 对口本科</option>
+      </select>
+    </div>
     <div class="search-bar">
       <span class="icon">🔢</span>
-      <input type="number" id="rec-score" placeholder="输入你的预估总分（如 230）" inputmode="numeric">
-      <button class="clear" id="rec-btn" style="display:block;color:var(--primary);font-weight:600">推荐</button>
+      <input type="number" id="rec-score" min="0" max="1000" step="0.001" aria-label="查询分数" placeholder="输入查询分数，如 230" inputmode="decimal">
+      <button class="clear" id="rec-btn" style="display:block;color:var(--primary);font-weight:600">查询</button>
     </div>
     <div style="padding:0 12px;font-size:11px;color:var(--text-light)">
-      💡 依据 2026 预测分数线（估算），按 冲(高5-15分) / 稳(±5分) / 保(低5-15分) 三档推荐，仅供参考。
+      按所选类别查找与输入分数相差不超过 15 分的 2026 年校级录取最低分。各校满分和折算规则不同，请点进院校核对计分方式。分差不能预测录取结果。
     </div>
 
-    <div id="rec-body"></div>
+    <div id="rec-body" aria-live="polite"></div>
 
     <div style="height:20px"></div>
     <div class="tabbar"></div>
   </div>
 
-  <script src="js/data-core.js?v=20261225a" defer></script>
-  <script src="js/app.js?v=20261225a" defer></script>
+  <script src="js/data-core.js?v=20261225b" defer></script>
+  <script src="js/app.js?v=20261225b" defer></script>
 </body>
 </html>
