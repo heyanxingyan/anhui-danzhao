@@ -199,20 +199,18 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 /* ============================================================
- * 高考报名状态 · 按当前时间自动判断
+ * 2027年分类考试/对口招生报名状态 · 按当前时间自动判断
  *
- * 报名窗口是省考试院公布的固定时段：
- *   2026-10-17 10:00 ~ 2026-10-21 17:00
- *   （安徽省教育厅 2026-10-14《金寨县启动2027年普通高考报名工作》
- *     「我省2027年普通高考网上报名时段为2026年10月17日10:00至10月21日17:00」）
+ * 报名窗口是省教育招生考试院2026-12-25发布的固定时段：
+ *   2027-01-19 10:00 ~ 2027-01-23 17:00（缴费截止 2027-01-24 17:00）
  *
  * 本站是纯静态站，如果把「报名进行中」写死进 HTML，10月21日一过就变成错信息。
  * 所以状态一律由这里按浏览器时间算，自动在
  *   即将开始 → 报名进行中（剩 N 天/小时） → 报名已截止
  * 之间切换；页面只留空容器和 data-* 标记，不再手写状态文字。
  * ============================================================ */
-const PREP_REG_START = Date.parse('2026-10-17T10:00:00+08:00');
-const PREP_REG_END = Date.parse('2026-10-21T17:00:00+08:00');
+const PREP_REG_START = Date.parse('2027-01-19T10:00:00+08:00');
+const PREP_REG_END = Date.parse('2027-01-23T17:00:00+08:00');
 
 function prepRegState(now) {
   const t = now == null ? Date.now() : now;
@@ -221,21 +219,21 @@ function prepRegState(now) {
   if (t < PREP_REG_START) {
     const days = Math.floor((PREP_REG_START - t) / 86400000);
     const hours = Math.max(1, Math.ceil((PREP_REG_START - t) / 3600000));
-    return { key: 'before', label: '即将开始', hint: days >= 1 ? `距开始 ${days} 天` : `距开始 ${hours} 小时` };
+    return { key: 'before', label: '即将开始', hint: (days >= 1 ? `距开始 ${days} 天` : `距开始 ${hours} 小时`) + ' · 缴费截止1月24日17:00' };
   }
   if (t <= PREP_REG_END) {
     const ms = PREP_REG_END - t;
     const days = Math.floor(ms / 86400000);
     const hours = Math.max(1, Math.ceil(ms / 3600000));
-    return { key: 'open', label: '报名进行中', hint: days >= 1 ? `剩余 ${days} 天` : `剩余 ${hours} 小时` };
+    return { key: 'open', label: '报名进行中', hint: (days >= 1 ? `报名剩余 ${days} 天` : `报名剩余 ${hours} 小时`) + ' · 缴费截止1月24日17:00' };
   }
-  return { key: 'closed', label: '报名已截止', hint: '已结束' };
+  return { key: 'closed', label: '报名已截止', hint: '报名已结束' };
 }
 
 function applyPrepStatus() {
   const st = prepRegState();
   document.querySelectorAll('[data-prep-badge]').forEach((el) => {
-    el.textContent = st.key === 'open' ? '高考报名进行中' : (st.key === 'before' ? '备考已启动' : '高考报名已截止');
+    el.textContent = st.key === 'open' ? '单招报名进行中' : (st.key === 'before' ? '2027单招即将报名' : '单招报名已截止');
     el.classList.toggle('is-live', st.key === 'open');
     el.classList.toggle('is-closed', st.key === 'closed');
   });
@@ -3068,7 +3066,7 @@ const FAQ_LIST = [
   { q: '退役军人、脱贫家庭考生有什么政策？', a: '可报考"专项计划"，单独划线、单独排队录取，不占用普通计划名额，具体资格条件以安徽省教育招生考试院公布为准。' },
   { q: '本站的分数线是官方公布的吗？', a: '本站的录取最低分只收录院校官网、安徽省教育招生考试院页面上可查证的数字，每条都附来源链接与原文摘录；查不到的院校显示「待查证」，不提供估算分数。2026年数据供2027考生参考，实际录取分以官方最新公布为准。' },
   { q: '单招没被录取怎么办？', a: '单招未录取不影响后续普通高考，考生可继续参加6月普通高考及志愿填报。' },
-  { q: '在哪里报名？什么时候报名？', a: '高考报名网站为 gkbm.ahzsks.cn，2027年高考报名时间为2026年10月17日10:00至21日17:00（官方已公布）。单招报名预计2027年1月下旬，文化测试预计2027年3月上旬，具体以安徽省教育招生考试院最新通知为准。' },
+  { q: '在哪里报名？什么时候报名？', a: '先完成2027年普通高考报名取得考生号；分类考试/对口招生报名时间为2027年1月19日10:00至1月23日17:00，报名网站 https://xgk.ahzsks.cn/ ，报名费60元，须在1月24日17:00前缴费，逾期视为放弃。报名阶段不填院校专业志愿；文化素质测试为2月28日9:00–11:30，志愿填报为3月6日10:00–3月9日17:00。' },
   { q: '民办院校和公办院校文凭一样吗？', a: '文凭均为国家承认的全日制学历，区别主要在学费（民办较高）与办学性质，毕业证效力相同。' },
   { q: '如何选择适合自己的院校？', a: '建议综合参考：2026 各校最低分（本站分数页）、就业/专升本率、校考占比、有无面试、所在城市与专业，并用"分数推荐"按冲/稳/保梯度搭配。' }
 ];

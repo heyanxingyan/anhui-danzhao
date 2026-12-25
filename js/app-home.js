@@ -42,9 +42,9 @@ function renderTabbar(activeKey) {
   `).join('');
 }
 
-const PREP_REG_START = Date.parse('2026-10-17T10:00:00+08:00');
+const PREP_REG_START = Date.parse('2027-01-19T10:00:00+08:00');
 
-const PREP_REG_END = Date.parse('2026-10-21T17:00:00+08:00');
+const PREP_REG_END = Date.parse('2027-01-23T17:00:00+08:00');
 
 function prepRegState(now) {
   const t = now == null ? Date.now() : now;
@@ -53,21 +53,21 @@ function prepRegState(now) {
   if (t < PREP_REG_START) {
     const days = Math.floor((PREP_REG_START - t) / 86400000);
     const hours = Math.max(1, Math.ceil((PREP_REG_START - t) / 3600000));
-    return { key: 'before', label: '即将开始', hint: days >= 1 ? `距开始 ${days} 天` : `距开始 ${hours} 小时` };
+    return { key: 'before', label: '即将开始', hint: (days >= 1 ? `距开始 ${days} 天` : `距开始 ${hours} 小时`) + ' · 缴费截止1月24日17:00' };
   }
   if (t <= PREP_REG_END) {
     const ms = PREP_REG_END - t;
     const days = Math.floor(ms / 86400000);
     const hours = Math.max(1, Math.ceil(ms / 3600000));
-    return { key: 'open', label: '报名进行中', hint: days >= 1 ? `剩余 ${days} 天` : `剩余 ${hours} 小时` };
+    return { key: 'open', label: '报名进行中', hint: (days >= 1 ? `报名剩余 ${days} 天` : `报名剩余 ${hours} 小时`) + ' · 缴费截止1月24日17:00' };
   }
-  return { key: 'closed', label: '报名已截止', hint: '已结束' };
+  return { key: 'closed', label: '报名已截止', hint: '报名已结束' };
 }
 
 function applyPrepStatus() {
   const st = prepRegState();
   document.querySelectorAll('[data-prep-badge]').forEach((el) => {
-    el.textContent = st.key === 'open' ? '高考报名进行中' : (st.key === 'before' ? '备考已启动' : '高考报名已截止');
+    el.textContent = st.key === 'open' ? '单招报名进行中' : (st.key === 'before' ? '2027单招即将报名' : '单招报名已截止');
     el.classList.toggle('is-live', st.key === 'open');
     el.classList.toggle('is-closed', st.key === 'closed');
   });

@@ -2,7 +2,7 @@
 
  * 安徽单招信息查询 - 院校数据（94条 · 2027备考版）
 
- * 面向2027届考生：高考报名2026.10.17-21（官方已公布），单招时间参考2026年预估
+ * 面向2027届考生：高考报名2026.10.17-21；2027年分类考试报名2027.1.19-23（官方）
 
  * 真实：院校名单/名称/城市/性质/类型/官网（安徽省教育招生考试院）
 
@@ -23,7 +23,7 @@
 
  * 2026年招生计划和录取分数为历史参考数据，2027年招生章程预计2027年3月公布
 
- * 估算并标注：部分院校分数/计划/规则/面试/专业/地址为合理估算，页面已注明来源
+ * 数据口径：2026年分数只收录官方可查证数字；未查证字段明确标为待查证
 
  * ============================================================ */
 
@@ -33,13 +33,13 @@ const CATEGORIES = {
 
   zhongzhi:{key:'zhongzhi',name:'中职起点',icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7"/></svg>',desc:'面向中职毕业生，含中职专科与对口本科两条通道',condition:'已参加安徽省2027年普通高考报名的中职毕业生（含技工学校）',subjects:'文化素质测试（语数英，省统考）+ 职业技能考试',rule:'职业技能考试含专业能力测试（笔试）+技术技能测试（操作），按对口类别由招生院校组织；对口本科单独划线、单独录取。职业技能考评成绩占比原则上不低于总成绩50%。'},
 
-  zhuanxiang:{key:'zhuanxiang',name:'专项计划',icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2.8 2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.3 1.2-6.5L2.5 9.7l6.6-.9z"/></svg>',desc:'面向退役军人、革命老区建档立卡、乡村医生定向培养等专项考生，单独划线单独录取',condition:'符合条件的退役军人、革命老区建档立卡考生、乡村医生定向培养等专项报考人员',subjects:'与对应生源类别一致，单独划线',rule:'退役军人免文化素质测试；单独排队、单独录取，不占用普通计划名额。'}
+  zhuanxiang:{key:'zhuanxiang',name:'专项计划',icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2.8 2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.3 1.2-6.5L2.5 9.7l6.6-.9z"/></svg>',desc:'2027年面向退役军人、革命老区建档立卡专项考生，单列计划单独录取',condition:'符合条件的退役军人、革命老区建档立卡专项报考人员',subjects:'与对应生源类别一致，单独划线',rule:'退役军人专项免文化素质测试；单列计划、单独考试、单独录取。'}
 
 };
 
 const BANNERS = [
 
-  {id:1,title:'2027安徽单招备考启动',sub:'高考报名10月17日10:00–21日17:00 · 分类考试预计1月下旬报名',bg:'linear-gradient(135deg,#2e5bff,#5f83ff)',link:'guide.html'},
+  {id:1,title:'2027安徽单招报名通知已发布',sub:'1月19日10:00–23日17:00报名 · 2月28日文化素质测试 · 3月6日填志愿',bg:'linear-gradient(135deg,#2e5bff,#5f83ff)',link:'guide.html'},
 
   {id:2,title:'对口本科 22 所院校招生',sub:'100 个专业 · 计划 6181 人（2026年）',bg:'linear-gradient(135deg,#6d5df6,#9d8cff)',link:'zhongzhi.html?tab=benke'},
 
@@ -519,4 +519,3 @@ function get2026Fee(category, isPrivate){if(isPrivate)return null;const artCats=
   });
 
 })();
-
