@@ -5,9 +5,9 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>成绩折算与专业分数 - 安徽单招信息查询</title>
-  <link rel="stylesheet" href="css/style.css?v=20261225c">
+  <link rel="stylesheet" href="css/style.css?v=20261225d">
   
-  <script src="js/init.js?v=20261225c" defer></script>
+  <script src="js/init.js?v=20261225d" defer></script>
 </head>
 <body data-page="probability">
   <div class="page">
@@ -101,9 +101,9 @@
     <div class="tabbar"></div>
   </div>
 
-  <script src="js/data-probability.js?v=20261225c" defer></script>
-  <script src="js/score-formula.js?v=20261225c" defer></script>
-  <script src="js/app.js?v=20261225c" defer></script>
+  <script src="js/data-probability.js?v=20261225d" defer></script>
+  <script src="js/score-formula.js?v=20261225d" defer></script>
+  <script src="js/app.js?v=20261225d" defer></script>
   <script>
     let currentProbType = 'gaozhong';
     let schoolList = [];
@@ -277,19 +277,22 @@
       const totalScore = calcTotalScore(college, culture, examScore);
       
       const z = currentProbType === 'zhongzhi';
-      const ms = z ? major.score2026Zhongzhi : major.score2026Gaozhong;
+      const ms = college.scorePending ? null : (z ? major.score2026Zhongzhi : major.score2026Gaozhong);
       const pre = typeof ms === 'number' ? ms : ms?.pre;
       const fmt = n => Number.isFinite(n) && n > 0 ? n + ' 分' : '待查证';
       const show = (id, value) => document.getElementById(id).textContent = value;
-      const formula = SCORE_FORMULA[college.id];
-      const total = Number.isFinite(totalScore) && formula?.risk === 'ok' ? Number(totalScore.toFixed(2)) + ' 分' : '待核';
+      const formula = ruleOf(college);
+      const total = Number.isFinite(totalScore) && formula?._risk === 'ok' && !(college.id === 63 && z) ? Number(totalScore.toFixed(2)) + ' 分' : '待核';
       show('prob-percent', total);
       show('prob-desc', college.name + ' · ' + major.name + (z ? '（中职）' : '（普高）'));
       show('pr-your-score', total);
       show('pr-est-line', fmt(pre));
+      const status = document.getElementById('scale-conflict-box');
+      status.textContent = college.scoreScope || '';
+      status.style.display = college.scoreScope ? 'block' : 'none';
       show('pr-120-line', fmt(ms?.dibu));
       show('pr-plan', (z ? major.plan2026Zhongzhi : major.plan2026Gaozhong) + ' 人');
-      show('pr-calc-rule', getCalcRuleText(college));
+      show('pr-calc-rule', total === '待核' ? '计分规则待核' : getCalcRuleText(college));
       const a = document.createElement('a');
       a.href = 'college-detail.html?id=' + college.id;
       a.textContent = '查看院校与分数说明';
@@ -652,11 +655,15 @@
      * 口径固定、可审计。data.js 里若出现 SCORE_FORMULA 未覆盖的新院校，自动回落到正则。
      */
     function ruleOf(college) {
-      const key = (college && college.id) + '';
+      const key = college?.id === 6 ? '6-' + currentProbType : String(college?.id);
       if (_compositionCache.has(key)) return _compositionCache.get(key);
 
       let rule = null;
-      const sf = (typeof SCORE_FORMULA !== 'undefined' && SCORE_FORMULA) ? SCORE_FORMULA[key] : null;
+      // 安徽第二医学院 2026 章程第五页，文化成绩与对应校考直接相加。
+      const sf = college?.id === 6 ? {
+        mode:'sum', cultureMax:300, examMax:currentProbType === 'zhongzhi' ? 450 : 300,
+        axisMax:currentProbType === 'zhongzhi' ? 750 : 600, risk:'ok'
+      } : (typeof SCORE_FORMULA !== 'undefined' && SCORE_FORMULA) ? SCORE_FORMULA[key] : null;
       if (sf && sf.mode) {
         rule = {
           mode: sf.mode,

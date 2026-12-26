@@ -62,8 +62,8 @@ function withECharts(cb) {
 function scoreLabel(c) {
   const lines = [];
   if (!c.isDuikouBenke && Number.isFinite(c.minScore2026)) lines.push('普高 ' + c.minScore2026);
-  if (Number.isFinite(c.minScore2026Zhongzhi)) lines.push((c.isDuikouBenke ? '对口本科 ' : '中职 ') + c.minScore2026Zhongzhi + (c.id === 8 ? '（非专业学院）' : ''));
-  return lines.length ? '2026 校级最低分 · ' + lines.join(' / ') : '校级最低分待查证';
+  if (Number.isFinite(c.minScore2026Zhongzhi)) lines.push((c.isDuikouBenke ? '对口本科 ' : '中职 ') + c.minScore2026Zhongzhi);
+  return lines.length ? '2026 校级最低分 · ' + lines.join(' / ') + (c.scoreScope ? ' · ' + c.scoreScope : '') : '校级最低分待查证';
 }
 
 // ========== 底部 Tab 导航渲染 ==========
@@ -1360,7 +1360,7 @@ function scoreTagHTML(tag) {
 function majorScoresHTML(c, track) {
   const rows = Array.isArray(c.majorScores2026) ? c.majorScores2026 : [];
   if (!rows.length) return '';
-  const showG = track !== 'zhongzhi';
+  const showG = !c.isDuikouBenke && track !== 'zhongzhi';
   const showZ = track !== 'gaozhong';
   const cell = (v, cls) => (v == null ? '<span class="dash">—</span>' : `<span class="${cls}">${v}</span>`);
   const body = rows.map(m => `<tr>
@@ -1370,21 +1370,19 @@ function majorScoresHTML(c, track) {
       <td>${m.p == null ? '<span class="dash">—</span>' : m.p}</td>
       <td><a href="${m.src}" target="_blank" rel="noopener">来源</a></td>
     </tr>`).join('');
-  const scoreNote = showG && showZ
-    ? '高中类满分 600，中职类满分 750，两者不可直接比较。'
-    : (showG ? '高中（普高类）满分 600。' : '中职类满分 750。');
+  const scoreNote = '满分与折算方式按各校章程执行。';
   return `
     <div style="margin-top:16px">
       <div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap">
-        <div style="font-size:13px;font-weight:700;color:#434343">分专业最低分</div>
-        <div style="font-size:11.5px;color:#8c8c8c">共 ${rows.length} 个专业 · 逐条附该校官网来源</div>
+        <div style="font-size:13px;font-weight:700;color:#434343">${c.scorePending ? '待核资料（不参与推荐）' : '分专业最低分'}</div>
+        <div style="font-size:11.5px;color:#8c8c8c">共 ${rows.length} 个专业 · 附原始链接</div>
       </div>
       <table class="sc-table">
-        <thead><tr><th style="text-align:left">专业</th>${showG ? '<th>高中（普高类）</th>' : ''}${showZ ? '<th>中职类</th>' : ''}<th>2026 计划</th><th>来源</th></tr></thead>
+        <thead><tr><th style="text-align:left">专业</th>${showG ? '<th>高中（普高类）</th>' : ''}${showZ ? (c.isDuikouBenke ? '<th>对口本科</th>' : '<th>中职类</th>') : ''}<th>2026 计划</th><th>来源</th></tr></thead>
         <tbody>${body}</tbody>
       </table>
       <div style="font-size:11.5px;color:#8c8c8c;line-height:1.8;margin-top:6px">
-        专业名沿用该校公布口径；「—」表示该校未公布该专业此类别的最低分。${scoreNote}
+        专业名沿用该校公布口径；「—」表示本站暂无该项已核实分数。${scoreNote}
       </div>
     </div>`;
 }
@@ -1393,8 +1391,8 @@ function majorScoresHTML(c, track) {
 function scoreSumHTML(c, track) {
   const boxes = [];
   if (track !== 'zhongzhi' && c.minScore2026 != null) boxes.push(`<div class="box"><div class="lab">高中（普高类）最低分</div><div class="val g">${c.minScore2026}<span class="u"> 分</span></div></div>`);
-  if (track !== 'gaozhong' && c.minScore2026Zhongzhi != null) boxes.push(`<div class="box"><div class="lab">中职类最低分</div><div class="val z">${c.minScore2026Zhongzhi}<span class="u"> 分</span></div></div>`);
-  return boxes.length ? `<div class="sc-sum">${boxes.join('')}</div>` : '';
+  if (track !== 'gaozhong' && c.minScore2026Zhongzhi != null) boxes.push(`<div class="box"><div class="lab">${c.isDuikouBenke ? "对口本科最低分" : "中职类最低分"}</div><div class="val z">${c.minScore2026Zhongzhi}<span class="u"> 分</span></div></div>`);
+  return (c.scoreScope ? '<div class="note">' + c.scoreScope + '</div>' : '') + (boxes.length ? `<div class="sc-sum">${boxes.join('')}</div>` : '');
 }
 
 /** 详情页「2026 分数」面板：只展示 2026 年、只展示官网能查到的数字；track 限定只显示一侧 */
@@ -1417,11 +1415,11 @@ function renderScore2026(c, track) {
 
   if (score2026State(c) === 'official') {
     const gran = c.scoreGranularity2026 === 'by_major'
-      ? '分专业公布 · 取全校最低'
+      ? '分专业或考试类别公布'
       : (c.scoreGranularity2026 === 'by_college' ? '院校级公布' : '');
     el.innerHTML = `
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-        <div style="font-size:13px;color:#434343;font-weight:600">2026 年最低录取分</div>
+        <div style="font-size:13px;color:#434343;font-weight:600">${c.scorePending ? '2026 年分数资料待核' : '2026 年录取分数'}</div>
         <div style="margin-left:auto">${scoreTagHTML(c.score2026Tag || '官方')}</div>
       </div>
       ${gran ? `<div style="margin-top:8px;font-size:12px;color:#8c8c8c">${gran}</div>` : ''}
@@ -1434,7 +1432,7 @@ function renderScore2026(c, track) {
   const st = score2026State(c);
   const head = st === 'unverified'
     ? '该校 2026 年分数<b>待核实</b>'
-    : (st === 'absent' ? '该校未在官网公布 2026 年最低录取分' : '该校 2026 年最低录取分<b>暂未查到</b>');
+    : (st === 'absent' ? '暂未查到该校官网公开的 2026 年最低录取分' : '该校 2026 年最低录取分<b>暂未查到</b>');
   el.innerHTML = `
     <div class="empty" style="padding:32px 20px;text-align:center;background:none">
       <div style="font-size:34px;opacity:.45;margin-bottom:10px">🔍</div>
@@ -1471,9 +1469,7 @@ function renderScoreTrend() {
 
   host.innerHTML = `
     <div class="note" style="margin:12px 0 12px">
-      ✅ 只收 <b>2026 年</b>、只收<b>院校官网能查到</b>的分数：目前 <b>${withMajor.length} 所</b>公布了分专业分数线（共 <b>${majorRows} 条</b>），
-      另有 <b>${noMajor.length} 所</b>只公布了全校最低分。<br>
-      高中（普高类）与中职类<b>分开计分</b>（高中满分 600、中职满分 750），不混排、不换算。<br>
+      2026 年分数资料含 ${withMajor.length} 条分专业院校记录（${majorRows} 行），另有 ${noMajor.length} 条校级记录。待核资料仅供查阅。各校满分、志愿批次与折算规则不同，请按表内说明核对。<br>
       合格线（文化素质测试、校考合格线）<b>不等于</b>录取最低分，故不混入；本站<b>不提供任何估算分数</b>。
     </div>
     <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px">
@@ -1489,7 +1485,7 @@ function renderScoreTrend() {
     <div style="margin-top:20px">
       <div style="font-size:13px;font-weight:700;color:#434343;margin-bottom:8px">暂未查到分数的院校（${rest.filter(c => !c.stoppedEnrollment).length} 所）</div>
       <div style="font-size:12.5px;color:#8c8c8c;line-height:2">${rest.filter(c => !c.stoppedEnrollment).map(c => c.name).join('、')}</div>
-      ${rest.some(c => c.stoppedEnrollment) ? '<div style="font-size:12px;color:#bfbfbf;margin-top:6px">已停招院校（如安徽电气工程职业技术学院）不参与招生，不在此列。</div>' : ''}
+      ${rest.some(c => c.stoppedEnrollment) ? '<div style="font-size:12px;color:#bfbfbf;margin-top:6px">未收录当年招生计划的院校不在此列。</div>' : ''}
     </div>
     <div class="note" style="margin-top:16px">
       点院校名进详情页可看该校「2026 分数」完整面板（含官网原文摘录与全部来源链接）。
@@ -1506,21 +1502,21 @@ function renderScoreTrend() {
     const g = c.minScore2026, z = c.minScore2026Zhongzhi;
     const inline = [
       g != null ? `<span class="g">${g}</span><span class="u">分</span>` : '',
-      z != null ? `<span class="z">${z}</span><span class="u">分(中职)</span>` : ''
+      z != null ? `<span class="z">${z}</span><span class="u">分(${c.isDuikouBenke ? "对口本科" : "中职"})</span>` : ''
     ].filter(Boolean).join('<span class="sep">/</span>');
     return `
       <details class="sc-wrap">
         <summary>
           <div style="flex:1;min-width:0">
             <div class="sc-name">${esc(c.name)} ${scoreTagHTML(c.score2026Tag || '官方')}</div>
-            <div class="sc-meta">${esc(c.city)} · ${esc(c.nature)}${majors.length ? ` · 分专业 ${majors.length} 个` : ' · 仅全校最低分'}</div>
+            <div class="sc-meta">${c.scoreScope ? esc(c.scoreScope) + " · " : ""}${esc(c.city)} · ${esc(c.nature)}${majors.length ? ` · 分专业 ${majors.length} 个` : ' · 仅全校最低分'}</div>
           </div>
           <div class="sc-num">${inline || '<span class="u">—</span>'}</div>
           <div class="sc-arrow">›</div>
         </summary>
         <div class="inner">
           ${scoreSumHTML(c)}
-          ${majors.length ? majorScoresHTML(c) : '<div style="font-size:12.5px;color:#8c8c8c;line-height:1.9">该校只公布了全校最低分，未公布分专业分数线。</div>'}
+          ${majors.length ? majorScoresHTML(c) : '<div style="font-size:12.5px;color:#8c8c8c;line-height:1.9">本站暂未收录该校分专业分数。</div>'}
           <div style="margin-top:12px"><a href="college-detail.html?id=${c.id}" style="font-size:12.5px;color:var(--primary);font-weight:600">查看该校详情 ›</a></div>
         </div>
       </details>`;
@@ -1535,7 +1531,7 @@ function renderScoreTrend() {
       pool = pool.filter(c => c.name.indexOf(kw) >= 0 || c.city.indexOf(kw) >= 0 ||
         (Array.isArray(c.majorScores2026) && c.majorScores2026.some(m => m.n.indexOf(kw) >= 0)));
     }
-    const sorted = pool.slice().sort((a, b) => (b.minScore2026 == null ? -1 : b.minScore2026) - (a.minScore2026 == null ? -1 : a.minScore2026));
+    const sorted = pool.slice().sort((a,b) => a.name.localeCompare(b.name,'zh'));
     listEl.innerHTML = sorted.length
       ? sorted.map(cardHTML).join('')
       : `<div class="empty" style="padding:36px 10px;text-align:center;color:#8c8c8c;font-size:13px">没有匹配的院校或专业</div>`;
@@ -2850,7 +2846,7 @@ function renderCompare() {
   const scoreCell = (key) => (c) => {
     if (Boolean(c.isDuikouBenke) !== (key === 'b')) return '不适用';
     const line = predLine(c, key);
-    return line == null ? '待查证' : '<span class="cmp-score">' + line + ' 分' + (c.id === 8 && key === 'z' ? '（非专业学院）' : '') + '</span>';
+    return line == null ? '待查证' : '<span class="cmp-score">' + line + ' 分' + (c.scoreScope ? '（' + c.scoreScope + '）' : '') + '</span>';
   };
 
   // 行定义：{ label, fn } —— fn 返回 HTML
@@ -3083,7 +3079,7 @@ function renderFaq() {
  * 15. 按生源类别查找相近的校级最低分
  * ============================================================ */
 function predLine(c, key = 'g') {
-  if (c.stoppedEnrollment || Boolean(c.isDuikouBenke) !== (key === 'b')) return null;
+  if (c.scorePending || c.stoppedEnrollment || Boolean(c.isDuikouBenke) !== (key === 'b')) return null;
   const line = key === 'g' ? c.minScore2026 : c.minScore2026Zhongzhi;
   return Number.isFinite(line) ? line : null;
 }
@@ -3114,7 +3110,7 @@ function renderRecommend() {
         const delta = diff === 0 ? '与输入分数相同' : '比输入分数' + (diff > 0 ? '高 ' : '低 ') + Math.abs(diff)/1000 + ' 分';
         return '<a class="college-card" style="display:block" href="college-detail.html?id=' + c.id +
           '"><div class="name">' + campusEsc(c.name) + '</div><div>2026 校级最低分 <b>' + line +
-          ' 分</b>' + (c.id === 8 && key === 'z' ? '（非专业学院，专业学院另见详情）' : '') + '</div><div class="meta-row">' + delta + ' · ' + campusEsc(c.city) + ' · ' + campusEsc(c.nature) + '</div></a>';
+          ' 分</b>' + (c.scoreScope ? '（' + c.scoreScope + '）' : '') + '</div><div class="meta-row">' + delta + ' · ' + campusEsc(c.city) + ' · ' + campusEsc(c.nature) + '</div></a>';
       }).join('') || '<div class="note">该类别已收录的校级最低分中，暂无相差 15 分以内的院校。可调整分数或查看<a href="score-trend.html">各校分数</a>。</div>') + '</div>';
   }
   document.getElementById('rec-btn').addEventListener('click', run);

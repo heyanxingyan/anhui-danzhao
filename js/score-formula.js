@@ -79,13 +79,13 @@ var SCORE_FORMULA = {
   6: {
     mode: 'sum',
     cultureMax: 300,
-    examMax: 450,
-    axisMax: 750,
+    examMax: 300,
+    axisMax: 600,
     wc: null,
     we: null,
     risk: 'verify',
     flags: ["普高/中职总上限分列，口径需确认"],
-    basis: "文化 + 校考（直接相加，满分 750）",
+    basis: "文化 + 校考（直接相加，满分 600）",
   },
   7: {
     mode: 'weightedScaled',
@@ -526,7 +526,6 @@ var SCORE_FORMULA = {
     wc: null,
     we: null,
     risk: 'ok',
-    officialLine: 395,
     basis: "文化 + 校考（直接相加，满分 600）",
   },
   51: {
@@ -580,7 +579,6 @@ var SCORE_FORMULA = {
     wc: 0.4,
     we: 0.6,
     risk: 'ok',
-    officialLine: 154.6,
     basis: "文化×40% + 校考×60%，按满分 300 折算",
   },
   56: {
