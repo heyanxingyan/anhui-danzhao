@@ -7,7 +7,7 @@
  */
 'use strict';
 
-const CACHE = 'adz-20261225f';
+const CACHE = 'adz-20261226a';
 const NAV_TIMEOUT = 3000;
 const MAX_ENTRIES = 240;
 

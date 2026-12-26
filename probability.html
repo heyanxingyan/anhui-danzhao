@@ -5,9 +5,9 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>成绩折算与专业分数 - 安徽单招信息查询</title>
-  <link rel="stylesheet" href="css/style.css?v=20261225f">
+  <link rel="stylesheet" href="css/style.css?v=20261226a">
   
-  <script src="js/init.js?v=20261225f" defer></script>
+  <script src="js/init.js?v=20261226a" defer></script>
 </head>
 <body data-page="probability">
   <div class="page">
@@ -29,7 +29,7 @@
       <div class="prob-card">
         <div class="prob-label">📝 统考文化分（满分300）</div>
         <div class="prob-input-row">
-          <input type="number" class="prob-input" id="prob-culture" min="0" max="300" value="200" placeholder="输入你的文化分数">
+          <input type="number" class="prob-input" id="prob-culture" step="0.01" min="0" max="300" value="200" placeholder="输入你的文化分数">
           <span class="prob-unit">分</span>
         </div>
       </div>
@@ -66,7 +66,7 @@
       <!-- 计算结果 -->
       <div id="prob-result-area" style="display:none">
         <div class="prob-result">
-          <div class="prob-result-title">折算成绩</div>
+          <div class="prob-result-title">折算成绩</div><div id="calc-parts"></div>
           <div class="prob-percent" id="prob-percent">--%</div>
           <div class="prob-desc" id="prob-desc"></div>
         </div>
@@ -101,9 +101,9 @@
     <div class="tabbar"></div>
   </div>
 
-  <script src="js/data-probability.js?v=20261225f" defer></script>
-  <script src="js/score-formula.js?v=20261225f" defer></script>
-  <script src="js/app.js?v=20261225f" defer></script>
+  <script src="js/data-probability.js?v=20261226a" defer></script>
+  <script src="js/score-formula.js?v=20261226a" defer></script>
+  <script src="js/app.js?v=20261226a" defer></script>
   <script>
     let currentProbType = 'gaozhong';
     let schoolList = [];
@@ -257,6 +257,11 @@
     function calcProb() {
       // 文化统考是省统考语数英合卷，满分固定 300，输入越界会让结果离谱
       const cultureEl = document.getElementById('prob-culture');
+      if (!cultureEl.value || !cultureEl.validity.valid) {
+        document.getElementById('prob-result-area').style.display='none';
+        cultureEl.setAttribute('aria-invalid','true');return;
+      }
+      cultureEl.removeAttribute('aria-invalid');
       let culture = Number(cultureEl.value);
       if (!Number.isFinite(culture) || culture < 0) culture = 0;
       if (culture > 300) {
@@ -284,6 +289,7 @@
       const formula = ruleOf(college);
       const total = Number.isFinite(totalScore) && formula?._risk === 'ok' && !(college.id === 63 && z) ? Number(totalScore.toFixed(2)) + ' 分' : '待核';
       show('prob-percent', total);
+      show('calc-parts','文化 '+culture+' / 300 · 校考 '+examScore+' / '+examMaxOf(college));
       show('prob-desc', college.name + ' · ' + major.name + (z ? '（中职）' : '（普高）'));
       show('pr-your-score', total);
       show('pr-est-line', fmt(pre));

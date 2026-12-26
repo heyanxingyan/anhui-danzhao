@@ -244,7 +244,26 @@ function prepRegState(now) {
   return { key: 'closed', label: '报名已截止', hint: t < Date.parse('2027-01-24T17:00:00+08:00') ? '已报名请及时缴费' : '报名及缴费已结束' };
 }
 
+function nextMilestone(now) {
+  const events=[
+    ['01-19T10:00','报名开始'],['01-23T17:00','报名截止'],['01-24T17:00','报名缴费截止'],
+    ['02-28T09:00','文化测试开始'],['02-28T11:30','文化测试结束'],
+    ['03-06T10:00','志愿填报开始'],['03-09T17:00','志愿填报截止'],
+    ['03-12T00:00','院校考试期开始'],['04-06T10:00','预录取确认开始'],['04-08T17:00','预录取确认截止'],
+    ['04-10T10:00','递补确认开始'],['04-11T17:00','递补确认截止'],['04-14T10:00','高考补缴费开始'],['04-18T17:00','高考补缴费截止']
+  ];
+  if(now>=Date.parse('2027-03-12T00:00:00+08:00')&&now<Date.parse('2027-03-27T00:00:00+08:00'))return '院校考试期间 · 请核对准考证';
+  for(const [at,title] of events){
+    const left=Date.parse('2027-'+at+':00+08:00')-now;
+    if(left<=0)continue;
+    const remain=left>=86400000?Math.floor(left/86400000)+'天':left>=3600000?Math.floor(left/3600000)+'小时':Math.ceil(left/60000)+'分钟';
+    return Number(at.slice(0,2))+'月'+Number(at.slice(3,5))+'日'+title+' · 还剩'+remain;
+  }
+  return '本轮安排已结束';
+}
+
 function applyPrepStatus() {
+  document.querySelectorAll('[data-next-event]').forEach(el=>el.textContent=nextMilestone(Date.now()));
   const st = prepRegState();
   document.querySelectorAll('[data-prep-badge]').forEach((el) => {
     el.textContent = st.key === 'open' ? '单招报名进行中' : (st.key === 'before' ? '报名未开始' : '单招报名已截止');
@@ -785,7 +804,7 @@ function renderCollegeDetail() {
       <td><a href="major-detail.html?name=${encodeURIComponent(m.name)}&code=${encodeURIComponent(m.code || "")}" style="color:var(--primary)">${m.name}</a></td>
       <td>${m.code || '—'}</td>
       ${cells}
-      <td>${m.fee ? m.fee + ' 元' : '—'}</td>
+      <td>${annualFee(m)}</td>
     </tr>`;
   };
 
@@ -1061,276 +1080,170 @@ function renderCollegeDetail() {
  * 从 COLLEGES 提取所有专业，按「专业名+代码」去重，附带开设院校列表。
  * 返回 [{ name, code, category, fee, schools: [{ collegeId, collegeName, city, fee }] }]
  */
-function getAllMajors() {
-  const map = new Map();
-  COLLEGES.forEach(c => {
-    if(c.stoppedEnrollment) return;
-    (c.majors || []).forEach(m => {
-      const key = m.name + '|' + (m.code || '');
-      if (!map.has(key)) {
-        map.set(key, {
-          name: m.name,
-          code: m.code || '',
-          category: m.category || '',
-          fee: m.fee || 0,
-          schools: [],
-        });
-      }
-      map.get(key).schools.push({
-        collegeId: c.id,
-        collegeName: c.name,
-        city: c.city || '',
-        nature: c.nature || '',
-        fee: m.fee || c.fee || 0,
-      });
-    });
-  });
-  return [...map.values()];
+function majorText(v) {
+  return String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
-
+function annualFee(m) {
+  if (!(m.fee > 0)) return '金额待核';
+  return (/283号文/.test(m.feeSource2026) ? '参考 ' : '') + m.fee + ' 元/年';
+}
+function majorTrack(c,m,track) {
+  if (c.isDuikouBenke) return !track || track==='bk' ? m.plan2026 : 0;
+  return ({gz:m.plan2026Gaozhong,zz:m.plan2026Zhongzhi,zx:m.plan2026Zhuanxiang,bk:0})[track || 'all'] ?? (track ? 0 : m.plan2026);
+}
+function examHintsFor(m,track){
+  if(track==='zx')return '';
+  const hints=(m.examHints||[]).filter(h=>track==='gz'?h.startsWith('普高'):track==='zz'?h.startsWith('中职'):true);
+  return hints.join(' · ');
+}
+function majorNotice(m) {
+  return /色弱|色盲|身高|视力|身体|疤痕|体检|听力|健康状况|须|慎报|不招|仅限|只限|证书|资格|只接受|限报|面试|限男|限女/.test(m.note || '');
+}
+function majorExam(c,m) {
+  const info=c.interview;
+  if (!info?.scope) return '要求待核';
+  if(info.scope==='regular') return /面试/.test(m.note||'') || (c.id===86 && m.name==='音乐学') ? '该专业有面试' : '该校有面试安排';
+  return info.scope==='veteran' ? '退役专项有面试' : info.scope==='policy' ? '鼓励政策有面试' : '章程未列面试';
+}
+function offerHTML(c,m,track) {
+  const x=majorText, info=c.interview||{};
+  const tracks=c.isDuikouBenke ? [['对口本科',m.plan2026]] : [['普高',m.plan2026Gaozhong],['中职',m.plan2026Zhongzhi],['专项',m.plan2026Zhuanxiang]];
+  const source=(url,label)=>/^https?:\/\//.test(url||'') ? `<a href="${x(url)}" target="_blank" rel="noopener">${label} ↗</a>` : '';
+  const warning=majorNotice(m);
+  const inList=inCompare(c.id);
+  return `<article class="offer">
+    <div class="offer-title"><a href="college-detail.html?id=${c.id}">${x(c.name)} ›</a><span>${x(c.city)} · ${x(c.nature)}</span></div>
+    <div class="offer-numbers"><b>${annualFee(m)}</b><span>${tracks.filter(t=>t[1]>0).map(t=>t[0]+' '+t[1]+' 人').join(' · ')}</span></div>
+    <p class="offer-exam"><strong>${majorExam(c,m)}</strong>　${x(info.content)}</p>
+    ${warning ? `<p class="offer-warn"><b>报考注意</b>　${x(m.note)}</p>` : ''}
+    ${m.categoryText ? `<p>招生类别　${x(m.categoryText)}</p>` : ''}
+    ${examHintsFor(m,track)?`<p>考纲提及　${x(examHintsFor(m,track))}</p>`:""}
+    ${m.examSubjects ? `<details><summary>考试科目与要求</summary><p>${x(m.examSubjects)}</p></details>` : ''}
+    ${!warning && m.note ? `<details><summary>专业备注</summary><p>${x(m.note)}</p></details>` : ''}
+    <div class="offer-links">
+      ${source(info.source,c.id===21?'原安徽机电章程':'2026 章程')}
+      ${source(info.extra,c.id===21?'原安徽商贸章程':'学校说明')}
+      ${m.planSource!==info.source?source(m.planSource,'计划原文'):''}
+      ${source(m.feeSource2026,'学费来源')}
+      <button type="button" data-compare-id="${c.id}" aria-pressed="${inList}">${inList?'已加入对比':'＋ 对比院校'}</button>
+    </div></article>`;
+}
+function bindOffers(root) {
+  root.addEventListener('click',e=>{
+    const btn=e.target.closest('[data-compare-id]');
+    if(!btn)return;
+    const id=Number(btn.dataset.compareId),added=toggleCompare(id);
+    if(added==='full')return toast('最多对比 4 条，请先移除一条');
+    root.querySelectorAll('[data-compare-id="'+id+'"]').forEach(b=>{
+      b.setAttribute('aria-pressed',String(added));
+      b.textContent=added?'已加入对比':'＋ 对比院校';
+    });
+    toast(added?'已加入院校对比':'已移出院校对比');
+  });
+}
 function getMajorCategoryName(key) {
   if (!key || typeof MAJOR_CATEGORIES === 'undefined') return '';
-  const found = MAJOR_CATEGORIES.find(c => c.key === key);
-  return found ? found.name : '';
+  return MAJOR_CATEGORIES.find(c => c.key === key)?.name || '';
 }
-
-/* ============================================================
- * 4. 专业查询/反查页
- * ============================================================ */
-function renderMajorSearch() {
-  renderTabbar('major');
-  renderNavbar('专业查询', false);
-
-  // 大类筛选
-  const catFilter = document.getElementById('major-cat-filter');
-  catFilter.innerHTML = '<button class="filter-chip active" data-cat="">全部</button>' +
-    MAJOR_CATEGORIES.map(c => `<button class="filter-chip" data-cat="${c.key}">${c.name.replace('大类','')}</button>`).join('');
-
-  renderMajorList('', '');
-
-  catFilter.addEventListener('click', e => {
-    const chip = e.target.closest('.filter-chip');
-    if (!chip) return;
-    catFilter.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
-    chip.classList.add('active');
-    window._majorPage = 1;
-    const kw = document.getElementById('major-search').value.trim();
-    renderMajorList(kw, chip.dataset.cat);
-  });
-
-  document.getElementById('major-search').addEventListener('input', e => {
-    window._majorPage = 1;
-    const cat = document.querySelector('#major-cat-filter .filter-chip.active')?.dataset.cat || '';
-    renderMajorList(e.target.value.trim(), cat);
-  });
-}
-
-// 中职类校考分组里「出现过某个大类」的院校集合，用于回答「中职学这个能考哪些学校」
-let _zhCatCache = null;
-function zhongzhiCollegesByCategory() {
-  if (_zhCatCache) return _zhCatCache;
-  const map = {};
-  if (typeof EXAM_GROUPS !== 'undefined') {
-    for (const c of COLLEGES) {
-      const eg = EXAM_GROUPS[c.id] && EXAM_GROUPS[c.id].zhongzhi;
-      if (!eg || !Array.isArray(eg.groups)) continue;
-      const byCat = {};
-      for (const m of (c.majors || [])) {
-        const k = m.category || 'other';
-        (byCat[k] = byCat[k] || []).push(normMajorName(m.name));
+function majorGroups(filters={}) {
+  const {kw='',cat='',city='',nature='',track='',fee='',exam='',sort=''}=filters;
+  const map=new Map(),term=kw.trim().toLowerCase();
+  for(const c of COLLEGES) {
+    if(c.stoppedEnrollment || city && c.city!==city || nature && c.nature!==nature)continue;
+    const scope=c.interview?.scope;
+    if(exam==='none' && (!scope || scope==='regular' || (scope==='veteran' && track==='zx'))) continue;
+    if(exam==='strict' && scope!=='none')continue;
+    if(exam==='yes' && scope!=='regular')continue;
+    for(const m of c.majors||[]){
+      const count=majorTrack(c,m,track);
+      if(filters.form){
+        const text=examHintsFor(m,track)+' '+(m.examSubjects||'');
+        const pattern={'笔试':/笔试/,'机考':/上机|机考|机试/,'实操':/实操|现场操作/}[filters.form];
+        if(!pattern?.test(text))continue;
       }
-      const seen = new Set();
-      for (const g of eg.groups) {
-        const gname = normMajorName(g.name);
-        const gmajors = (g.majors || []).map(normMajorName);
-        for (const k of Object.keys(byCat)) {
-          if (seen.has(k)) continue;
-          const hit = (g.categories || []).includes(k)
-            || byCat[k].some((n) => gmajors.includes(n))
-            || gname.includes(String(getMajorCategoryName(k) || '').replace('大类', ''));
-          if (hit) {
-            seen.add(k);
-            (map[k] = map[k] || new Set()).add(c.id);
-          }
-        }
-      }
+      if(exam==='none' && !track && scope==='veteran' && !(m.plan2026Gaozhong||m.plan2026Zhongzhi))continue;
+      if(!count || cat && m.category!==cat)continue;
+      if(fee && (!(m.fee>0)||m.fee>Number(fee)))continue;
+      if(term && ![m.name,m.code,getMajorCategoryName(m.category),c.name].some(v=>String(v||'').toLowerCase().includes(term)))continue;
+      const key=m.name+'|'+(m.code||'');
+      if(!map.has(key))map.set(key,{name:m.name,code:m.code||'',category:m.category,schools:[],total:0});
+      const g=map.get(key);
+      g.schools.push({c,m,count});
+      g.total+=Number(count);
     }
   }
-  _zhCatCache = map;
-  return map;
-}
-
-// 搜索命中「专业大类」时的联想卡
-function renderMajorCatCards(kw, cat, all) {
-  const box = document.getElementById('major-cat-cards');
-  if (!box) return;
-  const stat = {};
-  for (const m of all) {
-    const k = m.category || 'other';
-    const s = stat[k] || (stat[k] = { majors: 0, colleges: new Set(), names: [] });
-    s.majors += 1;
-    (m.schools || []).forEach((x) => s.colleges.add(x.collegeId));
-    s.names.push(m.name);
+  const rows=[...map.values()];
+  for(const g of rows) {
+    g.schools.sort((a,b)=>sort==='fee'?(a.m.fee||Infinity)-(b.m.fee||Infinity):b.count-a.count);
+    g.low=Math.min(...g.schools.map(t=>t.m.fee||Infinity));
   }
-  if (!kw) { box.innerHTML = ''; return; }
-  const kk = kw.toLowerCase();
-  let keys = Object.keys(stat);
-  if (cat) keys = keys.filter((k) => k === cat);
-  const hits = keys.filter((k) => {
-    const cn = String(getMajorCategoryName(k) || '');
-    const nameHit = stat[k].names.some((n) => n.toLowerCase().includes(kk));
-    // 大类名命中：允许「计算机」这类行业词不完全等于官方大类名，
-    // 所以大类名包含关键词或关键词包含大类名核心词都算
-    return cn.includes(kw) || (cn && kw.length >= 2 && cn.replace('大类', '').includes(kw)) || nameHit;
+  return rows.sort((a,b)=>Number(b.name===term)-Number(a.name===term)||(sort==='fee'?a.low-b.low:sort==='plan'?b.total-a.total:b.schools.length-a.schools.length)||a.name.localeCompare(b.name,'zh-CN'));
+}
+function renderMajorSearch() {
+  renderTabbar('major');
+  renderNavbar('专业查询',false);
+  const root=document.getElementById('major-list'), panel=document.getElementById('major-controls');
+  const fields=[...document.querySelectorAll('[data-filter]')];
+  const city=panel.querySelector('[data-filter=city]');
+  for(const name of [...new Set(COLLEGES.map(c=>c.city).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'zh-CN')))city.add(new Option(name,name));
+  for(const cat of MAJOR_CATEGORIES)panel.querySelector('[data-filter=cat]').add(new Option(cat.name,cat.key));
+  for(const f of fields) {
+    f.value=getQuery(f.dataset.filter)||'';
+    if(f.tagName==='SELECT' && f.selectedIndex<0)f.selectedIndex=0;
+  }
+  bindOffers(root);
+  let groups=[],shown=0,filters;
+  function more(){
+    root.querySelector('#major-load-more')?.remove();
+    const next=groups.slice(shown,shown+20);
+    root.insertAdjacentHTML('beforeend',next.map((g,i)=>{
+      const warn=g.schools.filter(t=>majorNotice(t.m)).length;
+      const url='major-detail.html?name='+encodeURIComponent(g.name)+'&code='+encodeURIComponent(g.code);
+      return `<article class="major-item"><div class="top"><div><a class="m-name" href="${url}">${majorText(g.name)} ›</a><div class="m-code">${g.code||'代码待核'} · ${majorText(getMajorCategoryName(g.category))}</div></div></div>
+        <div class="major-metrics"><b>${g.total} 人</b><span>${Number.isFinite(g.low)?'参考学费 '+g.low+' 元/年起':'学费待核'}</span></div>
+        ${warn?`<p class="notice-count">${warn} 条报考提醒</p>`:''}
+        <button type="button" class="schools-toggle" data-row="${shown+i}" aria-expanded="false">查看 ${g.schools.length} 条院校计划 ▾</button>
+        <div class="schools-list"></div></article>`;
+    }).join(''));
+    shown+=next.length;
+    if(shown<groups.length)root.insertAdjacentHTML('beforeend','<button id="major-load-more" class="btn-primary">加载更多（还剩 '+(groups.length-shown)+' 个专业）</button>');
+  }
+  function refresh(){
+    filters=Object.fromEntries(fields.map(f=>[f.dataset.filter,f.value.trim()]));
+    const params=new URLSearchParams(Object.entries(filters).filter(([,v])=>v));
+    history.replaceState(history.state,'',location.pathname+(params.size?'?'+params:''));
+    groups=majorGroups(filters);
+    shown=0;
+    const schools=new Set(groups.flatMap(g=>g.schools.map(t=>t.c.id)));
+    document.getElementById('major-total').textContent='共 '+groups.length+' 个专业 · '+schools.size+' 条院校记录';
+    root.innerHTML=groups.length?'':'<div class="empty">没有匹配的专业，请放宽筛选条件或清空重试。</div>';
+    more();
+  }
+  root.addEventListener('click',e=>{
+    if(e.target.closest('#major-load-more'))return more();
+    const btn=e.target.closest('.schools-toggle');
+    if(!btn)return;
+    const g=groups[Number(btn.dataset.row)],box=btn.nextElementSibling;
+    const open=box.classList.toggle('open');
+    btn.setAttribute('aria-expanded',String(open));
+    btn.textContent=open?'收起计划 ▴':'查看 '+g.schools.length+' 条院校计划 ▾';
+    box.innerHTML=open?g.schools.map(t=>offerHTML(t.c,t.m,filters.track)).join(''):'';
+    btn.closest('.major-item').classList.toggle('expanded',open);
   });
-  if (!hits.length) { box.innerHTML = ''; return; }
-
-  const zh = zhongzhiCollegesByCategory();
-  hits.sort((a, b) => stat[b].majors - stat[a].majors);
-  box.innerHTML = `
-    <div class="mcat-tip">🎯 匹配到的专业大类（点一下只看该大类）</div>
-    <div class="mcat-cards">
-      ${hits.map((k) => {
-        const s = stat[k];
-        const zhN = zh[k] ? zh[k].size : 0;
-        const rel = s.names.filter((n) => n.toLowerCase().includes(kk));
-        const sample = rel.slice(0, 3).join('、');
-        return `<button class="mcat-card" data-cat="${k}">
-          <div class="mcat-name">${getMajorCategoryName(k)}</div>
-          <div class="mcat-meta">${s.majors} 个专业 · ${s.colleges.size} 所院校${zhN ? ` · 中职可报 ${zhN} 所` : ''}</div>
-          ${sample ? `<div class="mcat-sample">含 ${sample}${rel.length > 3 ? ' 等' : ''}</div>` : ''}
-        </button>`;
-      }).join('')}
-    </div>`;
-  box.querySelectorAll('.mcat-card').forEach((el) => {
-    el.addEventListener('click', () => {
-      const chip = document.querySelector(`#major-cat-filter .filter-chip[data-cat="${el.dataset.cat}"]`);
-      if (chip) chip.click();
-    });
-  });
+  panel.addEventListener('input',refresh);
+  document.getElementById('major-sort').addEventListener('change',refresh);
+  document.getElementById('major-reset').onclick=()=>{fields.forEach(f=>f.value='');refresh()};
+  refresh();
 }
-
-function renderMajorList(kw, cat) {
-  const all = getAllMajors();
-  let list = all;
-  if (cat) list = list.filter(m => m.category === cat);
-  // 关键词同时匹配：专业名 / 专业大类名 / 专业代码
-  // —— 中职学生常按「我学的计算机」来搜，命中的是大类而不是专业名
-  if (kw) {
-    const k = kw.toLowerCase();
-    list = list.filter(m => {
-      const catName = getMajorCategoryName(m.category) || '';
-      return m.name.toLowerCase().includes(k)
-        || catName.includes(kw)
-        || String(m.code || '').includes(kw);
-    });
-  }
-
-  // 大类联想卡：告诉用户「这个方向属于哪个专业大类、能报哪些院校」
-  renderMajorCatCards(kw, cat, all);
-
-  document.getElementById('major-total').textContent = '共 ' + list.length + ' 个专业';
-  const container = document.getElementById('major-list');
-  if (list.length === 0) {
-    container.innerHTML = `<div class="empty"><div class="icon">📚</div><div>未找到相关专业</div></div>`;
-    return;
-  }
-
-  // 分页：默认显示前 20 条，点「加载更多」再显示 20 条
-  const PAGE = 20;
-  if (!window._majorPage) window._majorPage = 1;
-  const showCount = Math.min(window._majorPage * PAGE, list.length);
-  const slice = list.slice(0, showCount);
-
-  container.innerHTML = slice.map(m => `
-    <div class="major-item">
-      <div class="top">
-        <div>
-          <div class="m-name">${m.name}</div>
-          <div class="m-code">代码：${m.code || '待核'}</div>
-        </div>
-        <span class="m-cat">${getMajorCategoryName(m.category)}</span>
-      </div>
-      <button class="schools-toggle" type="button" aria-expanded="false" onclick="toggleSchools(this)">
-        <span>开设院校 ${m.schools.length} 所 ▾</span>
-      </button>
-      <div class="schools-list">
-        ${m.schools.map(s => `
-          <a href="college-detail.html?id=${s.collegeId}" class="school-row">
-            <span class="s-name">${s.collegeName}（${s.city}）</span>
-            <span>${s.fee ? '学费 ' + s.fee + ' 元/年' : '学费待核'}</span>
-          </a>
-        `).join('')}
-      </div>
-    </div>
-  `).join('');
-
-  // 加载更多按钮
-  if (showCount < list.length) {
-    container.innerHTML += `<div style="text-align:center;padding:12px"><button id="major-load-more" style="padding:8px 24px;border:1px solid var(--primary);border-radius:6px;background:#fff;color:var(--primary);font-size:13px;cursor:pointer">加载更多（还剩 ${list.length - showCount} 条）</button></div>`;
-    document.getElementById('major-load-more').addEventListener('click', () => {
-      window._majorPage++;
-      renderMajorList(kw, cat);
-    });
-  } else {
-    window._majorPage = 1; // 重置
-  }
-}
-
-function toggleSchools(el) {
-  const list = el.nextElementSibling;
-  list.classList.toggle('open');
-  el.setAttribute('aria-expanded', String(list.classList.contains('open')));
-  el.querySelector('span').innerHTML = list.classList.contains('open')
-    ? `收起院校列表 ▴`
-    : `开设院校 ${list.children.length} 所 ▾`;
-}
-
-/* ============================================================
- * 5. 专业详情页
- * ============================================================ */
-function renderMajorDetail() {
-  const name = getQuery('name') || '';
-  const code = getQuery('code');
-  renderNavbar('专业详情', true);
-  document.title = name + ' - 安徽单招';
-
-  const all = getAllMajors();
-  const m = all.find(x => x.name === name && (code === null || x.code === code));
-  if (!m) {
-    document.getElementById('major-detail-body').innerHTML = `<div class="empty"><div class="icon">⚠️</div><div>未找到该专业</div></div>`;
-    return;
-  }
-
-  document.getElementById('major-detail-body').innerHTML = `
-    <div class="detail-header" style="border-radius:0">
-      <div class="name">${m.name}</div>
-      <div class="sub">
-        <span>代码：${m.code || '待核'}</span>
-        <span>大类：${getMajorCategoryName(m.category)}</span>
-      </div>
-    </div>
-    <div class="section-title"><span>开设院校（${m.schools.length}）</span></div>
-    ${m.schools.map(s => {
-      // s 是 getAllMajors 的轻量条目（无分数字段），分数要回查完整院校记录，
-      // 否则 scoreLabel(s) 恒为「分数待查证」——所有卡片一个样，毫无意义。
-      const full = COLLEGES.find(x => x.id === s.collegeId);
-      return `
-      <a href="college-detail.html?id=${s.collegeId}" class="college-card" style="display:block">
-        <div class="head">
-          <div class="name">${s.collegeName}</div>
-          <span class="score" style="color:var(--danger);font-weight:600">${full ? scoreLabel(full) : ''}</span>
-        </div>
-        <div class="tags">
-          <span class="tag ${s.nature === '公办' ? 'tag-public' : 'tag-private'}">${s.nature}</span>
-          <span class="tag tag-type">${s.city}</span>
-        </div>
-        <div class="meta-row">
-          <span>学费：${s.fee ? s.fee + ' 元/年' : '待核'}</span>
-        </div>
-      </a>`;
-    }).join('')}
-  `;
+function renderMajorDetail(){
+  renderNavbar('专业详情',true);
+  renderTabbar('major');
+  const name=getQuery('name'),code=getQuery('code'),root=document.getElementById('major-detail-body');
+  const matches=majorGroups().filter(g=>g.name===name && (code===null||g.code===code));
+  if(!matches.length){root.innerHTML='<div class=empty>未找到该专业</div>';return;}
+  document.title=name+' - 安徽单招';
+  root.innerHTML=`<div class="major-info"><b>2026 全部院校计划</b> · 按计划人数排序　<a href="major-search.html?kw=${encodeURIComponent(name)}">筛选院校</a>　<a href="compare.html">查看对比</a><p>参考金额含政策基准，最终收费和报考条件以各校章程为准。面试提示按院校汇总。</p></div>`+matches.map(g=>`<h2 class="section-title">${majorText(g.name)} · ${g.code||'代码待核'}</h2><div class="offer-grid">${g.schools.map(t=>offerHTML(t.c,t.m,'')).join('')}</div>`).join('');
+  bindOffers(root);
 }
 
 /* ============================================================
@@ -2499,7 +2412,7 @@ function renderDuikouBenkePlanPanel(c) {
       <td>${esc(m.name)}</td>
       <td style="font-size:12px">${esc(key2name[m.category] || m.categoryText || '—')}</td>
       <td style="text-align:right;font-weight:600">${m.plan2026 != null ? esc(m.plan2026) : '—'}</td>
-      <td style="text-align:right">${m.fee ? esc(m.fee) + ' 元' : (m.tuitionText ? esc(m.tuitionText) : '—')}</td>
+      <td style="text-align:right">${m.fee ? annualFee(m) : (m.tuitionText ? esc(m.tuitionText) : '—')}</td>
       <td style="font-size:12px;color:#666">${esc(String(m.examSubjects || '').slice(0, 120))}${String(m.examSubjects || '').length > 120 ? '…' : ''}</td>
     </tr>`).join('');
 
@@ -2770,6 +2683,7 @@ function renderCompare() {
 
   const scoreCell = (key) => (c) => {
     if (Boolean(c.isDuikouBenke) !== (key === 'b')) return '不适用';
+    if(c.scoreConflict) return txt('口径待核，详见原表');
     const line = predLine(c, key);
     return line == null ? '待查证' : '<span class="cmp-score">' + line + ' 分' + (c.scoreScope ? '（' + c.scoreScope + '）' : '') + '</span>';
   };
@@ -2797,7 +2711,7 @@ function renderCompare() {
       rows: [
         { label: '招生计划', fn: (c) => txt(c.plan2026, '待公布') },
         { label: '计划分项', fn: (c) => txt(planParts(c), '—') },
-        { label: '校考占比', fn: (c) => txt(c.examRatio || (c.stoppedEnrollment ? '已停招' : ''), c.examRatioNote || '待补') },
+        { label: '计分规则', fn: (c) => txt(c.examRatio || (c.stoppedEnrollment ? '已停招' : ''), c.examRatioNote || '待补') },
         { label: '面试', fn: c => txt(c.interview?.source ? c.interview.form + '。' + c.interview.content : '无当年计划') },
         { label: '录取规则', fn: (c) => txt(c.admissionRule2026, '详见招生章程') },
       ],
@@ -2816,6 +2730,12 @@ function renderCompare() {
       rows: [
         { label: '专业计划条目', fn: (c) => txt(c.stoppedEnrollment ? '无当年计划' : (c.majors || []).filter(m=>m.plan2026>0).length + ' 条') },
         { label: '部分专业', fn: (c) => c.stoppedEnrollment ? '无当年计划' : txt((c.majors || []).slice(0, 8).map((m) => m.name).join('、') + ((c.majors || []).length > 8 ? ' 等' : ''), '待补充') },
+        { label: '参考学费', fn: c => {
+          const fees=(c.majors||[]).filter(m=>m.plan2026>0).map(m=>m.fee).filter(n=>n>0);
+          if(!fees.length)return txt('待核');
+          const low=Math.min(...fees),high=Math.max(...fees);
+          return txt(low+(low===high?'':'–'+high)+' 元/年（含政策参考值，仅计已知金额）');
+        } },
         { label: '学费说明', fn: (c) => txt(c.feePolicyNote, '详见招生章程') },
       ],
     },
@@ -2844,7 +2764,7 @@ function renderCompare() {
       return (d.textContent || '').trim();
     });
     const same = list.length > 1 && vals.every((v) => v === vals[0]);
-    return `<tr class="cmp-row${same ? ' cmp-same' : ''}"><td class="dim">${esc(r.label)}</td>${cells}</tr>`;
+    return `<tr class="cmp-row${same ? ' cmp-same' : list.length>1?' cmp-different':''}"><td class="dim">${esc(r.label)}</td>${cells}</tr>`;
   };
 
   body.innerHTML = `
@@ -3006,7 +2926,7 @@ function renderFaq() {
  * 15. 按生源类别查找相近的校级最低分
  * ============================================================ */
 function predLine(c, key = 'g') {
-  if (c.scorePending || c.stoppedEnrollment || Boolean(c.isDuikouBenke) !== (key === 'b')) return null;
+  if (c.scoreConflict || c.scorePending || c.stoppedEnrollment || Boolean(c.isDuikouBenke) !== (key === 'b')) return null;
   const line = key === 'g' ? c.minScore2026 : c.minScore2026Zhongzhi;
   return Number.isFinite(line) ? line : null;
 }
@@ -3037,7 +2957,7 @@ function renderRecommend() {
         const delta = diff === 0 ? '与输入分数相同' : '比输入分数' + (diff > 0 ? '高 ' : '低 ') + Math.abs(diff)/1000 + ' 分';
         return '<a class="college-card" style="display:block" href="college-detail.html?id=' + c.id +
           '"><div class="name">' + campusEsc(c.name) + '</div><div>2026 校级最低分 <b>' + line +
-          ' 分</b>' + (c.scoreScope ? '（' + c.scoreScope + '）' : '') + '</div><div class="meta-row">' + delta + ' · ' + campusEsc(c.city) + ' · ' + campusEsc(c.nature) + '</div></a>';
+          ' 分</b>' + (c.scoreScope ? '（' + c.scoreScope + '）' : '') + '</div><p class="score-method">计分规则　' + campusEsc(c.examRatio || '详见章程') + '</p><div class="meta-row">' + delta + ' · ' + campusEsc(c.city) + ' · ' + campusEsc(c.nature) + '</div></a>';
       }).join('') || '<div class="note">该类别已收录的校级最低分中，暂无相差 15 分以内的院校。可调整分数或查看<a href="score-trend.html">各校分数</a>。</div>') + '</div>';
   }
   document.getElementById('rec-btn').addEventListener('click', run);

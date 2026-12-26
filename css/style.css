@@ -2866,3 +2866,38 @@ select{font:inherit;border:1px solid var(--border-strong);background:white;color
 .cmp-picker select{flex:1 1 195px;min-width:0;max-width:100%;height:44px;padding:0 10px;color:#15384a;background:white;border:1px solid #aacfc9;border-radius:9px;font:inherit}
 .cmp-full-table button.cmp-remove{border:0;background:#f0f4f5;border-radius:50%;width:30px;height:30px;color:#455e6b}
 .cmp-track{font-size:12px;font-weight:500;color:#076967;margin-top:5px}
+
+/* 2026 专业计划 */
+.major-controls,.major-info,.offer{background:white;margin:12px;padding:16px;border:1px solid #dce7ec;border-radius:16px;color:#17394a}
+.major-top,.offer-title,.offer-numbers,.major-metrics,.offer-links{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.major-controls strong{font-size:19px}
+.major-controls button,.offer-links button{border:none;border-radius:9px;background:#e8f6f3;color:#076260;font:inherit;font-size:13px;padding:8px 10px;cursor:pointer}
+.major-controls :is(select,input),#major-sort{width:100%;height:42px;font:inherit;font-size:14px;background:#f6fafb;border:1px solid #d6e2e6;border-radius:9px;padding:0 8px;min-width:0;color:#18394d}
+.major-controls #major-search{margin:12px 0 9px;font-size:16px}
+.major-filter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.major-controls p,.major-info,.offer p,.offer summary{font-size:13px;line-height:1.7;margin-top:10px;color:#526979}
+.major-info{padding:10px 14px}
+.major-info a,.offer a,.major-item a.m-name{color:#066a68}
+#major-sort{width:auto;height:36px;font-size:13px}
+#major-list .major-item{height:auto;min-width:0}
+#major-list .major-item.expanded,#major-load-more{grid-column:1/-1}
+#major-list .major-item .schools-list.open,.offer-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:10px;max-height:none;overflow:visible}
+.offer-grid{margin:12px}
+.offer{margin:0;padding:13px;min-width:0;overflow-wrap:anywhere}
+.offer-title a{font-size:16px;font-weight:700}
+.offer-title span,.major-metrics span,.offer-numbers{font-size:13px;color:#526979}
+.major-metrics,.offer-numbers{margin:10px 0}
+.offer-numbers b,.major-metrics b{color:#066a68}
+.offer-exam strong{color:#214257}
+.offer .offer-warn,.notice-count{background:#fff5e2;border-radius:8px;color:#83430d;padding:6px 9px;font-size:13px}
+.offer-links{justify-content:flex-start;font-size:13px;margin-top:10px}
+.offer-links button{margin-left:auto}
+.offer-links button[aria-pressed=true]{color:white;background:#086861}
+.offer summary{cursor:pointer;color:#076260}
+#interview-filter{flex-wrap:wrap;white-space:normal}
+@media(min-width:760px){.major-filter-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1100px){.major-filter-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+
+.cmp-full-table .cmp-different .dim{box-shadow:inset 3px 0 #139184}.score-method{margin:8px 0;font-size:13px;line-height:1.6;color:#405e70}#prob-culture[aria-invalid=true]{outline:2px solid #b44820}.date-link [data-next-event]{white-space:normal;line-height:1.5}
+
+.major-filter-grid select:last-child{grid-column:1/-1} @media(min-width:1100px){.major-filter-grid{grid-template-columns:repeat(7,minmax(0,1fr))}.major-filter-grid select:last-child{grid-column:auto}}

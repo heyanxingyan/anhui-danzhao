@@ -4,11 +4,11 @@
  * ⚠️ 本文件由 tools/build-home-js.js 从 js/app.js 自动裁剪生成，请勿手改。
  *    改动 app.js 后请重跑：node tools/build-home-js.js
  *
- * 只包含首页（index.html）渲染所需的 7 个函数
+ * 只包含首页（index.html）渲染所需的 8 个函数
  * + 3 个常量，按源码原顺序排列。
  * 完整版 app.js 用于其它 26 个页面。
  *
- * 导入的函数：toast, renderTabbar, prepRegState, applyPrepStatus, initPrepCollapse, renderFooter, renderIndex
+ * 导入的函数：toast, renderTabbar, prepRegState, nextMilestone, applyPrepStatus, initPrepCollapse, renderFooter, renderIndex
  * ============================================================ */
 
 function toast(msg) {
@@ -66,7 +66,26 @@ function prepRegState(now) {
   return { key: 'closed', label: '报名已截止', hint: t < Date.parse('2027-01-24T17:00:00+08:00') ? '已报名请及时缴费' : '报名及缴费已结束' };
 }
 
+function nextMilestone(now) {
+  const events=[
+    ['01-19T10:00','报名开始'],['01-23T17:00','报名截止'],['01-24T17:00','报名缴费截止'],
+    ['02-28T09:00','文化测试开始'],['02-28T11:30','文化测试结束'],
+    ['03-06T10:00','志愿填报开始'],['03-09T17:00','志愿填报截止'],
+    ['03-12T00:00','院校考试期开始'],['04-06T10:00','预录取确认开始'],['04-08T17:00','预录取确认截止'],
+    ['04-10T10:00','递补确认开始'],['04-11T17:00','递补确认截止'],['04-14T10:00','高考补缴费开始'],['04-18T17:00','高考补缴费截止']
+  ];
+  if(now>=Date.parse('2027-03-12T00:00:00+08:00')&&now<Date.parse('2027-03-27T00:00:00+08:00'))return '院校考试期间 · 请核对准考证';
+  for(const [at,title] of events){
+    const left=Date.parse('2027-'+at+':00+08:00')-now;
+    if(left<=0)continue;
+    const remain=left>=86400000?Math.floor(left/86400000)+'天':left>=3600000?Math.floor(left/3600000)+'小时':Math.ceil(left/60000)+'分钟';
+    return Number(at.slice(0,2))+'月'+Number(at.slice(3,5))+'日'+title+' · 还剩'+remain;
+  }
+  return '本轮安排已结束';
+}
+
 function applyPrepStatus() {
+  document.querySelectorAll('[data-next-event]').forEach(el=>el.textContent=nextMilestone(Date.now()));
   const st = prepRegState();
   document.querySelectorAll('[data-prep-badge]').forEach((el) => {
     el.textContent = st.key === 'open' ? '单招报名进行中' : (st.key === 'before' ? '报名未开始' : '单招报名已截止');
@@ -219,15 +238,10 @@ function renderIndex() {
 document.addEventListener('DOMContentLoaded', () => {
   if (document.body && document.body.dataset.page === 'index') {
     if (typeof renderIndex === 'function') renderIndex();
-    if (document.querySelector('[data-prep-badge], [data-prep-reg-flag], [data-prep-reg-hint]')) {
-      applyPrepStatus();
-      document.addEventListener('visibilitychange', applyPrepStatus);
-      window.addEventListener('pageshow', applyPrepStatus);
-      setTimeout(() => {
-        applyPrepStatus();
-        setInterval(applyPrepStatus, 60000);
-      }, 60000 - Date.now() % 60000);
-    }
+    applyPrepStatus();
+    document.addEventListener('visibilitychange', applyPrepStatus);
+    window.addEventListener('pageshow', applyPrepStatus);
+    setTimeout(() => {applyPrepStatus();setInterval(applyPrepStatus,60000)},60000-Date.now()%60000);
     renderFooter();
     // 注意：initPrepCollapse() 已在 renderIndex() 内部调用，这里不要再调一次。
     // 重复调用会导致一次点击触发两次 setState（展开又立刻收起），
