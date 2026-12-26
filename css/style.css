@@ -2901,3 +2901,68 @@ select{font:inherit;border:1px solid var(--border-strong);background:white;color
 .cmp-full-table .cmp-different .dim{box-shadow:inset 3px 0 #139184}.score-method{margin:8px 0;font-size:13px;line-height:1.6;color:#405e70}#prob-culture[aria-invalid=true]{outline:2px solid #b44820}.date-link [data-next-event]{white-space:normal;line-height:1.5}
 
 .major-filter-grid select:last-child{grid-column:1/-1} @media(min-width:1100px){.major-filter-grid{grid-template-columns:repeat(7,minmax(0,1fr))}.major-filter-grid select:last-child{grid-column:auto}}
+
+/* 安徽单招助手 2.0 */
+:root,body{--primary:#4353d6;--primary-light:#edf0ff;--text:#192547;--border:#e1e5f3;--bg:#f5f6fc}
+body,.page{background:#f5f6fc;color:#192547}
+.page .navbar,.desktop-head{border-color:#e7eafb}
+.desktop-head .wordmark,.desktop-head nav a[aria-current],.page .navbar .title,.page .tabbar .active{color:#3648c5}
+.brand small,.wordmark small{font-size:11px;background:#e5edff;color:#3448bd;padding:2px 6px;border-radius:6px}
+.brand .brand-mark,.page .filter-chip.active,.page .btn-primary{background:#4353d6;color:white}
+.page .finder{background:linear-gradient(115deg,#3442c6,#455be0 52%,#91c4ff);border-radius:24px}
+.page .finder-copy{background:linear-gradient(90deg,#3848d2 0%,#3b4ed9cc 34%,transparent 75%)}
+.finder .eyebrow{display:inline-block;color:#e5ff89;font-weight:700;letter-spacing:1px}
+.finder p,.finder .suggest a,.finder .suggest span{color:white}
+.fly{position:absolute;left:50%;top:9%;width:16%;z-index:1;pointer-events:none;transform:rotate(-6deg)}
+.finder #score-search-btn{background:#dfff87!important;color:#1a2857!important;border-radius:11px!important;padding:10px 18px!important}
+.page .date-link{display:none}
+.pathways,.briefs,.updates,.city-map,.wish,.passport,.my-actions{margin:12px}
+.pathways,.briefs,.exam-dates{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.pathways a,.briefs a,.updates,.city-map,.wish,.passport{border-radius:18px;padding:18px;background:#fff;border:1px solid #e3e7f4;color:#1c2850}
+.pathways a{display:flex;justify-content:space-between;align-items:center;font-weight:650;background:#e6eaff;color:#3745af;border:0}
+.pathways a:nth-child(2){background:#dbf5eb;color:#136049}
+.pathways a:nth-child(3){background:#fff0db;color:#904514}
+.pathways a:nth-child(4){background:#eee5ff;color:#673eba}
+.pathways b{font-size:19px}
+.briefs,.exam-dates{grid-template-columns:repeat(2,minmax(0,1fr))}
+.briefs a,.updates,.my-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.briefs a:first-child,.passport{background:linear-gradient(110deg,#293883,#4859db);color:white}
+.briefs a:first-child span{color:#dfff87}
+.briefs span,.updates,.city-map p,.wish,.major-controls summary,.my-actions{font-size:14px;line-height:1.65}
+.updates a,.my-actions a,.wish a,.city-map span,.major-controls summary{color:#4052c7}
+.city-map summary,.major-controls summary{font-weight:600;cursor:pointer}
+.city-map summary span{float:right}
+#city-board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;max-width:460px;margin:16px auto;background:radial-gradient(#d1d8f4 1px,transparent 1px) 0 0/14px 14px}
+#city-board button,.my-actions button,.my-actions label,.passport a,.offer-links button[data-wish]{font:inherit;border:none;background:#e9edff;color:#3548bc;padding:10px;border-radius:12px;cursor:pointer;font-weight:650}
+#city-board button{font-size:14px;padding:7px 2px}
+#city-board small{display:block;font-weight:400}
+#city-board button:nth-child(14),.offer-links button[data-wish]{background:#4154d2;color:white}
+#fit-summary{color:#3448ba;font-weight:650;margin-bottom:8px}
+.passport{padding:25px 19px}
+.passport span{font-size:13px;color:#dcff86}
+.passport h1{margin:10px 0;font-size:25px}
+.passport small,.passport p,.passport a{font-size:13px}
+.passport a{display:inline-block;margin-top:16px;background:#dfff87;color:#233568}
+.passport a:last-child{background:#ffffff25;color:white}
+.my-actions button:disabled{opacity:.45;cursor:default}
+.wish .my-actions{margin:10px 0 0;justify-content:flex-start}
+.wish button[data-drop]{margin-left:auto;color:#9c3746;background:#ffedf0}
+.wish h3{font-size:18px;margin:6px 0}
+.wish p{margin:9px 0}
+.exam-dates input{display:block;box-sizing:border-box;width:100%;min-width:0;max-width:100%;background:#f2f4ff;color:#27365b;border:1px solid #d7dcf1;border-radius:10px;padding:9px;font:inherit}
+.clash:not(:empty),.wish .offer-warn{background:#fff0df;color:#913909;border-radius:10px;padding:10px}
+@media(max-width:700px){
+.fly{left:52%;top:5%;width:19%}
+.page .finder h1{font-size:clamp(21px,6.2vw,29px)}
+.pathways{grid-template-columns:1fr 1fr;gap:8px}
+.pathways a,.briefs a{padding:11px 13px;border-radius:14px;font-size:14px}
+.briefs{gap:8px}
+.briefs span{font-size:12px}
+.exam-dates{grid-template-columns:1fr}
+.updates{align-items:flex-start;flex-direction:column}
+.city-map{font-size:14px;padding:14px}
+}
+@media(hover:hover){.pathways a:hover,.briefs a:hover,#city-board button:hover,.launch a:hover{box-shadow:0 5px 15px #3043a51a;transform:translateY(-2px)}}
+
+
+.briefs span{text-wrap:balance}.wish .offer-warn{overflow-wrap:anywhere}.city-map[open]{background:linear-gradient(150deg,#fff,#edf1ff)}

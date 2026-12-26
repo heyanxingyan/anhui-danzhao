@@ -76,7 +76,7 @@ const TAB_ITEMS = [
   { key: 'college', name: '院校', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 3 9h18z"/><path d="M5 9v9M9.3 9v9M14.7 9v9M19 9v9"/><path d="M3.5 18h17M4 21h16"/></svg>', href: 'college-list.html' },
   { key: 'major', name: '专业', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 5 7.5 4.5 4 4.5v14c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2v-14c-3.5 0-6 .5-8 2z"/><path d="M12 6.5v14"/></svg>', href: 'major-search.html' },
   { key: 'score', name: '分数', href: 'score-trend.html', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 3v17h17M8 15v-4m5 4V6m5 9V9"/></svg>' },
-  { key: 'me', name: '关于', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 20.5v-1.8a4.2 4.2 0 0 0-4.2-4.2H8.7a4.2 4.2 0 0 0-4.2 4.2v1.8"/><circle cx="12" cy="7.2" r="4"/></svg>', href: 'about.html' }
+  { key: 'me', name: '我的', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 20.5v-1.8a4.2 4.2 0 0 0-4.2-4.2H8.7a4.2 4.2 0 0 0-4.2 4.2v1.8"/><circle cx="12" cy="7.2" r="4"/></svg>', href: 'favorites.html' }
 ];
 
 function renderTabbar(activeKey) {
@@ -1125,6 +1125,7 @@ function offerHTML(c,m,track) {
       ${source(info.extra,c.id===21?'原安徽商贸章程':'学校说明')}
       ${m.planSource!==info.source?source(m.planSource,'计划原文'):''}
       ${source(m.feeSource2026,'学费来源')}
+      ${typeof wishButton==="function"?wishButton(c,m):""}
       <button type="button" data-compare-id="${c.id}" aria-pressed="${inList}">${inList?'已加入对比':'＋ 对比院校'}</button>
     </div></article>`;
 }
@@ -1164,7 +1165,7 @@ function majorGroups(filters={}) {
       if(exam==='none' && !track && scope==='veteran' && !(m.plan2026Gaozhong||m.plan2026Zhongzhi))continue;
       if(!count || cat && m.category!==cat)continue;
       if(fee && (!(m.fee>0)||m.fee>Number(fee)))continue;
-      if(term && ![m.name,m.code,getMajorCategoryName(m.category),c.name].some(v=>String(v||'').toLowerCase().includes(term)))continue;
+      if(term && ![m.name,m.code,m.categoryText,getMajorCategoryName(m.category),c.name].some(v=>String(v||'').toLowerCase().includes(term)))continue;
       const key=m.name+'|'+(m.code||'');
       if(!map.has(key))map.set(key,{name:m.name,code:m.code||'',category:m.category,schools:[],total:0});
       const g=map.get(key);
@@ -1212,6 +1213,8 @@ function renderMajorSearch() {
     filters=Object.fromEntries(fields.map(f=>[f.dataset.filter,f.value.trim()]));
     const params=new URLSearchParams(Object.entries(filters).filter(([,v])=>v));
     history.replaceState(history.state,'',location.pathname+(params.size?'?'+params:''));
+    const summary=document.getElementById('fit-summary');
+    summary.textContent=fields.filter(f=>f.value&&f.dataset.filter!=='sort').map(f=>f.tagName==='SELECT'?f.selectedOptions[0].text:f.value.trim()).join(' · ') || '选择条件，查看匹配的专业和院校';
     groups=majorGroups(filters);
     shown=0;
     const schools=new Set(groups.flatMap(g=>g.schools.map(t=>t.c.id)));

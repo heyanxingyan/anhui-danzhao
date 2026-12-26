@@ -5,8 +5,8 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>专业查询 - 安徽单招信息查询</title>
-  <link rel="stylesheet" href="css/style.css?v=20261226a">
-  <script src="js/init.js?v=20261226a" defer></script>
+  <link rel="stylesheet" href="css/style.css?v=20261226b">
+  <script src="js/init.js?v=20261226b" defer></script>
 </head>
 <body data-page="major-search">
   <div class="page">
@@ -14,9 +14,10 @@
       <div class="title">专业查询</div>
     </div>
 
+    <details class="city-map"><summary>按城市找学校　<span>安徽 16 市 ›</span></summary><p>城市方位示意 · 数字为招生通道记录数，点击筛选</p><div id="city-board"></div></details>
     <section id="major-controls" class="major-controls">
-      <div class="major-top"><strong>按专业找学校</strong><button type="button" id="major-reset">清空条件</button></div>
-      <input type="search" id="major-search" data-filter="kw" aria-label="搜索专业、代码或院校" placeholder="搜索专业、专业代码或院校">
+      <div class="major-top"><strong>智能选校</strong><button type="button" id="major-reset">清空条件</button></div>
+      <input type="search" id="major-search" data-filter="kw" aria-label="搜索专业、代码或院校" placeholder="搜所学专业、招生大类、代码或院校">
       <div class="major-filter-grid">
         <select aria-label="招生通道" data-filter="track"><option value="">全部通道</option><option value="gz">普高</option><option value="zz">中职高职</option><option value="bk">对口本科</option><option value="zx">专项计划</option></select>
         <select aria-label="面试要求" data-filter="exam"><option value="">全部面试要求</option><option value="none">普通报考无面试</option><option value="strict">章程未列面试</option><option value="yes">有面试安排</option></select>
@@ -26,7 +27,7 @@
         <select aria-label="专业大类" data-filter="cat"><option value="">全部专业大类</option></select>
         <select aria-label="考纲提及的考试形式" data-filter="form"><option value="">不限考试形式</option><option value="笔试">考纲提及笔试</option><option value="机考">考纲提及上机</option><option value="实操">考纲提及实操</option></select>
       </div>
-      <p>2026 年计划 · 面试按院校筛选，部分专业有面试也计入。普通报考不含退役专项及鼓励政策。学费含政策参考值，设上限后不含金额待核项。考试形式仅匹配已收录的考纲和科目，可能有多种考法。</p>
+      <p id="fit-summary"></p><details><summary>筛选范围与数据说明</summary><p>按专业名称或已收录的招生类别匹配，仍须核对报考资格。2026 年计划 · 面试按院校筛选，部分专业有面试也计入。普通报考不含退役专项及鼓励政策。学费含政策参考值，设上限后不含金额待核项。考试形式仅匹配已收录的考纲和科目，可能有多种考法。</p></details>
     </section>
     <div class="major-top results-line"><b id="major-total" aria-live="polite"></b><select data-filter="sort" id="major-sort" aria-label="结果排序"><option value="">院校数优先</option><option value="plan">计划人数优先</option><option value="fee">低学费优先</option></select></div>
     <div class="major-info">展开查看各校分项计划、面试和专业备注。未列提醒不代表没有限制。<a href="compare.html">查看院校对比 ›</a></div>
@@ -35,7 +36,8 @@
     <div class="tabbar"></div>
   </div>
 
-  <script src="js/data-major-search.js?v=20261226a" defer></script>
-  <script src="js/app.js?v=20261226a" defer></script>
+  <script src="js/data-major-search.js?v=20261226b" defer></script>
+  <script src="js/planner.js?v=20261226b" defer></script>
+  <script src="js/app.js?v=20261226b" defer></script>
 </body>
 </html>
