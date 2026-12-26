@@ -3044,3 +3044,23 @@ body,.page{background:#f8f9f6;color:var(--text)}
 
 
 @media(max-width:700px){.page .finder .shan{height:76%;right:-14%;mask-image:linear-gradient(#000 73%,transparent 100%)}.page .finder-copy{background:linear-gradient(90deg,#f5f5ef 0%,#f5f5efeb 39%,transparent 72%)}}@media(max-width:360px){.page .finder .shan{height:70%;right:-17%}}@media(min-width:701px) and (max-width:960px){.page .finder-copy{background:linear-gradient(90deg,#f5f5ef 50%,transparent)}}
+
+/* Motion */
+
+@keyframes enter-panel{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+
+@keyframes fade-new{from{opacity:0}}
+@media(prefers-reduced-motion:no-preference){
+ 
+ .page>:not(.navbar,.tabbar,script,style){animation:fade-new .19s ease-out backwards}
+ .tab-panel.active,.city-map[open] #city-board,.sc-wrap[open] .sc-inner{animation:enter-panel .26s cubic-bezier(.2,.7,.22,1) both}
+ .page :is(.launch a,.tool-card,.category-card,.pathways a,.briefs a,button,.tabbar-item .icon,.college-card,.college-chip){transition:scale .18s ease-out,background-color .2s,color .2s,box-shadow .22s,border-color .2s}
+ .page :is(.launch a,.tool-card,.category-card,.pathways a,.briefs a,button,.tabbar-item):active{scale:.975;transition-duration:65ms}
+ .page .search-bar,.page #major-search{transition:box-shadow .25s,border-color .22s}
+ .page .search-bar:focus-within,.page #major-search:focus{border-color:#648e84;box-shadow:0 0 0 4px #285c5114,0 8px 25px #163b3310}
+ @media(hover:hover){
+ .page :is(.category-card,.college-chip,.briefs a,.college-card[onclick],a.college-card):hover{scale:1.009;box-shadow:0 8px 20px #153a3310}
+ .desktop-head nav a{transition:color .18s,box-shadow .2s}
+ }
+}
+@media(prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}

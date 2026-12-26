@@ -1227,11 +1227,32 @@ function renderMajorSearch() {
     const btn=e.target.closest('.schools-toggle');
     if(!btn)return;
     const g=groups[Number(btn.dataset.row)],box=btn.nextElementSibling;
-    const open=box.classList.toggle('open');
+    const open=btn.getAttribute('aria-expanded')!=='true';
+    const start=box.getBoundingClientRect().height;
+    box._reveal?.cancel();
     btn.setAttribute('aria-expanded',String(open));
     btn.textContent=open?'收起计划 ▴':'查看 '+g.schools.length+' 条院校计划 ▾';
-    box.innerHTML=open?g.schools.map(t=>offerHTML(t.c,t.m,filters.track)).join(''):'';
-    btn.closest('.major-item').classList.toggle('expanded',open);
+    const item=btn.closest('.major-item');
+    if(open){
+      if(!box.children.length)box.innerHTML=g.schools.map(t=>offerHTML(t.c,t.m,filters.track)).join('');
+      item.classList.add('expanded');
+      box.classList.add('open');
+    }
+    box.inert=!open;
+    function done(){
+      box.style.overflow='';
+      box._reveal=null;
+      if(!open){box.classList.remove('open');box.replaceChildren();item.classList.remove('expanded')}
+    }
+    const end=open?box.getBoundingClientRect().height:0;
+    if(!box.animate||matchMedia('(prefers-reduced-motion: reduce)').matches){done();return}
+    box.style.overflow='clip';
+    const frames=Math.max(start,end)>innerHeight*1.5
+      ? [{opacity:open?0:1,transform:'translateY('+(open?8:0)+'px)'},{opacity:open?1:0,transform:'translateY('+(open?0:8)+'px)'}]
+      : [{height:start+'px',opacity:start?1:0},{height:end+'px',opacity:open?1:0}];
+    const anim=box.animate(frames,{duration:open?285:165,easing:'cubic-bezier(.22,.72,.18,1)'});
+    box._reveal=anim;
+    anim.onfinish=()=>{if(box._reveal===anim)done()};
   });
   panel.addEventListener('input',refresh);
   document.getElementById('major-sort').addEventListener('change',refresh);
