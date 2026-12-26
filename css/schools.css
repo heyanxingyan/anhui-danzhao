@@ -1,51 +1,51 @@
 /* Official site sources and image keys: tools/school-media.json */
-#detail-head.brand1{--photo:url(../campus/1.webp)}
-#detail-head.brand2{--photo:url(../campus/2.webp)}
-#detail-head.brand5{--photo:url(../campus/5.webp)}
-#detail-head.brand6{--photo:url(../campus/6.webp)}
-#detail-head.brand9{--photo:url(../campus/9.webp)}
-#detail-head.brand10{--photo:url(../campus/10.webp)}
-#detail-head.brand12{--photo:url(../campus/12.webp)}
-#detail-head.brand14{--photo:url(../campus/14.webp)}
-#detail-head.brand15{--photo:url(../campus/15.webp)}
-#detail-head.brand16{--photo:url(../campus/16.webp)}
-#detail-head.brand21{--photo:url(../campus/21.webp)}
-#detail-head.brand24{--photo:url(../campus/24.webp)}
-#detail-head.brand25{--photo:url(../campus/25.webp)}
-#detail-head.brand26{--photo:url(../campus/26.webp)}
-#detail-head.brand33{--photo:url(../campus/33.webp)}
-#detail-head.brand35{--photo:url(../campus/35.webp)}
-#detail-head.brand37{--photo:url(../campus/37.webp)}
-#detail-head.brand38{--photo:url(../campus/38.webp)}
-#detail-head.brand39{--photo:url(../campus/39.webp)}
-#detail-head.brand40{--photo:url(../campus/40.webp)}
-#detail-head.brand41{--photo:url(../campus/41.webp)}
-#detail-head.brand42{--photo:url(../campus/42.webp)}
-#detail-head.brand45{--photo:url(../campus/45.webp)}
-#detail-head.brand46{--photo:url(../campus/46.webp)}
-#detail-head.brand47{--photo:url(../campus/47.webp)}
-#detail-head.brand49{--photo:url(../campus/49.webp)}
-#detail-head.brand50{--photo:url(../campus/50.webp)}
-#detail-head.brand54{--photo:url(../campus/54.webp)}
-#detail-head.brand55{--photo:url(../campus/55.webp)}
-#detail-head.brand62{--photo:url(../campus/62.webp)}
-#detail-head.brand63{--photo:url(../campus/63.webp)}
-#detail-head.brand64{--photo:url(../campus/64.webp)}
-#detail-head.brand66{--photo:url(../campus/66.webp)}
-#detail-head.brand67{--photo:url(../campus/67.webp)}
-#detail-head.brand75{--photo:url(../campus/75.webp)}
-#detail-head.brand76{--photo:url(../campus/76.webp)}
-#detail-head.brand79{--photo:url(../campus/79.webp)}
-#detail-head.brand80{--photo:url(../campus/80.webp)}
-#detail-head.brand81{--photo:url(../campus/81.webp)}
-#detail-head.brand83{--photo:url(../campus/83.webp)}
-#detail-head.brand85{--photo:url(../campus/85.webp)}
-#detail-head.brand86{--photo:url(../campus/86.webp)}
-#detail-head.brand87{--photo:url(../campus/87.webp)}
-#detail-head.brand88{--photo:url(../campus/88.webp)}
-#detail-head.brand91{--photo:url(../campus/91.webp)}
-#detail-head.brand92{--photo:url(../campus/92.webp)}
-#detail-head.brand93{--photo:url(../campus/93.webp)}
+.campus-ready #detail-head.brand1{--photo:url(../campus/1.webp)}
+.campus-ready #detail-head.brand2{--photo:url(../campus/2.webp)}
+.campus-ready #detail-head.brand5{--photo:url(../campus/5.webp)}
+.campus-ready #detail-head.brand6{--photo:url(../campus/6.webp)}
+.campus-ready #detail-head.brand9{--photo:url(../campus/9.webp)}
+.campus-ready #detail-head.brand10{--photo:url(../campus/10.webp)}
+.campus-ready #detail-head.brand12{--photo:url(../campus/12.webp)}
+.campus-ready #detail-head.brand14{--photo:url(../campus/14.webp)}
+.campus-ready #detail-head.brand15{--photo:url(../campus/15.webp)}
+.campus-ready #detail-head.brand16{--photo:url(../campus/16.webp)}
+.campus-ready #detail-head.brand21{--photo:url(../campus/21.webp)}
+.campus-ready #detail-head.brand24{--photo:url(../campus/24.webp)}
+.campus-ready #detail-head.brand25{--photo:url(../campus/25.webp)}
+.campus-ready #detail-head.brand26{--photo:url(../campus/26.webp)}
+.campus-ready #detail-head.brand33{--photo:url(../campus/33.webp)}
+.campus-ready #detail-head.brand35{--photo:url(../campus/35.webp)}
+.campus-ready #detail-head.brand37{--photo:url(../campus/37.webp)}
+.campus-ready #detail-head.brand38{--photo:url(../campus/38.webp)}
+.campus-ready #detail-head.brand39{--photo:url(../campus/39.webp)}
+.campus-ready #detail-head.brand40{--photo:url(../campus/40.webp)}
+.campus-ready #detail-head.brand41{--photo:url(../campus/41.webp)}
+.campus-ready #detail-head.brand42{--photo:url(../campus/42.webp)}
+.campus-ready #detail-head.brand45{--photo:url(../campus/45.webp)}
+.campus-ready #detail-head.brand46{--photo:url(../campus/46.webp)}
+.campus-ready #detail-head.brand47{--photo:url(../campus/47.webp)}
+.campus-ready #detail-head.brand49{--photo:url(../campus/49.webp)}
+.campus-ready #detail-head.brand50{--photo:url(../campus/50.webp)}
+.campus-ready #detail-head.brand54{--photo:url(../campus/54.webp)}
+.campus-ready #detail-head.brand55{--photo:url(../campus/55.webp)}
+.campus-ready #detail-head.brand62{--photo:url(../campus/62.webp)}
+.campus-ready #detail-head.brand63{--photo:url(../campus/63.webp)}
+.campus-ready #detail-head.brand64{--photo:url(../campus/64.webp)}
+.campus-ready #detail-head.brand66{--photo:url(../campus/66.webp)}
+.campus-ready #detail-head.brand67{--photo:url(../campus/67.webp)}
+.campus-ready #detail-head.brand75{--photo:url(../campus/75.webp)}
+.campus-ready #detail-head.brand76{--photo:url(../campus/76.webp)}
+.campus-ready #detail-head.brand79{--photo:url(../campus/79.webp)}
+.campus-ready #detail-head.brand80{--photo:url(../campus/80.webp)}
+.campus-ready #detail-head.brand81{--photo:url(../campus/81.webp)}
+.campus-ready #detail-head.brand83{--photo:url(../campus/83.webp)}
+.campus-ready #detail-head.brand85{--photo:url(../campus/85.webp)}
+.campus-ready #detail-head.brand86{--photo:url(../campus/86.webp)}
+.campus-ready #detail-head.brand87{--photo:url(../campus/87.webp)}
+.campus-ready #detail-head.brand88{--photo:url(../campus/88.webp)}
+.campus-ready #detail-head.brand91{--photo:url(../campus/91.webp)}
+.campus-ready #detail-head.brand92{--photo:url(../campus/92.webp)}
+.campus-ready #detail-head.brand93{--photo:url(../campus/93.webp)}
 .seal.s1{display:block;background-image:url(../campus/seals.webp);background-position:0% 0%;background-color:white}.brand1{--has-badge:1;--tone:160 0 0}
 .seal.s2{display:block;background-image:url(../campus/seals.webp);background-position:11.11111111111111% 0%;background-color:#123661}.brand2{--has-badge:1;--tone:23 80 161}
 .seal.s4{display:block;background-image:url(../campus/seals.webp);background-position:22.22222222222222% 0%;background-color:white}.brand4{--has-badge:1;--tone:64 192 192}

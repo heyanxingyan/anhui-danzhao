@@ -3302,3 +3302,9 @@ body[data-page=college-list] .page>.search-bar{position:sticky;z-index:15;top:54
 @media(max-width:800px){#detail-head{min-height:235px;padding-top:68px}}
 #detail-head .name span{margin:3px 0 3px 6px!important}
 @media(prefers-color-scheme:dark){.page .finder .suggest span{color:#d0dcff}}
+
+html:not(.badges-ready) .page .seal{visibility:hidden}
+#detail-head:before{opacity:0;transition:opacity .32s}
+.campus-ready #detail-head:before{opacity:1}
+#detail-head{background:radial-gradient(ellipse at 88% 125%,transparent 51%,#ffffff24 51.3%,transparent 52%),linear-gradient(15deg,#06132f 6%,rgb(var(--tone)))}
+@media(prefers-reduced-motion:reduce){#detail-head:before{transition:none}}

@@ -8,7 +8,7 @@
 
   // 1) Service Worker
   if ('serviceWorker' in navigator) {
-    window.addEventListener('load', function () {
+    window.addEventListener('DOMContentLoaded', function () {
       navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).then(reg=>{
         const hint=navigator.connection;
         if(hint?.saveData||/2g|3g/.test(hint?.effectiveType||''))return;
@@ -94,3 +94,28 @@ if(typeof IntersectionObserver!=='undefined')window.addEventListener('DOMContent
   },{rootMargin:'-58px 0px 0px 0px'});
   observer.observe(school);
 });
+
+// A slow image must never obscure the name or delay search and navigation.
+if(typeof Image==='function' && typeof document!=='undefined' && document.currentScript){
+  const site=new URL('../',document.currentScript.src);
+  const ready=(path,flag)=>{
+    const image=new Image();
+    image.fetchPriority='low';
+    image.onload=async()=>{
+      try{if(image.decode)await image.decode()}catch{return}
+      document.documentElement.classList.add(flag);
+    };
+    image.src=new URL(path,site).href;
+  };
+  const page=document.body.dataset.page;
+  if(['index','college-detail','college-list'].includes(page)){
+    ready('campus/seals.webp','badges-ready');
+    if(page==='college-detail'){
+      const id=Number(new URLSearchParams(location.search).get('id'));
+      const key=id===94?35:id===95?55:id;
+      if([1,2,5,6,9,10,12,14,15,16,21,24,25,26,33,35,37,38,39,40,41,42,45,46,47,49,50,54,55,62,63,64,66,67,75,76,79,80,81,83,85,86,87,88,91,92,93].includes(key)){
+        ready('campus/'+key+'.webp','campus-ready');
+      }
+    }
+  }
+}
