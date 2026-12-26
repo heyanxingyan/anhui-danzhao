@@ -3116,3 +3116,17 @@ a,button,summary,input,select,.tab-item,.filter-chip{touch-action:manipulation;-
 .query-wait{padding:24px 16px;border-radius:16px;background:#fff;color:#535964;font-size:14px;text-align:center}
 .query-wait a{color:#0066cc;text-decoration:underline}
 #college-list:has(.query-wait)+#load-more{display:none}
+
+#list-track{display:grid;grid-template-columns:1fr 1fr 1.5fr 1.5fr 1fr;gap:2px;background:#eef0f4;padding:3px;border-radius:12px;margin:10px 0}
+#list-track button{appearance:none;font:inherit;font-size:clamp(12px,3.4vw,14px);font-weight:500;padding:0;min-height:38px;border:0;border-radius:9px;color:#465065;background:transparent;cursor:pointer}
+#list-track button[aria-pressed=true]{color:#005ec4;background:white;box-shadow:0 1px 4px #1425431c;font-weight:650}
+.college-card .seat-hit{margin-top:8px;font-size:14px;line-height:1.55;color:#005ab9;font-weight:600;overflow-wrap:anywhere}
+
+body[data-page=college-list] .navbar .back-btn{top:0;bottom:0;margin-block:auto;transform:none}
+#list-track button[aria-pressed=true]{background:#006bd6;color:white}
+#list-compare{color:#0062c6;font-size:14px;padding:6px 0}
+.school-choice{position:relative}
+.school-choice .head{padding-right:60px}
+.school-choice [data-pick]{position:absolute;right:22px;top:7px;min-height:40px;min-width:54px;color:#0064c7;background:transparent;border:none;font-size:13px;font-weight:600;cursor:pointer}
+.school-choice [aria-pressed=true]{color:#09644f}
+@media(min-width:960px){.school-choice [data-pick]{right:10px}}

@@ -430,11 +430,11 @@ function interviewTag(c) {
 
 function renderCollegeList() {
   renderTabbar('college');
-  const category = ['gaozhong','zhongzhi','zhuanxiang'].find(x=>x===getQuery('category')) || '';
+  let category = ['gaozhong','zhongzhi','zhuanxiang','duikou'].find(x=>x===getQuery('category')) || '';
   const kw = getQuery('kw') || '';
 
   // 标题
-  const titleMap = { gaozhong: '高中起点 · 院校列表', zhongzhi: '中职起点 · 院校列表', zhuanxiang: '专项计划 · 院校列表' };
+  const titleMap = { gaozhong: '高中起点 · 院校列表', zhongzhi: '中职起点 · 院校列表', zhuanxiang: '专项计划 · 院校列表', duikou:'对口本科 · 院校列表' };
   renderNavbar(titleMap[category] || '院校列表', true);
 
   // 搜索框预填
@@ -466,15 +466,52 @@ function renderCollegeList() {
   // 赛道过滤后「对口本科」片永远 0 结果（中职生点了反而看不到对口本科，误导），
   // 「高职专科」等于全量，属于无效筛选。仅在「全部院校」入口显示。
   const levelFilter = document.getElementById('level-filter');
-  if (category) {
-    levelFilter.style.display = 'none';
-  } else {
     levelFilter.innerHTML = `
     <button class="filter-chip active" data-level="">全部层次</button>
     <button class="filter-chip" data-level="本科">🏫 对口本科</button>
     <button class="filter-chip" data-level="专科">高职专科</button>
   `;
+  const compareLink=document.getElementById('list-compare');
+  const results=document.getElementById('college-list');
+  function syncCompare(){
+    const ids=getCompareList();
+    compareLink.textContent=ids.length?'查看对比 '+ids.length+'/4 ›':'院校对比 ›';
+    results.querySelectorAll('[data-pick]').forEach(btn=>{
+      const picked=ids.includes(Number(btn.dataset.pick));
+      btn.setAttribute('aria-pressed',String(picked));
+      btn.textContent=picked?'已选':'＋对比';
+    });
   }
+  results.addEventListener('click',e=>{
+    const btn=e.target.closest('[data-pick]');
+    if(!btn)return;
+    try{
+      const state=toggleCompare(btn.dataset.pick);
+      if(state==='full')return toast('最多对比 4 条，请先移除一条');
+      syncCompare();
+      toast(state?'已加入对比，可在列表上方查看':'已移出对比');
+    }catch{toast('当前浏览器无法保存对比清单')}
+  });
+  window.addEventListener('pageshow',syncCompare);
+  window.addEventListener('storage',syncCompare);
+  compareLink.textContent=getCompareList().length?'查看对比 '+getCompareList().length+'/4 ›':'院校对比 ›';
+  const trackBar=document.getElementById('list-track');
+  const routes=[['','全部'],['gaozhong','普高'],['zhongzhi','中职高职'],['duikou','对口本科'],['zhuanxiang','专项']];
+  function showTrack(){
+    levelFilter.style.display=category?'none':'';
+    trackBar.querySelectorAll('button').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.track===category)));
+  }
+  trackBar.innerHTML=routes.map(([key,label])=>'<button type="button" data-track="'+key+'">'+label+'</button>').join('');
+  showTrack();
+  trackBar.addEventListener('click',e=>{
+    const btn=e.target.closest('button');
+    if(!btn)return;
+    category=btn.dataset.track;
+    levelFilter.querySelectorAll('.filter-chip').forEach((b,i)=>b.classList.toggle('active',i===0));
+    showTrack();
+    renderNavbar(titleMap[category]||'院校列表',true);
+    applyFilters(category,searchInput.value.trim());
+  });
 
   // 录取规则筛选
   const ruleFilter = document.getElementById('rule-filter');
@@ -499,6 +536,7 @@ function renderCollegeList() {
       bar.querySelectorAll('.filter-chip').forEach((el,i)=>el.classList.toggle('active',i===0));
     }
     searchInput.value = '';
+    category='';showTrack();renderNavbar('院校列表',true);
     applyFilters(category,'');
   });
   document.getElementById('load-more').addEventListener('click', loadMore);
@@ -532,46 +570,31 @@ function renderCollegeList() {
 
 function applyFilters(category, kw) {
   let list = COLLEGES.filter(c => !c.stoppedEnrollment);
-  if (category) {
-    list = list.filter(c => c.tags.includes(category));
-    // 根据类别过滤招生计划为0的学校
-    if (category === 'gaozhong') {
-      list = list.filter(c => (c.plan2026Gaozhong || 0) > 0);
-    } else if (category === 'zhongzhi') {
-      list = list.filter(c => (c.plan2026Zhongzhi || 0) > 0);
-    } else if (category === 'zhuanxiang') {
-      list = list.filter(c => (c.plan2026Zhuanxiang || 0) > 0);
-    }
+  const channel=['gaozhong','zhongzhi','zhuanxiang','duikou'].indexOf(category);
+  if(channel>=0)list=list.filter(c=>channel===3?c.isDuikouBenke:!c.isDuikouBenke&&[c.plan2026Gaozhong,c.plan2026Zhongzhi,c.plan2026Zhuanxiang][channel]>0);
+  listState.matches=new Map();
+  if(kw){
+    list=list.filter(c=>{
+      const matches=[];
+      if(c.majorNames?.includes(kw)){
+        c.majorNames.split(' ').forEach((name,i)=>{
+          if(!name.includes(kw))return;
+          const seats=c.majorSeats[i];
+          const n=channel<0?seats.reduce((a,b)=>a+b,0):seats[channel];
+          if(n>0)matches.push({name,n});
+        });
+      }
+      if(matches.length)listState.matches.set(c.id,matches);
+      return matches.length||c.name.includes(kw)||(c.city||'').includes(kw);
+    });
   }
-  if (kw) {
-    // 匹配【校名】【城市】+【专业名】，但专业名要先剥掉「（高职专业学院…）」这段。
-    //
-    // 原因：数据里有 23 条「高职专业学院」专业（高职与中职联办），专业名格式为
-    //   「航海技术（高职专业学院·铜陵理工学校）」        ← 安徽交通职业技术学院（合肥）
-    //   「大数据与会计（高职专业学院·铜陵理工学校）」    ← 安徽审计职业学院（合肥）
-    // 括号里是**联办中职校**的名字。学生搜「铜陵」本意是找铜陵的学校，
-    // 却会把这两所合肥的学校搜出来，真正在铜陵的安徽工业职业技术学院反被淹没 —— 明显误命中。
-    // 因此匹配专业名时只取「（」之前的专业本体：
-    //   · 搜「铜陵」→ 不再命中安徽交通/安徽审计，正常返回 铜陵学院/铜陵职业技术学院/安徽工业职业技术学院
-    //   · 搜「审计」→ 仍能命中安徽审计职业学院（校名）与开设大数据与审计的学校（专业本体）
-    //   · 搜「电子商务」→ 仍能命中开设该专业的学校（含上述联办专业）
-    // 若确实想按联办中职校名找，用「专业」页或直接搜高职校名。
-    const majorBase = (name) => {
-      const s = String(name || '');
-      const i = s.indexOf('（高职专业学院');
-      const j = s.indexOf('(高职专业学院');
-      const cut = [i, j].filter((x) => x >= 0);
-      return cut.length ? s.slice(0, Math.min(...cut)) : s;
-    };
-    list = list.filter(c =>
-      c.name.includes(kw) ||
-      (c.city || '').includes(kw) ||
-      (c.majors || []).some(m => majorBase(m.name).includes(kw)) ||
-      // 院校列表页用的是 js/data-list.js（不含完整 majors），
-      // 它带一个紧凑的 majorNames 字段（专业名去重后空格连接，已剥掉「高职专业学院」后缀），
-      // 这里做回落，保证瘦身数据下「按专业搜学校」能力不变。
-      String(c.majorNames || '').includes(kw)
-    );
+  listState.category=category;
+  if(typeof history!=='undefined'&&history.replaceState){
+    const params=new URLSearchParams(location.search);
+    if(category)params.set('category',category);else params.delete('category');
+    if(kw)params.set('kw',kw);else params.delete('kw');
+    const path=location.pathname+(params.size?'?'+params:'');
+    if(path!==location.pathname+location.search)history.replaceState(history.state,'',path);
   }
   const city = document.querySelector('#city-filter .filter-chip.active')?.dataset.city || '';
   const nature = document.querySelector('#nature-filter .filter-chip.active')?.dataset.nature || '';
@@ -608,8 +631,11 @@ function renderCollegeListItems(reset) {
     return;
   }
 
-  const curCat = ['gaozhong','zhongzhi','zhuanxiang'].find(x=>x===getQuery('category'))||'';
+  const curCat=listState.category;
+  const chosen=new Set(getCompareList());
   const cards = slice.map(c => {
+    const hit=listState.matches.get(c.id)||[];
+    const matchLabel=hit.slice(0,2).map(m=>majorText(m.name)+' '+m.n+' 人').join(' · ')+(hit.length>2?' 等 '+hit.length+' 个专业':'');
     let planText = '';
     if (curCat === 'gaozhong' && c.plan2026Gaozhong) {
       planText = `普高招 ${c.plan2026Gaozhong} 人`;
@@ -625,7 +651,7 @@ function renderCollegeListItems(reset) {
       planText = '计划待核';
     }
     return `
-    <a href="college-detail.html?id=${c.id}${curCat ? `&category=${curCat}` : ''}" class="college-card">
+    <div class="school-choice"><a href="college-detail.html?id=${c.id}${curCat ? `&category=${curCat}` : ''}" class="college-card">
       <div class="head">
         <div class="name">${c.name}</div>
       </div>
@@ -640,9 +666,10 @@ function renderCollegeListItems(reset) {
         ${c.hot ? '<span class="tag tag-hot">热门</span>' : ''}
       </div>
       <div class="meta-row">
-        <span>${c.city} · ${planText}${c._track === 'fenlei' ? '（高职专科）' : (c.isUndergraduate ? '（对口本科）' : '')}</span>
+        <span>${c.city} · ${matchLabel?'全校 ':''}${planText}${c._track === 'fenlei' ? '（高职专科）' : (c.isUndergraduate ? '（对口本科）' : '')}</span>
       </div>
-    </a>
+      ${matchLabel?'<div class="seat-hit">'+matchLabel+'</div>':''}
+    </a><button type="button" data-pick="${c.id}" aria-label="对比${majorText(c.name)} · ${c.isDuikouBenke?'对口本科':'分类考试'}" aria-pressed="${chosen.has(c.id)}">${chosen.has(c.id)?'已选':'＋对比'}</button></div>
   `}).join('');
 
   if(reset) container.innerHTML=cards;
