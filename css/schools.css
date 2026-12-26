@@ -1,0 +1,119 @@
+/* Official site sources and image keys: tools/school-media.json */
+#detail-head.brand1{--photo:url(../campus/1.webp)}
+#detail-head.brand2{--photo:url(../campus/2.webp)}
+#detail-head.brand5{--photo:url(../campus/5.webp)}
+#detail-head.brand6{--photo:url(../campus/6.webp)}
+#detail-head.brand9{--photo:url(../campus/9.webp)}
+#detail-head.brand10{--photo:url(../campus/10.webp)}
+#detail-head.brand12{--photo:url(../campus/12.webp)}
+#detail-head.brand14{--photo:url(../campus/14.webp)}
+#detail-head.brand15{--photo:url(../campus/15.webp)}
+#detail-head.brand16{--photo:url(../campus/16.webp)}
+#detail-head.brand21{--photo:url(../campus/21.webp)}
+#detail-head.brand24{--photo:url(../campus/24.webp)}
+#detail-head.brand25{--photo:url(../campus/25.webp)}
+#detail-head.brand26{--photo:url(../campus/26.webp)}
+#detail-head.brand33{--photo:url(../campus/33.webp)}
+#detail-head.brand35{--photo:url(../campus/35.webp)}
+#detail-head.brand37{--photo:url(../campus/37.webp)}
+#detail-head.brand38{--photo:url(../campus/38.webp)}
+#detail-head.brand39{--photo:url(../campus/39.webp)}
+#detail-head.brand40{--photo:url(../campus/40.webp)}
+#detail-head.brand41{--photo:url(../campus/41.webp)}
+#detail-head.brand42{--photo:url(../campus/42.webp)}
+#detail-head.brand45{--photo:url(../campus/45.webp)}
+#detail-head.brand46{--photo:url(../campus/46.webp)}
+#detail-head.brand47{--photo:url(../campus/47.webp)}
+#detail-head.brand49{--photo:url(../campus/49.webp)}
+#detail-head.brand50{--photo:url(../campus/50.webp)}
+#detail-head.brand54{--photo:url(../campus/54.webp)}
+#detail-head.brand55{--photo:url(../campus/55.webp)}
+#detail-head.brand62{--photo:url(../campus/62.webp)}
+#detail-head.brand63{--photo:url(../campus/63.webp)}
+#detail-head.brand64{--photo:url(../campus/64.webp)}
+#detail-head.brand66{--photo:url(../campus/66.webp)}
+#detail-head.brand67{--photo:url(../campus/67.webp)}
+#detail-head.brand75{--photo:url(../campus/75.webp)}
+#detail-head.brand76{--photo:url(../campus/76.webp)}
+#detail-head.brand79{--photo:url(../campus/79.webp)}
+#detail-head.brand80{--photo:url(../campus/80.webp)}
+#detail-head.brand81{--photo:url(../campus/81.webp)}
+#detail-head.brand83{--photo:url(../campus/83.webp)}
+#detail-head.brand85{--photo:url(../campus/85.webp)}
+#detail-head.brand86{--photo:url(../campus/86.webp)}
+#detail-head.brand87{--photo:url(../campus/87.webp)}
+#detail-head.brand88{--photo:url(../campus/88.webp)}
+#detail-head.brand91{--photo:url(../campus/91.webp)}
+#detail-head.brand92{--photo:url(../campus/92.webp)}
+#detail-head.brand93{--photo:url(../campus/93.webp)}
+.seal.s1{display:block;background-image:url(../campus/seals.webp);background-position:0% 0%;background-color:white}.brand1{--has-badge:1;--tone:160 0 0}
+.seal.s2{display:block;background-image:url(../campus/seals.webp);background-position:11.11111111111111% 0%;background-color:#123661}.brand2{--has-badge:1;--tone:23 80 161}
+.seal.s4{display:block;background-image:url(../campus/seals.webp);background-position:22.22222222222222% 0%;background-color:white}.brand4{--has-badge:1;--tone:64 192 192}
+.seal.s6{display:block;background-image:url(../campus/seals.webp);background-position:33.333333333333336% 0%;background-color:#123661}.brand6{--has-badge:1;--tone:23 80 161}
+.seal.s8{display:block;background-image:url(../campus/seals.webp);background-position:44.44444444444444% 0%;background-color:white}.brand8{--has-badge:1;--tone:23 80 161}
+.seal.s9{display:block;background-image:url(../campus/seals.webp);background-position:55.55555555555556% 0%;background-color:white}.brand9{--has-badge:1;--tone:23 80 161}
+.seal.s10{display:block;background-image:url(../campus/seals.webp);background-position:66.66666666666667% 0%;background-color:#123661}.brand10{--has-badge:1;--tone:23 80 161}
+.seal.s12{display:block;background-image:url(../campus/seals.webp);background-position:77.77777777777777% 0%;background-color:white}.brand12{--has-badge:1;--tone:128 0 0}
+.seal.s14{display:block;background-image:url(../campus/seals.webp);background-position:88.88888888888889% 0%;background-color:#123661}.brand14{--has-badge:1;--tone:23 80 161}
+.seal.s15{display:block;background-image:url(../campus/seals.webp);background-position:100% 0%;background-color:white}.brand15{--has-badge:1;--tone:160 224 256}
+.seal.s16{display:block;background-image:url(../campus/seals.webp);background-position:0% 14.285714285714286%;background-color:white}.brand16{--has-badge:1;--tone:224 0 32}
+.seal.s20{display:block;background-image:url(../campus/seals.webp);background-position:11.11111111111111% 14.285714285714286%;background-color:#123661}.brand20{--has-badge:1;--tone:23 80 161}
+.seal.s21{display:block;background-image:url(../campus/seals.webp);background-position:22.22222222222222% 14.285714285714286%;background-color:white}.brand21{--has-badge:1;--tone:0 64 128}
+.seal.s24{display:block;background-image:url(../campus/seals.webp);background-position:33.333333333333336% 14.285714285714286%;background-color:#123661}.brand24{--has-badge:1;--tone:23 80 161}
+.seal.s25{display:block;background-image:url(../campus/seals.webp);background-position:44.44444444444444% 14.285714285714286%;background-color:white}.brand25{--has-badge:1;--tone:0 128 64}
+.seal.s26{display:block;background-image:url(../campus/seals.webp);background-position:55.55555555555556% 14.285714285714286%;background-color:white}.brand26{--has-badge:1;--tone:192 0 32}
+.seal.s28{display:block;background-image:url(../campus/seals.webp);background-position:66.66666666666667% 14.285714285714286%;background-color:white}.brand28{--has-badge:1;--tone:0 64 128}
+.seal.s30{display:block;background-image:url(../campus/seals.webp);background-position:77.77777777777777% 14.285714285714286%;background-color:white}.brand30{--has-badge:1;--tone:160 224 224}
+.seal.s31{display:block;background-image:url(../campus/seals.webp);background-position:88.88888888888889% 14.285714285714286%;background-color:white}.brand31{--has-badge:1;--tone:0 64 160}
+.seal.s33{display:block;background-image:url(../campus/seals.webp);background-position:100% 14.285714285714286%;background-color:white}.brand33{--has-badge:1;--tone:192 32 32}
+.seal.s35{display:block;background-image:url(../campus/seals.webp);background-position:0% 28.571428571428573%;background-color:white}.brand35{--has-badge:1;--tone:23 80 161}
+.seal.s37{display:block;background-image:url(../campus/seals.webp);background-position:11.11111111111111% 28.571428571428573%;background-color:#123661}.brand37{--has-badge:1;--tone:23 80 161}
+.seal.s38{display:block;background-image:url(../campus/seals.webp);background-position:22.22222222222222% 28.571428571428573%;background-color:white}.brand38{--has-badge:1;--tone:0 64 160}
+.seal.s39{display:block;background-image:url(../campus/seals.webp);background-position:33.333333333333336% 28.571428571428573%;background-color:white}.brand39{--has-badge:1;--tone:23 80 161}
+.seal.s40{display:block;background-image:url(../campus/seals.webp);background-position:44.44444444444444% 28.571428571428573%;background-color:white}.brand40{--has-badge:1;--tone:23 80 161}
+.seal.s41{display:block;background-image:url(../campus/seals.webp);background-position:55.55555555555556% 28.571428571428573%;background-color:white}.brand41{--has-badge:1;--tone:32 64 64}
+.seal.s44{display:block;background-image:url(../campus/seals.webp);background-position:66.66666666666667% 28.571428571428573%;background-color:white}.brand44{--has-badge:1;--tone:0 96 160}
+.seal.s45{display:block;background-image:url(../campus/seals.webp);background-position:77.77777777777777% 28.571428571428573%;background-color:white}.brand45{--has-badge:1;--tone:0 64 160}
+.seal.s47{display:block;background-image:url(../campus/seals.webp);background-position:88.88888888888889% 28.571428571428573%;background-color:white}.brand47{--has-badge:1;--tone:128 32 32}
+.seal.s49{display:block;background-image:url(../campus/seals.webp);background-position:100% 28.571428571428573%;background-color:#123661}.brand49{--has-badge:1;--tone:23 80 161}
+.seal.s50{display:block;background-image:url(../campus/seals.webp);background-position:0% 42.857142857142854%;background-color:white}.brand50{--has-badge:1;--tone:32 32 160}
+.seal.s51{display:block;background-image:url(../campus/seals.webp);background-position:11.11111111111111% 42.857142857142854%;background-color:white}.brand51{--has-badge:1;--tone:0 32 256}
+.seal.s54{display:block;background-image:url(../campus/seals.webp);background-position:22.22222222222222% 42.857142857142854%;background-color:white}.brand54{--has-badge:1;--tone:32 96 160}
+.seal.s55{display:block;background-image:url(../campus/seals.webp);background-position:33.333333333333336% 42.857142857142854%;background-color:white}.brand55{--has-badge:1;--tone:23 80 161}
+.seal.s57{display:block;background-image:url(../campus/seals.webp);background-position:44.44444444444444% 42.857142857142854%;background-color:white}.brand57{--has-badge:1;--tone:0 128 64}
+.seal.s60{display:block;background-image:url(../campus/seals.webp);background-position:55.55555555555556% 42.857142857142854%;background-color:white}.brand60{--has-badge:1;--tone:0 96 160}
+.seal.s62{display:block;background-image:url(../campus/seals.webp);background-position:66.66666666666667% 42.857142857142854%;background-color:white}.brand62{--has-badge:1;--tone:224 32 32}
+.seal.s63{display:block;background-image:url(../campus/seals.webp);background-position:77.77777777777777% 42.857142857142854%;background-color:white}.brand63{--has-badge:1;--tone:128 32 32}
+.seal.s64{display:block;background-image:url(../campus/seals.webp);background-position:88.88888888888889% 42.857142857142854%;background-color:white}.brand64{--has-badge:1;--tone:23 80 161}
+.seal.s66{display:block;background-image:url(../campus/seals.webp);background-position:100% 42.857142857142854%;background-color:white}.brand66{--has-badge:1;--tone:142 52 44}
+.seal.s67{display:block;background-image:url(../campus/seals.webp);background-position:0% 57.142857142857146%;background-color:white}.brand67{--has-badge:1;--tone:32 160 96}
+.seal.s69{display:block;background-image:url(../campus/seals.webp);background-position:11.11111111111111% 57.142857142857146%;background-color:white}.brand69{--has-badge:1;--tone:32 32 96}
+.seal.s70{display:block;background-image:url(../campus/seals.webp);background-position:22.22222222222222% 57.142857142857146%;background-color:#123661}.brand70{--has-badge:1;--tone:23 80 161}
+.seal.s72{display:block;background-image:url(../campus/seals.webp);background-position:33.333333333333336% 57.142857142857146%;background-color:white}.brand72{--has-badge:1;--tone:32 64 128}
+.seal.s74{display:block;background-image:url(../campus/seals.webp);background-position:44.44444444444444% 57.142857142857146%;background-color:white}.brand74{--has-badge:1;--tone:128 192 64}
+.seal.s75{display:block;background-image:url(../campus/seals.webp);background-position:55.55555555555556% 57.142857142857146%;background-color:white}.brand75{--has-badge:1;--tone:190 25 32}
+.seal.s79{display:block;background-image:url(../campus/seals.webp);background-position:66.66666666666667% 57.142857142857146%;background-color:white}.brand79{--has-badge:1;--tone:0 64 128}
+.seal.s81{display:block;background-image:url(../campus/seals.webp);background-position:77.77777777777777% 57.142857142857146%;background-color:white}.brand81{--has-badge:1;--tone:32 96 160}
+.seal.s82{display:block;background-image:url(../campus/seals.webp);background-position:88.88888888888889% 57.142857142857146%;background-color:white}.brand82{--has-badge:1;--tone:32 96 192}
+.seal.s83{display:block;background-image:url(../campus/seals.webp);background-position:100% 57.142857142857146%;background-color:white}.brand83{--has-badge:1;--tone:0 96 160}
+.seal.s84{display:block;background-image:url(../campus/seals.webp);background-position:0% 71.42857142857143%;background-color:white}.brand84{--has-badge:1;--tone:0 96 192}
+.seal.s85{display:block;background-image:url(../campus/seals.webp);background-position:11.11111111111111% 71.42857142857143%;background-color:white}.brand85{--has-badge:1;--tone:0 128 192}
+.seal.s87{display:block;background-image:url(../campus/seals.webp);background-position:22.22222222222222% 71.42857142857143%;background-color:#123661}.brand87{--has-badge:1;--tone:23 80 161}
+.seal.s88{display:block;background-image:url(../campus/seals.webp);background-position:33.333333333333336% 71.42857142857143%;background-color:white}.brand88{--has-badge:1;--tone:224 0 32}
+.seal.s91{display:block;background-image:url(../campus/seals.webp);background-position:44.44444444444444% 71.42857142857143%;background-color:white}.brand91{--has-badge:1;--tone:0 64 128}
+.seal.s5{display:block;background-image:url(../campus/seals.webp);background-position:55.55555555555556% 71.42857142857143%;background-color:white}.brand5{--has-badge:1;--tone:23 80 161}
+.seal.s18{display:block;background-image:url(../campus/seals.webp);background-position:66.66666666666667% 71.42857142857143%;background-color:white}.brand18{--has-badge:1;--tone:23 80 161}
+.seal.s29{display:block;background-image:url(../campus/seals.webp);background-position:77.77777777777777% 71.42857142857143%;background-color:white}.brand29{--has-badge:1;--tone:23 80 161}
+.seal.s42{display:block;background-image:url(../campus/seals.webp);background-position:88.88888888888889% 71.42857142857143%;background-color:#123661}.brand42{--has-badge:1;--tone:23 80 161}
+.seal.s52{display:block;background-image:url(../campus/seals.webp);background-position:100% 71.42857142857143%;background-color:white}.brand52{--has-badge:1;--tone:46 91 224}
+.seal.s76{display:block;background-image:url(../campus/seals.webp);background-position:0% 85.71428571428571%;background-color:#123661}.brand76{--has-badge:1;--tone:23 80 161}
+.seal.s78{display:block;background-image:url(../campus/seals.webp);background-position:11.11111111111111% 85.71428571428571%;background-color:white}.brand78{--has-badge:1;--tone:23 80 161}
+.seal.s80{display:block;background-image:url(../campus/seals.webp);background-position:22.22222222222222% 85.71428571428571%;background-color:white}.brand80{--has-badge:1;--tone:23 80 161}
+.seal.s86{display:block;background-image:url(../campus/seals.webp);background-position:33.333333333333336% 85.71428571428571%;background-color:white}.brand86{--has-badge:1;--tone:23 80 161}
+.seal.s92{display:block;background-image:url(../campus/seals.webp);background-position:44.44444444444444% 85.71428571428571%;background-color:#123661}.brand92{--has-badge:1;--tone:23 80 161}
+.seal.s93{display:block;background-image:url(../campus/seals.webp);background-position:55.55555555555556% 85.71428571428571%;background-color:#123661}.brand93{--has-badge:1;--tone:23 80 161}
+.seal.s7{display:block;background-image:url(../campus/seals.webp);background-position:66.66666666666667% 85.71428571428571%;background-color:white}.brand7{--has-badge:1;--tone:0 120 60}
+.seal.s34{display:block;background-image:url(../campus/seals.webp);background-position:77.77777777777777% 85.71428571428571%;background-color:white}.brand34{--has-badge:1;--tone:23 80 161}
+.seal.s46{display:block;background-image:url(../campus/seals.webp);background-position:88.88888888888889% 85.71428571428571%;background-color:white}.brand46{--has-badge:1;--tone:180 28 32}
+.seal.s61{display:block;background-image:url(../campus/seals.webp);background-position:100% 85.71428571428571%;background-color:white}.brand61{--has-badge:1;--tone:23 80 161}
+.seal.s65{display:block;background-image:url(../campus/seals.webp);background-position:0% 100%;background-color:white}.brand65{--has-badge:1;--tone:23 80 161}

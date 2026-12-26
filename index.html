@@ -5,10 +5,11 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>安徽单招信息查询</title>
-    <link rel="preload" as="script" href="js/data-home.js?v=20261226h">
-  <link rel="preload" as="script" href="js/app-home.js?v=20261226h">
-  <script src="js/init.js?v=20261226h" defer></script>
-  <link rel="stylesheet" href="css/style.css?v=20261226h">
+    <link rel="preload" as="script" href="js/data-home.js?v=20261226i">
+  <link rel="preload" as="script" href="js/app-home.js?v=20261226i">
+  <script src="js/init.js?v=20261226i" defer></script>
+  <link rel="stylesheet" href="css/style.css?v=20261226i">
+<link rel="stylesheet" href="css/schools.css?v=20261226i">
 </head>
 <body data-page="index">
   <div class="page">
@@ -24,7 +25,7 @@
     </div>
 
     <section class="finder"><canvas class="sky" width="1200" height="440" aria-hidden="true"></canvas><div class="finder-copy"><div class="eyebrow">2027 安徽单招</div>
-<h1>查院校，选专业</h1><p>查询 2026 年招生计划与录取分数</p><div class="search-bar">
+<h1>查院校，<em>选专业</em></h1><p>查询 2026 年招生计划与录取分数</p><div class="search-bar">
       <span class="icon">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
       </span>
@@ -122,8 +123,8 @@
     <div class="tabbar"></div>
   </div>
 
-  <script src="js/data-home.js?v=20261226h" defer></script>
-  <script src="js/app-home.js?v=20261226h" defer></script>
+  <script src="js/data-home.js?v=20261226i" defer></script>
+  <script src="js/app-home.js?v=20261226i" defer></script>
 <script>(function setup(){
 const root=document.querySelector('.orbit'),track=root.querySelector('.orbit-track'),cards=[...track.children],buttons=root.querySelectorAll('button'),hero=root.closest('.finder');
 const mobile=matchMedia('(max-width: 820px), (pointer: coarse)').matches;
@@ -148,12 +149,22 @@ root.onkeydown=e=>{
  e.preventDefault();show(current+(e.key==='ArrowLeft'?-1:1));
  if(track.contains(e.target))cards[current].focus({preventScroll:true});
 };
-track.onpointerdown=e=>{if(e.isPrimary&&e.button===0){down=[e.clientX,e.clientY];suppress=0}};
-track.onpointercancel=()=>{down=null};
+track.onpointerdown=e=>{if(e.isPrimary&&e.button===0){down=[e.clientX,e.clientY,performance.now()];suppress=0}};
+const clearDrag=()=>{track.classList.remove('dragging');track.style.removeProperty('--drag')};
+track.addEventListener('pointermove',e=>{
+ if(!down||low||reduce.matches||!e.isPrimary)return;
+ const dx=e.clientX-down[0];
+ if(Math.abs(dx)<6||Math.abs(dx)<Math.abs(e.clientY-down[1]))return;
+ track.classList.add('dragging');
+ track.style.setProperty('--drag',Math.max(-52,Math.min(52,dx*.42))+'px');
+});
+track.onpointercancel=()=>{down=null;clearDrag()};
+track.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){down=null;clearDrag()}});
+
 track.onpointerup=e=>{
  if(!down||!e.isPrimary)return;
- const dx=e.clientX-down[0],dy=e.clientY-down[1];down=null;
- if(Math.abs(dx)>32&&Math.abs(dx)>Math.abs(dy)){suppress=performance.now()+420;show(current+(dx<0?1:-1))}
+ const dx=e.clientX-down[0],dy=e.clientY-down[1],dt=performance.now()-down[2];down=null;clearDrag();
+ if(Math.abs(dx)>(dt<190?21:32)&&Math.abs(dx)>Math.abs(dy)){suppress=performance.now()+420;show(current+(dx<0?1:-1))}
 };
 track.onclick=e=>{
  const a=e.target.closest('a');if(!a)return;
@@ -180,6 +191,23 @@ function art(canvas,i){
 }
 const sky=hero.querySelector('canvas.sky'),ctx=sky.getContext('2d');
 if(ctx){
+ if(!low){
+   const glow=ctx.createLinearGradient(0,0,1200,0);
+   glow.addColorStop(0,'rgba(80,150,255,.22)');
+   glow.addColorStop(.48,'rgba(73,193,255,.76)');
+   glow.addColorStop(.83,'rgba(175,159,255,.5)');
+   glow.addColorStop(1,'rgba(161,162,255,.42)');
+   ctx.strokeStyle=glow;
+   for(let line=0;line<32;line++){
+     const f=line/32;
+     ctx.globalAlpha=.08+.45*f*f*f;ctx.lineWidth=1;ctx.beginPath();
+     ctx.moveTo(-10,325+f*55);
+     ctx.bezierCurveTo(375,550-f*35,569,310+f*140,720,156+f*32);
+     ctx.bezierCurveTo(865,18+f*192,1000,-72+f*77,1230,114+f*65);
+     ctx.stroke();
+   }
+   ctx.globalAlpha=1;
+ }
  let seed=713;const random=()=>((seed=seed*16807%2147483647)/2147483647);
  for(let j=0;j<(low?180:780);j++){
   const t=random(),x=t*1200,y=j%4?190+80*Math.sin(t*10)+55*Math.sin(16*t)+Math.pow(random(),2)*140*(random()>.5?1:-1):random()*440;

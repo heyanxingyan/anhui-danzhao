@@ -393,7 +393,7 @@ function renderIndex() {
     hotEl.innerHTML = hot.map(c => `
       <a href="college-detail.html?id=${c.id}" class="college-chip">
         <div class="chip-top">
-          <span class="chip-avatar">${c.name.charAt(0)}</span>
+          <span aria-hidden="true" class="seal s${c.id===94?35:c.id===95?55:c.id}"></span>
           <div class="chip-body">
             <div class="name">${c.name}${c.stoppedEnrollment ? ' <span style="font-size:10px;background:#ff4d4f;color:#fff;padding:1px 5px;border-radius:8px">停招</span>' : ''}</div>
             <div class="meta">${c.city} · ${c.nature}</div>
@@ -468,7 +468,7 @@ function renderCollegeList() {
   const levelFilter = document.getElementById('level-filter');
     levelFilter.innerHTML = `
     <button class="filter-chip active" data-level="">全部层次</button>
-    <button class="filter-chip" data-level="本科">🏫 对口本科</button>
+    <button class="filter-chip" data-level="本科">对口本科</button>
     <button class="filter-chip" data-level="专科">高职专科</button>
   `;
   const compareLink=document.getElementById('list-compare');
@@ -498,6 +498,7 @@ function renderCollegeList() {
   const trackBar=document.getElementById('list-track');
   const routes=[['','全部'],['gaozhong','普高'],['zhongzhi','中职高职'],['duikou','对口本科'],['zhuanxiang','专项']];
   function showTrack(){
+    trackBar.style?.setProperty?.('--slot',routes.findIndex(r=>r[0]===category));
     levelFilter.style.display=category?'none':'';
     trackBar.querySelectorAll('button').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.track===category)));
   }
@@ -651,7 +652,7 @@ function renderCollegeListItems(reset) {
       planText = '计划待核';
     }
     return `
-    <div class="school-choice"><a href="college-detail.html?id=${c.id}${curCat ? `&category=${curCat}` : ''}" class="college-card">
+    <div class="school-choice"><a href="college-detail.html?id=${c.id}${curCat ? `&category=${curCat}` : ''}" class="college-card brand${c.id===94?35:c.id===95?55:c.id}"><span aria-hidden="true" class="seal s${c.id===94?35:c.id===95?55:c.id}"></span>
       <div class="head">
         <div class="name">${c.name}</div>
       </div>
@@ -659,14 +660,14 @@ function renderCollegeListItems(reset) {
         <span class="tag ${c.nature === '公办' ? 'tag-public' : 'tag-private'}">${c.nature}</span>
         <span class="tag tag-type">${c.type}</span>
         ${c.isUndergraduate
-          ? '<span class="tag" style="color:#722ed1">🏫 对口本科</span>'
-          : (c._track === 'fenlei' ? '<span class="tag" style="color:#1677ff">📝 分类考试</span>' : '')}
+          ? '<span class="tag" style="color:#722ed1">对口本科</span>'
+          : (c._track === 'fenlei' ? '<span class="tag" style="color:#1677ff">分类考试</span>' : '')}
         ${c.stoppedEnrollment ? '<span class="tag" style="color:#ff4d4f">⚠️ 已停招</span>' : ''}
         ${interviewTag(c)}
         ${c.hot ? '<span class="tag tag-hot">热门</span>' : ''}
       </div>
       <div class="meta-row">
-        <span>${c.city} · ${matchLabel?'全校 ':''}${planText}${c._track === 'fenlei' ? '（高职专科）' : (c.isUndergraduate ? '（对口本科）' : '')}</span>
+        <span>${c.city} · ${matchLabel?'全校 ':''}${planText.replace(/([0-9]+) 人/,'<b>$1</b> 人')}${c._track === 'fenlei' ? '（高职专科）' : (c.isUndergraduate ? '（对口本科）' : '')}</span>
       </div>
       ${matchLabel?'<div class="seat-hit">'+matchLabel+'</div>':''}
     </a><button type="button" data-pick="${c.id}" aria-label="对比${majorText(c.name)} · ${c.isDuikouBenke?'对口本科':'分类考试'}" aria-pressed="${chosen.has(c.id)}">${chosen.has(c.id)?'已选':'＋对比'}</button></div>
@@ -708,30 +709,46 @@ function renderCollegeDetail() {
 
   // 头部
   const head = document.getElementById('detail-head');
+  const brand=c.id===94?35:c.id===95?55:c.id;
+  head.classList.add('brand'+brand);
+  const fees=(c.majors||[]).map(m=>m.fee).filter(n=>Number.isFinite(n)&&n>0);
+  const feeText=fees.length?Math.min(...fees)+(Math.min(...fees)===Math.max(...fees)?'':'–'+Math.max(...fees)):'待核';
+  const total=c.stoppedEnrollment?0:parseInt(c.plan2026,10);
+  const seats=c.isDuikouBenke?[['对口本科',total]]:[['普高',c.plan2026Gaozhong],['中职',c.plan2026Zhongzhi],['专项',c.plan2026Zhuanxiang]];
   head.innerHTML = `
-    <div class="name">${c.name}${c.isUndergraduate ? ' <span style="font-size:12px;background:#722ed1;color:#fff;padding:2px 8px;border-radius:10px;margin-left:6px">🏫 对口本科</span>' : (c._track === 'fenlei' ? ' <span style="font-size:12px;background:#1677ff;color:#fff;padding:2px 8px;border-radius:10px;margin-left:6px">📝 分类考试</span>' : '')}${c.stoppedEnrollment ? ' <span style="font-size:12px;background:#ff4d4f;color:#fff;padding:2px 8px;border-radius:10px;margin-left:6px">⚠️ 2026 年未收录计划</span>' : ''}${(c.secondCutoff && c.secondCutoff.enabled) ? ' <span style="font-size:12px;background:#faad14;color:#fff;padding:2px 8px;border-radius:10px;margin-left:6px">⚠️ 校考入围</span>' : ''}</div>
+    <span aria-hidden="true" class="seal s${c.id===94?35:c.id===95?55:c.id}"></span>
+    <div class="name">${c.name}${c.isUndergraduate ? ' <span style="font-size:12px;background:#722ed1;color:#fff;padding:2px 8px;border-radius:10px;margin-left:6px">对口本科</span>' : (c._track === 'fenlei' ? ' <span style="font-size:12px;background:#1677ff;color:#fff;padding:2px 8px;border-radius:10px;margin-left:6px">分类考试</span>' : '')}${c.stoppedEnrollment ? ' <span style="font-size:12px;background:#ff4d4f;color:#fff;padding:2px 8px;border-radius:10px;margin-left:6px">2026 年未收录计划</span>' : ''}${(c.secondCutoff && c.secondCutoff.enabled) ? ' <span style="font-size:12px;background:#faad14;color:#fff;padding:2px 8px;border-radius:10px;margin-left:6px">校考入围</span>' : ''}</div>
     ${c._sameSchoolAs ? `<div style="font-size:11.5px;color:#8c8c8c;margin-top:2px">该校同时以另一条招生通道收录（<a href="college-detail.html?id=${c._sameSchoolAs}" style="color:var(--primary)">查看另一条 ›</a>）</div>` : ''}
     <div class="sub">
-      <span>📍 ${c.city}</span>
+      <span>${c.city}</span>
       <span>${c.nature}</span>
       <span>${c.type}</span>
     </div>
-    <button class="cmp-btn ${inCompare(c.id) ? 'active' : ''}" id="cmp-btn">${inCompare(c.id) ? '✓ 已对比' : '⚖️ 加入对比'}</button>
-    <button aria-label="收藏或取消收藏" class="fav-btn ${isFav(c.id) ? 'active' : ''}" id="fav-btn">${isFav(c.id) ? '★' : '☆'}</button>
+    <button class="cmp-btn ${inCompare(c.id) ? 'active' : ''}" id="cmp-btn">${inCompare(c.id) ? '✓ 已对比' : '＋ 加入对比'}</button>
+    <button aria-pressed="${isFav(c.id)}" aria-label="收藏或取消收藏" class="fav-btn ${isFav(c.id) ? 'active' : ''}" id="fav-btn">${isFav(c.id) ? '★' : '☆'}</button>
   `;
   document.getElementById('fav-btn').addEventListener('click', () => {
     const active = toggleFav(c.id);
+    document.getElementById('fav-btn').setAttribute('aria-pressed',String(active));
     document.getElementById('fav-btn').textContent = active ? '★' : '☆';
     document.getElementById('fav-btn').classList.toggle('active', active);
   });
   document.getElementById('cmp-btn').addEventListener('click', () => {
     const r = toggleCompare(c.id);
     if (r === 'full') { toast('最多对比4所院校，请先移除'); return; }
-    document.getElementById('cmp-btn').textContent = r ? '✓ 已对比' : '⚖️ 加入对比';
+    document.getElementById('cmp-btn').textContent = r ? '✓ 已对比' : '＋ 加入对比';
     document.getElementById('cmp-btn').classList.toggle('active', r);
     toast(r ? '已加入对比，点底部"对比"查看' : '已移出对比');
   });
 
+  if(total>0 && head.insertAdjacentHTML){
+    const score=scoreLabel(c).replace('2026 校级最低分 · ','').replace('校级最低分待查证','待核实');
+    head.insertAdjacentHTML('afterend',`<section class="metrics" aria-label="2026 年招生数据">
+      <div><small>2026 计划人数</small><b>${total}</b><div class="seat-bar">${seats.filter(x=>x[1]>0).map(([label,n])=>'<i title="'+label+' '+n+' 人" style="flex:'+n+'"></i>').join('')}</div><span>${seats.filter(x=>x[1]>0).map(([label,n])=>label+' '+n).join(' · ')}</span></div>
+      <div><small>2026 校级最低分</small><strong>${majorText(score)}</strong></div>
+      <div><small>参考学费 · 元/年</small><b>${feeText}</b><span>按已收录专业统计</span></div>
+    </section>`);
+  }
   // 基本信息
   // 对口本科新增院校缺地址/电话/规模等资料时，如实显示「待补」而不是空白，
   // 也不显示站内估算层按公式拼出来的占位号码（那种号码打不通）。
@@ -771,7 +788,7 @@ function renderCollegeDetail() {
     <div class="row"><div class="label">就业率</div><div class="value">${dash(tv('employmentRate'), bkPh.employmentRate, 'employmentRate')}</div></div>
     <div class="row"><div class="label">专升本率</div><div class="value">${dash(tv('upgradeRate'), bkPh.upgradeRate, 'upgradeRate')}</div></div>
     <div class="row"><div class="label">官方网站</div><div class="value">${c.website ? `<a href="${c.website}" target="_blank" rel="noopener">${c.website.replace('https://','')}</a>` : (c.websiteNote ? `<span style="color:#8c8c8c">${c.websiteNote}</span>` : '—')}</div></div>
-    ${twin ? `<div class="row"><div class="label">招生通道</div><div class="value" style="font-size:12.5px">本校同时以两条通道收录：本页为对口本科（应用型本科对口招生）<a href="college-detail.html?id=${twin.id}" style="color:var(--primary)"> · 查看分类考试口径 ›</a></div></div>` : ''}
+    ${twin ? `<div class="row"><div class="label">招生通道</div><div class="value" style="font-size:12.5px">本校同时以两条通道收录：本页为${c.isDuikouBenke?'对口本科':'分类考试'}<a href="college-detail.html?id=${twin.id}" style="color:var(--primary)"> · 查看${c.isDuikouBenke?'分类考试':'对口本科'}口径 ›</a></div></div>` : ''}
   `;
 
   // Tab 切换
@@ -780,6 +797,7 @@ function renderCollegeDetail() {
       document.querySelectorAll('.tab-switch .tab-item').forEach(t => t.classList.remove('active'));
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
       tab.classList.add('active');
+      tab.parentElement?.style?.setProperty?.('--tab',[...tab.parentElement.children].indexOf(tab));
       document.getElementById('panel-' + tab.dataset.tab).classList.add('active');
       if (tab.dataset.tab === 'score') renderScore2026(c, entryTrack);
     });
@@ -1033,7 +1051,7 @@ function renderCollegeDetail() {
   // 校考入围（二次划线）机制提示
   const secondCutoffHtml = (c.secondCutoff && c.secondCutoff.enabled) ? `
     <div style="background:linear-gradient(135deg,#fffbe6,#fff1b8);border:2px solid #faad14;border-radius:12px;padding:14px 16px;margin:10px 0">
-      <div style="font-size:14px;color:#ad6800;font-weight:700;margin-bottom:8px">⚠️ 校考入围（二次划线）机制</div>
+      <div style="font-size:14px;color:#ad6800;font-weight:700;margin-bottom:8px">校考入围（二次划线）机制</div>
       <div style="font-size:14px;color:#614700;line-height:1.7;margin-bottom:6px"><b>入围比例：</b>${c.secondCutoff.ratio}</div>
       <div style="font-size:13px;color:#874d00;line-height:1.7">${c.secondCutoff.note}</div>
       <div style="font-size:12px;color:#d46b08;margin-top:8px;line-height:1.6">提示：文化统考未达入围线将无法参加校考，志愿直接作废；请核对学校正式公布的入围条件。</div>
@@ -1599,7 +1617,7 @@ function buildBenkeCards(keyword) {
 
     // 卡片**完全对齐**「分类考试」的高职院校卡片，不多挂任何额外信息：
     //   高职：a.college-card > .head > .name + .tags（性质/类型/批次标记） + .meta-row（城市 · 计划 N 人）
-    //   对口本科：同结构；meta 行同样写作「计划 N 人」，批次由标签行的「🏫 对口本科」表达。
+    //   对口本科：同结构；meta 行同样写作「计划 N 人」，批次由标签行的「对口本科」表达。
     // 曾多出来的「已收录分数」「数据置信度中」标签、「· N 个专业」、「看招生计划与分数 ›」
     // 以及卡片下方的分数线块、专业表、考试办法折叠块，**全部移除** ——
     // 列表里只留与高职卡片一样的信息；分数线/专业/考试办法一律进院校详情页看。
@@ -1615,7 +1633,7 @@ function buildBenkeCards(keyword) {
         <div class="tags" style="gap:10px">
           ${plainTag('#1677ff', esc(s.nature || ''))}
           ${s.type ? plainTag('#52c41a', esc(s.type)) : ''}
-          ${plainTag('#722ed1', '🏫 对口本科')}
+          ${plainTag('#722ed1', '对口本科')}
         </div>
         <div class="meta-row">
           <span>${esc(s.city || '')} · ${planText}（对口本科）</span>

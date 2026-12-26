@@ -75,3 +75,22 @@ if(typeof window!=='undefined'&&window.addEventListener){
   window.addEventListener('pageshow',clearNav);
   window.addEventListener('pagehide',clearNav);
 }
+
+if(typeof navigator!=='undefined'&&(navigator.connection?.saveData||navigator.hardwareConcurrency<=4||navigator.deviceMemory<=2)){
+  document.documentElement?.classList?.add('quiet');
+}
+if(typeof IntersectionObserver!=='undefined')window.addEventListener('DOMContentLoaded',()=>{
+  const header=document.querySelector('.page .navbar');
+  const title=header?.querySelector('.title');
+  const school=document.getElementById('detail-head');
+  if(!header||!title||!school||!window.IntersectionObserver)return;
+  const name=school.querySelector('.name')?.firstChild?.textContent?.trim();
+  if(!name)return;
+  const initial=title.textContent;
+  const observer=new IntersectionObserver(([entry])=>{
+    const compact=!entry.isIntersecting&&entry.boundingClientRect.top<0;
+    header.classList.toggle('compact',compact);
+    title.textContent=compact?name:initial;
+  },{rootMargin:'-58px 0px 0px 0px'});
+  observer.observe(school);
+});

@@ -204,7 +204,7 @@ function renderIndex() {
     hotEl.innerHTML = hot.map(c => `
       <a href="college-detail.html?id=${c.id}" class="college-chip">
         <div class="chip-top">
-          <span class="chip-avatar">${c.name.charAt(0)}</span>
+          <span aria-hidden="true" class="seal s${c.id===94?35:c.id===95?55:c.id}"></span>
           <div class="chip-body">
             <div class="name">${c.name}${c.stoppedEnrollment ? ' <span style="font-size:10px;background:#ff4d4f;color:#fff;padding:1px 5px;border-radius:8px">停招</span>' : ''}</div>
             <div class="meta">${c.city} · ${c.nature}</div>
