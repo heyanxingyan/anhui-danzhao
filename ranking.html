@@ -4,47 +4,26 @@
   <meta charset="UTF-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>报考人数排行 - 安徽单招信息查询</title>
-  <link rel="stylesheet" href="css/style.css?v=20261225d">
-  <script src="js/init.js?v=20261225d" defer></script>
+  <title>2026 招生计划 - 安徽单招信息查询</title>
+  <link rel="stylesheet" href="css/style.css?v=20261225e">
+  <script src="js/init.js?v=20261225e" defer></script>
 </head>
 <body data-page="ranking">
   <div class="page">
     <div class="navbar">
       <button class="back-btn" onclick="typeof backOrHome==='function'?backOrHome():location.href='index.html'">‹</button>
-      <div class="title">报考人数排行</div>
+      <div class="title">2026 招生计划</div>
     </div>
 
-    <!-- 年份切换 -->
-    <div class="sub-tabs" style="display:flex;gap:8px;margin:10px 12px;overflow-x:auto">
-      <button class="year-tab active" data-year="2026" style="flex:1;padding:10px 8px;border:2px solid var(--primary);background:var(--primary);color:#fff;border-radius:10px;font-size:14px;font-weight:700;white-space:nowrap">2026年报考排行</button>
-      <button class="year-tab" data-year="2025" style="flex:1;padding:10px 8px;border:2px solid #e8e8e8;background:#fff;color:#666;border-radius:10px;font-size:14px;font-weight:700;white-space:nowrap">2025年报考排行</button>
-    </div>
-
-    <!-- 全省数据概览 -->
-    <div class="about-section" style="margin:0 12px 10px">
-      <div id="province-overview"></div>
-    </div>
-
-    <!-- 排行榜 -->
-    <div id="ranking-list"></div>
-
-    <!-- 数据来源说明 -->
-    <div class="about-section" style="margin:10px 12px 20px">
-      <h3>📌 数据来源说明</h3>
-      <p style="font-size:13px;color:#666;line-height:1.8">
-        本排行榜数据来自互联网公开信息整理，包括：<br>
-        ✅ <b>官方数据</b>：安徽省教育厅、安徽省教育招生考试院、各院校官网/招生网发布的校考新闻稿<br>
-        📱 <b>网络整理</b>：抖音、B站等升学博主整理的报考数据（多方交叉验证后取最可信值）<br><br>
-        <b>注意</b>：报考人数≠实际参考人数≠录取人数。部分院校公布的是报名人数，部分是到校参考人数，口径可能不同。2026年数据为主，2025年数据供对比参考。实际数据以各院校官方公布为准。
-      </p>
-    </div>
-
+    <div class="plan-intro"><label for="plan-mode">选择招生类别</label>
+    <select id="plan-mode"><option value="all">高职分类 · 含专项</option><option value="plan2026Gaozhong">普高 · 高职</option><option value="plan2026Zhongzhi">中职 · 高职</option><option value="plan2026Zhuanxiang">高职 · 专项</option><option value="benke">对口本科</option></select>
+    <p>本站收录的 2026 年计划人数，不能据此判断报考热度或录取难度。点击院校查看专业和招生条件。</p></div>
+    <div class="results-line" id="province-overview" aria-live="polite"></div><div id="ranking-list"></div>
     <div style="height:20px"></div>
     <div class="tabbar"></div>
   </div>
 
-  <script src="js/data-core.js?v=20261225d" defer></script>
-  <script src="js/app.js?v=20261225d" defer></script>
+  <script src="js/data-core.js?v=20261225e" defer></script>
+  <script src="js/app.js?v=20261225e" defer></script>
 </body>
 </html>

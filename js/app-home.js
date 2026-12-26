@@ -28,12 +28,14 @@ const TAB_ITEMS = [
   { key: 'index', name: '首页', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.8V20h13V9.8"/><path d="M9.8 20v-5.5h4.4V20"/></svg>', href: 'index.html' },
   { key: 'college', name: '院校', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 3 9h18z"/><path d="M5 9v9M9.3 9v9M14.7 9v9M19 9v9"/><path d="M3.5 18h17M4 21h16"/></svg>', href: 'college-list.html' },
   { key: 'major', name: '专业', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 5 7.5 4.5 4 4.5v14c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2v-14c-3.5 0-6 .5-8 2z"/><path d="M12 6.5v14"/></svg>', href: 'major-search.html' },
-  { key: 'me', name: '我的', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 20.5v-1.8a4.2 4.2 0 0 0-4.2-4.2H8.7a4.2 4.2 0 0 0-4.2 4.2v1.8"/><circle cx="12" cy="7.2" r="4"/></svg>', href: 'about.html' }
+  { key: 'score', name: '分数', href: 'score-trend.html', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 3v17h17M8 15v-4m5 4V6m5 9V9"/></svg>' },
+  { key: 'me', name: '关于', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 20.5v-1.8a4.2 4.2 0 0 0-4.2-4.2H8.7a4.2 4.2 0 0 0-4.2 4.2v1.8"/><circle cx="12" cy="7.2" r="4"/></svg>', href: 'about.html' }
 ];
 
 function renderTabbar(activeKey) {
   const bar = document.querySelector('.tabbar');
   if (!bar) return;
+  if (['score-trend','probability','recommend','archive'].includes(document.body.dataset.page)) activeKey = 'score';
   bar.innerHTML = TAB_ITEMS.map(item => `
     <a href="${item.href}" class="tabbar-item ${item.key === activeKey ? 'active' : ''}">
       <span class="icon">${item.icon}</span>
@@ -67,7 +69,7 @@ function prepRegState(now) {
 function applyPrepStatus() {
   const st = prepRegState();
   document.querySelectorAll('[data-prep-badge]').forEach((el) => {
-    el.textContent = st.key === 'open' ? '单招报名进行中' : (st.key === 'before' ? '2027单招即将报名' : '单招报名已截止');
+    el.textContent = st.key === 'open' ? '单招报名进行中' : (st.key === 'before' ? '报名未开始' : '单招报名已截止');
     el.classList.toggle('is-live', st.key === 'open');
     el.classList.toggle('is-closed', st.key === 'closed');
   });
@@ -124,7 +126,7 @@ function renderFooter() {
     <a href="favorites.html">收藏</a>
     <a href="compare.html">对比</a>
     <a href="guide.html">指南</a>
-    <a href="recommend.html">分数推荐</a>
+    <a href="recommend.html">相近分数</a>
     <a href="low-score.html">低分上公办</a>
     <a href="faq.html">常见问题</a>`;
 
@@ -161,28 +163,6 @@ function renderIndex() {
   // 备考时间轴折叠（默认收起后续节点，展开状态本地记忆）
   initPrepCollapse();
 
-  // Banner 轮播
-  const bannerEl = document.getElementById('banner');
-  if (bannerEl) {
-    bannerEl.innerHTML = BANNERS.map((b, i) => `
-      <a href="${b.link}" class="banner-slide ${i === 0 ? 'active' : ''}" style="background:${b.bg}">
-        <div class="banner-title">${b.title}</div>
-        <div class="banner-sub">${b.sub}</div>
-      </a>
-    `).join('') + `
-      <div class="banner-dots">
-        ${BANNERS.map((_, i) => `<span class="dot ${i === 0 ? 'active' : ''}"></span>`).join('')}
-      </div>
-      <div class="banner-watermark">抖音@星焉</div>
-    `;
-    let cur = 0;
-    setInterval(() => {
-      cur = (cur + 1) % BANNERS.length;
-      bannerEl.querySelectorAll('.banner-slide').forEach((s, i) => s.classList.toggle('active', i === cur));
-      bannerEl.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === cur));
-    }, 3500);
-  }
-
   // 板块入口（三大板块各有独立页面；中职起点内含中职专科/对口本科子标签；专项计划内含三个子类别）
   const catEl = document.getElementById('category-grid');
   if (catEl) {
@@ -211,7 +191,7 @@ function renderIndex() {
             <div class="meta">${c.city} · ${c.nature}</div>
           </div>
         </div>
-        <div class="score">查看取分规则 ›</div>
+        <div class="score">查看招生详情 ›</div>
       </a>
     `).join('');
   }

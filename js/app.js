@@ -73,12 +73,14 @@ const TAB_ITEMS = [
   { key: 'index', name: '首页', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.8V20h13V9.8"/><path d="M9.8 20v-5.5h4.4V20"/></svg>', href: 'index.html' },
   { key: 'college', name: '院校', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 3 9h18z"/><path d="M5 9v9M9.3 9v9M14.7 9v9M19 9v9"/><path d="M3.5 18h17M4 21h16"/></svg>', href: 'college-list.html' },
   { key: 'major', name: '专业', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 5 7.5 4.5 4 4.5v14c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2v-14c-3.5 0-6 .5-8 2z"/><path d="M12 6.5v14"/></svg>', href: 'major-search.html' },
-  { key: 'me', name: '我的', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 20.5v-1.8a4.2 4.2 0 0 0-4.2-4.2H8.7a4.2 4.2 0 0 0-4.2 4.2v1.8"/><circle cx="12" cy="7.2" r="4"/></svg>', href: 'about.html' }
+  { key: 'score', name: '分数', href: 'score-trend.html', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 3v17h17M8 15v-4m5 4V6m5 9V9"/></svg>' },
+  { key: 'me', name: '关于', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 20.5v-1.8a4.2 4.2 0 0 0-4.2-4.2H8.7a4.2 4.2 0 0 0-4.2 4.2v1.8"/><circle cx="12" cy="7.2" r="4"/></svg>', href: 'about.html' }
 ];
 
 function renderTabbar(activeKey) {
   const bar = document.querySelector('.tabbar');
   if (!bar) return;
+  if (['score-trend','probability','recommend','archive'].includes(document.body.dataset.page)) activeKey = 'score';
   bar.innerHTML = TAB_ITEMS.map(item => `
     <a href="${item.href}" class="tabbar-item ${item.key === activeKey ? 'active' : ''}">
       <span class="icon">${item.icon}</span>
@@ -103,7 +105,7 @@ function renderNavbar(title, showBack = true) {
   const nav = document.querySelector('.navbar');
   if (!nav) return;
   nav.innerHTML = `
-    ${showBack ? '<button class="back-btn" onclick="backOrHome()">‹</button>' : ''}
+    ${showBack ? '<button class="back-btn" aria-label="返回" onclick="backOrHome()">‹</button>' : ''}
     <div class="title">${title}</div>
   `;
 }
@@ -243,7 +245,7 @@ function prepRegState(now) {
 function applyPrepStatus() {
   const st = prepRegState();
   document.querySelectorAll('[data-prep-badge]').forEach((el) => {
-    el.textContent = st.key === 'open' ? '单招报名进行中' : (st.key === 'before' ? '2027单招即将报名' : '单招报名已截止');
+    el.textContent = st.key === 'open' ? '单招报名进行中' : (st.key === 'before' ? '报名未开始' : '单招报名已截止');
     el.classList.toggle('is-live', st.key === 'open');
     el.classList.toggle('is-closed', st.key === 'closed');
   });
@@ -307,7 +309,7 @@ function renderFooter() {
     <a href="favorites.html">收藏</a>
     <a href="compare.html">对比</a>
     <a href="guide.html">指南</a>
-    <a href="recommend.html">分数推荐</a>
+    <a href="recommend.html">相近分数</a>
     <a href="low-score.html">低分上公办</a>
     <a href="faq.html">常见问题</a>`;
 
@@ -347,28 +349,6 @@ function renderIndex() {
   // 备考时间轴折叠（默认收起后续节点，展开状态本地记忆）
   initPrepCollapse();
 
-  // Banner 轮播
-  const bannerEl = document.getElementById('banner');
-  if (bannerEl) {
-    bannerEl.innerHTML = BANNERS.map((b, i) => `
-      <a href="${b.link}" class="banner-slide ${i === 0 ? 'active' : ''}" style="background:${b.bg}">
-        <div class="banner-title">${b.title}</div>
-        <div class="banner-sub">${b.sub}</div>
-      </a>
-    `).join('') + `
-      <div class="banner-dots">
-        ${BANNERS.map((_, i) => `<span class="dot ${i === 0 ? 'active' : ''}"></span>`).join('')}
-      </div>
-      <div class="banner-watermark">抖音@星焉</div>
-    `;
-    let cur = 0;
-    setInterval(() => {
-      cur = (cur + 1) % BANNERS.length;
-      bannerEl.querySelectorAll('.banner-slide').forEach((s, i) => s.classList.toggle('active', i === cur));
-      bannerEl.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === cur));
-    }, 3500);
-  }
-
   // 板块入口（三大板块各有独立页面；中职起点内含中职专科/对口本科子标签；专项计划内含三个子类别）
   const catEl = document.getElementById('category-grid');
   if (catEl) {
@@ -397,7 +377,7 @@ function renderIndex() {
             <div class="meta">${c.city} · ${c.nature}</div>
           </div>
         </div>
-        <div class="score">查看取分规则 ›</div>
+        <div class="score">查看招生详情 ›</div>
       </a>
     `).join('');
   }
@@ -423,7 +403,7 @@ let listState = { filtered: [], page: 1, pageSize: 20, loading: false };
 
 function renderCollegeList() {
   renderTabbar('college');
-  const category = getQuery('category');
+  const category = ['gaozhong','zhongzhi','zhuanxiang'].find(x=>x===getQuery('category')) || '';
   const kw = getQuery('kw') || '';
 
   // 标题
@@ -485,7 +465,14 @@ function renderCollegeList() {
     <button class="filter-chip" data-interview="no">无面试</button>
   `;
 
-  // 初始筛选
+  document.getElementById('reset-filters').addEventListener('click', () => {
+    for(const bar of [cityFilter,natureFilter,typeFilter,levelFilter,ruleFilter,interviewFilter]){
+      bar.querySelectorAll('.filter-chip').forEach((el,i)=>el.classList.toggle('active',i===0));
+    }
+    searchInput.value = '';
+    applyFilters(category,'');
+  });
+  document.getElementById('load-more').addEventListener('click', loadMore);
   applyFilters(category, kw);
 
   // 事件绑定
@@ -511,7 +498,7 @@ function renderCollegeList() {
 }
 
 function applyFilters(category, kw) {
-  let list = COLLEGES.slice();
+  let list = COLLEGES.filter(c => !c.stoppedEnrollment);
   if (category) {
     list = list.filter(c => c.tags.includes(category));
     // 根据类别过滤招生计划为0的学校
@@ -566,8 +553,9 @@ function applyFilters(category, kw) {
   if (level === '专科') list = list.filter(c => !c.isUndergraduate);
   if (rule) list = list.filter(c => (c.admissionRule2026 || '').indexOf(rule) === 0);
   if (interview === 'yes') list = list.filter(c => c.interview && c.interview.hasInterview);
-  if (interview === 'no') list = list.filter(c => !c.interview || !c.interview.hasInterview);
+  if (interview === 'no') list = list.filter(c => c.interview?.hasInterview === false);
 
+  document.getElementById('result-count').textContent = '共 ' + list.length + ' 条记录';
   listState.filtered = list;
   listState.page = 1;
   renderCollegeListItems(true);
@@ -588,7 +576,7 @@ function renderCollegeListItems(reset) {
 
   container.innerHTML = slice.map(c => {
     // 根据当前板块显示对应类别的2026计划数
-    const curCat = getQuery('category') || '';
+    const curCat = ['gaozhong','zhongzhi','zhuanxiang'].find(x=>x===getQuery('category'))||'';
     let planText = '';
     if (curCat === 'gaozhong' && c.plan2026Gaozhong) {
       planText = `普高招 ${c.plan2026Gaozhong} 人`;
@@ -599,9 +587,9 @@ function renderCollegeListItems(reset) {
     } else if (c.plan2026) {
       // 提取总计划数
       const totalMatch = String(c.plan2026).match(/(\d+)\s*人/);
-      planText = totalMatch ? `招 ${totalMatch[1]} 人` : `招 ${c.planCount2024} 人`;
+      planText = totalMatch ? `招 ${totalMatch[1]} 人` : '计划待核';
     } else {
-      planText = `招 ${c.planCount2024} 人`;
+      planText = '计划待核';
     }
     return `
     <a href="college-detail.html?id=${c.id}${curCat ? `&category=${curCat}` : ''}" class="college-card">
@@ -625,14 +613,17 @@ function renderCollegeListItems(reset) {
   `}).join('');
 
   const loadMoreEl = document.getElementById('load-more');
+  loadMoreEl.style.display = 'block';
+  loadMoreEl.disabled = end >= listState.filtered.length;
   if (end >= listState.filtered.length) {
     loadMoreEl.textContent = '— 已加载全部 —';
   } else {
-    loadMoreEl.textContent = '下拉加载更多';
+    loadMoreEl.textContent = '加载更多（剩余 ' + (listState.filtered.length-end) + ' 条）';
   }
 }
 
 function loadMore() {
+  if (listState.loading) return;
   if (listState.page * listState.pageSize >= listState.filtered.length) return;
   listState.loading = true;
   document.getElementById('load-more').textContent = '加载中...';
@@ -661,7 +652,7 @@ function renderCollegeDetail() {
   // 头部
   const head = document.getElementById('detail-head');
   head.innerHTML = `
-    <div class="name">${c.name}${c.isUndergraduate ? ' <span style="font-size:12px;background:#722ed1;color:#fff;padding:2px 8px;border-radius:10px;margin-left:6px">🏫 对口本科</span>' : (c._track === 'fenlei' ? ' <span style="font-size:12px;background:#1677ff;color:#fff;padding:2px 8px;border-radius:10px;margin-left:6px">📝 分类考试</span>' : '')}${c.stoppedEnrollment ? ' <span style="font-size:12px;background:#ff4d4f;color:#fff;padding:2px 8px;border-radius:10px;margin-left:6px">⚠️ 2026年已停招</span>' : ''}${(c.secondCutoff && c.secondCutoff.enabled) ? ' <span style="font-size:12px;background:#faad14;color:#fff;padding:2px 8px;border-radius:10px;margin-left:6px">⚠️ 校考入围</span>' : ''}</div>
+    <div class="name">${c.name}${c.isUndergraduate ? ' <span style="font-size:12px;background:#722ed1;color:#fff;padding:2px 8px;border-radius:10px;margin-left:6px">🏫 对口本科</span>' : (c._track === 'fenlei' ? ' <span style="font-size:12px;background:#1677ff;color:#fff;padding:2px 8px;border-radius:10px;margin-left:6px">📝 分类考试</span>' : '')}${c.stoppedEnrollment ? ' <span style="font-size:12px;background:#ff4d4f;color:#fff;padding:2px 8px;border-radius:10px;margin-left:6px">⚠️ 2026 年未收录计划</span>' : ''}${(c.secondCutoff && c.secondCutoff.enabled) ? ' <span style="font-size:12px;background:#faad14;color:#fff;padding:2px 8px;border-radius:10px;margin-left:6px">⚠️ 校考入围</span>' : ''}</div>
     ${c._sameSchoolAs ? `<div style="font-size:11.5px;color:#8c8c8c;margin-top:2px">该校同时以另一条招生通道收录（<a href="college-detail.html?id=${c._sameSchoolAs}" style="color:var(--primary)">查看另一条 ›</a>）</div>` : ''}
     <div class="sub">
       <span>📍 ${c.city}</span>
@@ -669,7 +660,7 @@ function renderCollegeDetail() {
       <span>${c.type}</span>
     </div>
     <button class="cmp-btn ${inCompare(c.id) ? 'active' : ''}" id="cmp-btn">${inCompare(c.id) ? '✓ 已对比' : '⚖️ 加入对比'}</button>
-    <button class="fav-btn ${isFav(c.id) ? 'active' : ''}" id="fav-btn">${isFav(c.id) ? '★' : '☆'}</button>
+    <button aria-label="收藏或取消收藏" class="fav-btn ${isFav(c.id) ? 'active' : ''}" id="fav-btn">${isFav(c.id) ? '★' : '☆'}</button>
   `;
   document.getElementById('fav-btn').addEventListener('click', () => {
     const active = toggleFav(c.id);
@@ -781,7 +772,7 @@ function renderCollegeDetail() {
       return `<td>${c.stoppedEnrollment ? '<span style="color:#ff4d4f">停招</span>' : (val ? val + ' 人' : '—')}</td>`;
     }).join('');
     return `<tr${groupId ? ` class="mcg-item" data-group="${groupId}"` : ''}${open === false ? ' style="display:none"' : ''}>
-      <td><a href="major-detail.html?name=${encodeURIComponent(m.name)}" style="color:var(--primary)">${m.name}</a></td>
+      <td><a href="major-detail.html?name=${encodeURIComponent(m.name)}&code=${encodeURIComponent(m.code || "")}" style="color:var(--primary)">${m.name}</a></td>
       <td>${m.code || '—'}</td>
       ${cells}
       <td>${m.fee ? m.fee + ' 元' : '—'}</td>
@@ -794,7 +785,8 @@ function renderCollegeDetail() {
     if (!egAll) return '';
     const mkTrack = (track, label) => {
       const set = egAll[track];
-      if (!set || !Array.isArray(set.groups) || !set.groups.length) return '';
+      if (!set) return '';
+      if (!set.groups?.length) return set.note ? '<div class="exg2-track">'+label+'</div><p>'+campusEsc(set.note)+'</p>' : '';
       const rows = set.groups.map((g, gi) => {
         const detailId = `exs-${track}-${gi}`;
         const form = g.form ? ` · ${g.form}` : '';
@@ -823,6 +815,7 @@ function renderCollegeDetail() {
     <div class="about-section" style="margin:8px 12px">
       <h3>🎯 校考考纲（${planLabel}）</h3>
       ${gz}${zz}
+      ${egAll.sources?.length ? '<a class="text-link" target="_blank" rel="noopener" href="'+campusEsc(egAll.sources[0])+'">查看校考资料来源 ↗</a>' : ''}
     </div>`;
   })();
 
@@ -882,7 +875,7 @@ function renderCollegeDetail() {
       </table>
     </div>
     ${planNote}
-    <div style="padding:8px 12px;font-size:12px;color:var(--text-light)">注：2026年分专业计划数据来源为各院校2026年分类考试招生章程（71 所高职院校为官方公布真实数据，安徽电气工程职业技术学院2026年已停招），实际以省教育厅下达为准</div>
+    <div style="padding:8px 12px;font-size:12px;color:var(--text-light)">2026 年计划供参考。招生名额、学费及培养地点请以当年公布的招生章程为准。</div>
   `;
 
   // 专业大类行：点击展开/收起该大类的专业明细
@@ -944,7 +937,7 @@ function renderCollegeDetail() {
   //       以及从专项计划页进入时被改写为「专项政策」的标签，都必须保留。
   const _specialTabActive = fromCat === 'zhuanxiang' || fromCat === 'zhuanxiang-tuiyi'
     || fromCat === 'zhuanxiang-laoxiang' || fromCat === 'zhuanxiang-xiangcun';
-  if (!c.isDuikouBenke && !_specialTabActive && score2026State(c) !== 'official') {
+  if (!c.isDuikouBenke && !_specialTabActive && !c.scoreSources2026?.length && score2026State(c) !== 'official') {
     const _scoreTab = document.querySelector('.tab-switch .tab-item[data-tab="score"]');
     const _scorePanel = document.getElementById('panel-score');
     const _wasActive = _scoreTab && _scoreTab.classList.contains('active');
@@ -1030,7 +1023,7 @@ function renderCollegeDetail() {
       ` : ''}
     </div>
     <div class="note" style="margin:8px 12px">
-      ⚠️ 以上录取规则、成绩构成、面试信息为2026年数据，供2027考生参考；部分为参考估算值（已标注）。2027年实际规则以院校公布的最新招生章程及安徽省教育招生考试院为准。
+      ⚠️ 以上录取规则、成绩构成、面试信息为2026年数据，供2027考生参考；2027年实际规则以院校公布的最新招生章程及安徽省教育招生考试院为准。
     </div>
   `;
 
@@ -1061,6 +1054,7 @@ function renderCollegeDetail() {
 function getAllMajors() {
   const map = new Map();
   COLLEGES.forEach(c => {
+    if(c.stoppedEnrollment) return;
     (c.majors || []).forEach(m => {
       const key = m.name + '|' + (m.code || '');
       if (!map.has(key)) {
@@ -1225,6 +1219,7 @@ function renderMajorList(kw, cat) {
   // 大类联想卡：告诉用户「这个方向属于哪个专业大类、能报哪些院校」
   renderMajorCatCards(kw, cat, all);
 
+  document.getElementById('major-total').textContent = '共 ' + list.length + ' 个专业';
   const container = document.getElementById('major-list');
   if (list.length === 0) {
     container.innerHTML = `<div class="empty"><div class="icon">📚</div><div>未找到相关专业</div></div>`;
@@ -1242,18 +1237,18 @@ function renderMajorList(kw, cat) {
       <div class="top">
         <div>
           <div class="m-name">${m.name}</div>
-          <div class="m-code">代码：${m.code}</div>
+          <div class="m-code">代码：${m.code || '待核'}</div>
         </div>
         <span class="m-cat">${getMajorCategoryName(m.category)}</span>
       </div>
-      <div class="schools-toggle" onclick="toggleSchools(this)">
+      <button class="schools-toggle" type="button" aria-expanded="false" onclick="toggleSchools(this)">
         <span>开设院校 ${m.schools.length} 所 ▾</span>
-      </div>
+      </button>
       <div class="schools-list">
         ${m.schools.map(s => `
           <a href="college-detail.html?id=${s.collegeId}" class="school-row">
             <span class="s-name">${s.collegeName}（${s.city}）</span>
-            <span>学费 ${s.fee}元/年</span>
+            <span>${s.fee ? '学费 ' + s.fee + ' 元/年' : '学费待核'}</span>
           </a>
         `).join('')}
       </div>
@@ -1275,6 +1270,7 @@ function renderMajorList(kw, cat) {
 function toggleSchools(el) {
   const list = el.nextElementSibling;
   list.classList.toggle('open');
+  el.setAttribute('aria-expanded', String(list.classList.contains('open')));
   el.querySelector('span').innerHTML = list.classList.contains('open')
     ? `收起院校列表 ▴`
     : `开设院校 ${list.children.length} 所 ▾`;
@@ -1284,12 +1280,13 @@ function toggleSchools(el) {
  * 5. 专业详情页
  * ============================================================ */
 function renderMajorDetail() {
-  const name = decodeURIComponent(getQuery('name') || '');
+  const name = getQuery('name') || '';
+  const code = getQuery('code');
   renderNavbar('专业详情', true);
   document.title = name + ' - 安徽单招';
 
   const all = getAllMajors();
-  const m = all.find(x => x.name === name);
+  const m = all.find(x => x.name === name && (code === null || x.code === code));
   if (!m) {
     document.getElementById('major-detail-body').innerHTML = `<div class="empty"><div class="icon">⚠️</div><div>未找到该专业</div></div>`;
     return;
@@ -1299,7 +1296,7 @@ function renderMajorDetail() {
     <div class="detail-header" style="border-radius:0">
       <div class="name">${m.name}</div>
       <div class="sub">
-        <span>代码：${m.code}</span>
+        <span>代码：${m.code || '待核'}</span>
         <span>大类：${getMajorCategoryName(m.category)}</span>
       </div>
     </div>
@@ -1319,7 +1316,7 @@ function renderMajorDetail() {
           <span class="tag tag-type">${s.city}</span>
         </div>
         <div class="meta-row">
-          <span>学费：${s.fee} 元/年</span>
+          <span>学费：${s.fee ? s.fee + ' 元/年' : '待核'}</span>
         </div>
       </a>`;
     }).join('')}
@@ -1439,7 +1436,7 @@ function renderScore2026(c, track) {
       <div style="font-size:15px;font-weight:700;color:#434343;margin-bottom:10px">${head}</div>
       <div style="font-size:12.5px;color:#8c8c8c;line-height:1.9;max-width:420px;margin:0 auto">
         多数院校只公示「预录取名单 PDF」，正文不列最低分；<br>
-        本站只收录官网可查证的分数，<b>不提供估算值</b>。
+        请查看以下资料核对公布口径。本站不估算最低分。
       </div>
     </div>
     ${rawHTML}${noteHTML}${srcHTML}`;
@@ -1450,6 +1447,7 @@ let SC_Q = '';
 let SC_MODE = 'all';
 
 function scHasData(c) {
+  if(c.isDuikouBenke && c.bkScores2026?.lines?.length) return true;
   return c.minScore2026 != null || c.minScore2026Zhongzhi != null ||
     (Array.isArray(c.majorScores2026) && c.majorScores2026.length);
 }
@@ -1462,33 +1460,30 @@ function renderScoreTrend() {
   if (!host) return;
 
   const all = COLLEGES.filter(scHasData);
-  const withMajor = all.filter(c => Array.isArray(c.majorScores2026) && c.majorScores2026.length);
-  const noMajor = all.filter(c => !(Array.isArray(c.majorScores2026) && c.majorScores2026.length));
+  const benke = all.filter(c => c.isDuikouBenke);
+  const general = all.filter(c => !c.isDuikouBenke && !c.scorePending);
+  const pending = all.filter(c=>c.scorePending);
   const rest = COLLEGES.filter(c => !scHasData(c));
-  const majorRows = withMajor.reduce((n, c) => n + c.majorScores2026.length, 0);
-
   host.innerHTML = `
-    <div class="note" style="margin:12px 0 12px">
-      2026 年分数资料含 ${withMajor.length} 条分专业院校记录（${majorRows} 行），另有 ${noMajor.length} 条校级记录。待核资料仅供查阅。各校满分、志愿批次与折算规则不同，请按表内说明核对。<br>
-      合格线（文化素质测试、校考合格线）<b>不等于</b>录取最低分，故不混入；本站<b>不提供任何估算分数</b>。
-    </div>
+    <div class="data-intro">按招生通道查询 2026 年分数。各校满分和录取批次不同，合格线不能代替录取最低分。待核记录不参与分数推荐。</div>
     <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px">
-      <input id="sc-q" type="search" placeholder="搜院校或专业，如：护理" autocomplete="off"
+      <input id="sc-q" aria-label="搜索院校或专业" type="search" placeholder="搜院校或专业，如：护理" autocomplete="off"
         style="flex:1;height:38px;border:1px solid #e8e8e8;border-radius:10px;padding:0 12px;font-size:13px;background:#fff;outline:none">
     </div>
     <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap" id="sc-chips">
       <button class="sc-chip is-on" data-mode="all">全部 ${all.length}</button>
-      <button class="sc-chip" data-mode="major">有分专业线 ${withMajor.length}</button>
-      <button class="sc-chip" data-mode="college">仅全校分 ${noMajor.length}</button>
+      <button class="sc-chip" data-mode="general">高职 ${general.length}</button>
+      <button class="sc-chip" data-mode="benke">对口本科 ${benke.length}</button>
+      <button class="sc-chip" data-mode="pending">待核 ${pending.length}</button>
     </div>
-    <div id="sc-list"></div>
+    <div id="sc-list" aria-live="polite"></div>
     <div style="margin-top:20px">
       <div style="font-size:13px;font-weight:700;color:#434343;margin-bottom:8px">暂未查到分数的院校（${rest.filter(c => !c.stoppedEnrollment).length} 所）</div>
       <div style="font-size:12.5px;color:#8c8c8c;line-height:2">${rest.filter(c => !c.stoppedEnrollment).map(c => c.name).join('、')}</div>
       ${rest.some(c => c.stoppedEnrollment) ? '<div style="font-size:12px;color:#bfbfbf;margin-top:6px">未收录当年招生计划的院校不在此列。</div>' : ''}
     </div>
     <div class="note" style="margin-top:16px">
-      点院校名进详情页可看该校「2026 分数」完整面板（含官网原文摘录与全部来源链接）。
+      展开院校查看分数和来源，点击详情查看招生计划与计分规则。
     </div>`;
 
   const listEl = document.getElementById('sc-list');
@@ -1498,11 +1493,17 @@ function renderScoreTrend() {
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 
   const cardHTML = (c) => {
+    if(c.isDuikouBenke && c.bkScores2026?.lines?.length) {
+      return `<details class="sc-wrap"><summary><div style="flex:1;min-width:0"><div class="sc-name">${esc(c.name)} <span class="tag tag-type">对口本科</span></div>
+        <div class="sc-meta">${esc(c.city)} · ${esc(c.nature)} · ${c.bkScores2026.lines.length} 条专业或方向记录</div></div>
+        <span class="scope-label">${esc(c.bkScores2026.scoreType||'分专业')} </span><div class="sc-arrow">›</div></summary>
+        <div class="inner">${benkeScoreHTML(c)}<a class="text-link" href="college-detail.html?id=${c.id}">查看对口本科招生详情 →</a></div></details>`;
+    }
     const majors = Array.isArray(c.majorScores2026) ? c.majorScores2026 : [];
     const g = c.minScore2026, z = c.minScore2026Zhongzhi;
     const inline = [
-      g != null ? `<span class="g">${g}</span><span class="u">分</span>` : '',
-      z != null ? `<span class="z">${z}</span><span class="u">分(${c.isDuikouBenke ? "对口本科" : "中职"})</span>` : ''
+      g != null ? `<span class="g">${g}</span><span class="u">分（普高）</span>` : '',
+      z != null ? `<span class="z">${z}</span><span class="u">分（中职）</span>` : ''
     ].filter(Boolean).join('<span class="sep">/</span>');
     return `
       <details class="sc-wrap">
@@ -1516,6 +1517,7 @@ function renderScoreTrend() {
         </summary>
         <div class="inner">
           ${scoreSumHTML(c)}
+          ${!majors.length && c.scoreSources2026?.length ? '<a class="text-link" target="_blank" rel="noopener" href="'+esc(c.scoreSources2026[0])+'">查看来源 ↗</a>' : ''}
           ${majors.length ? majorScoresHTML(c) : '<div style="font-size:12.5px;color:#8c8c8c;line-height:1.9">本站暂未收录该校分专业分数。</div>'}
           <div style="margin-top:12px"><a href="college-detail.html?id=${c.id}" style="font-size:12.5px;color:var(--primary);font-weight:600">查看该校详情 ›</a></div>
         </div>
@@ -1525,10 +1527,11 @@ function renderScoreTrend() {
   const paint = () => {
     const kw = SC_Q.trim();
     let pool = all;
-    if (SC_MODE === 'major') pool = withMajor;
-    else if (SC_MODE === 'college') pool = noMajor;
+    if (SC_MODE === 'general') pool = general;
+    else if (SC_MODE === 'benke') pool = benke;
+    else if (SC_MODE === 'pending') pool = pending;
     if (kw) {
-      pool = pool.filter(c => c.name.indexOf(kw) >= 0 || c.city.indexOf(kw) >= 0 ||
+      pool = pool.filter(c => c.bkScores2026?.lines?.some(l=>l.major.includes(kw)) || c.name.indexOf(kw) >= 0 || c.city.indexOf(kw) >= 0 ||
         (Array.isArray(c.majorScores2026) && c.majorScores2026.some(m => m.n.indexOf(kw) >= 0)));
     }
     const sorted = pool.slice().sort((a,b) => a.name.localeCompare(b.name,'zh'));
@@ -2155,153 +2158,22 @@ function renderZhuanxiangXiangcun() {
 /* ============================================================
  * 报考人数排行榜
  * ============================================================ */
-const RANKING_DATA = {
-  2026: {
-    province: { total: '22.7万', note: '实际缴费报名人数（抖音多博主交叉验证，标注官方确认），缺考约1万人；普高约14.8万，中职约8万；较2025年23.4万减少7000人' },
-    list: [
-      { name: '淮南联合大学', count: 22000, plan: 3785, source: '网络整理（抖音多博主交叉验证）；计划官方公布', ratio: '5.8:1' },
-      { name: '安徽城市管理职业学院', count: 20000, plan: 5000, source: '网络整理（抖音多博主交叉验证）', ratio: '4:1' },
-      { name: '安徽粮食工程职业学院', count: 20000, plan: 2400, source: '网络整理（抖音，2万多，近9人抢1名额）', ratio: '8.3:1' },
-      { name: '安徽财贸职业学院', count: 15000, plan: 3412, source: '网络整理（抖音多博主交叉验证）；计划官方章程', ratio: '4.4:1' },
-      { name: '安徽林业职业技术学院', count: 15000, plan: 1485, source: '网络整理（抖音，总报名1.5万+，报录比10:1）', ratio: '10:1' },
-      { name: '安徽职业技术大学', count: 14000, plan: 3000, source: '网络整理（抖音，1万+）', ratio: '4.7:1' },
-      { name: '安徽电子信息职业技术学院', count: 13000, plan: 1999, source: '网络整理（抖音两账号估算12000-13000）；计划官方章程', ratio: '6.5:1' },
-      { name: '安庆职业技术学院', count: 12202, plan: 3150, source: '官方公布（院校官网，报考12202人，到校校考9980余）', ratio: '3.9:1' },
-      { name: '安徽工商职业学院', count: 12000, plan: 4300, source: '网络整理（抖音多博主交叉验证）', ratio: '2.8:1' },
-      { name: '淮南职业技术学院', count: 12000, plan: 2600, source: '官方公布（院校官网，超1.2万名考生）', ratio: '4.6:1' },
-      { name: '安徽中澳科技职业学院', count: 12000, plan: 2700, source: '网络整理（抖音多博主交叉验证）', ratio: '4.4:1' },
-      { name: '宣城职业技术学院', count: 11764, plan: 2492, source: '官方公布（院校官网，11764名考生参加校考）', ratio: '4.7:1' },
-      { name: '安徽交通职业技术学院', count: 11000, plan: 2632, source: '网络整理（抖音多源1.1万；另有1.6万说法存疑）', ratio: '4.2:1' },
-      { name: '安徽国防科技职业学院', count: 11000, plan: 2200, source: '网络整理（抖音，1.1w）；官方未公布', ratio: '5:1' },
-      { name: '安徽审计职业学院', count: 11000, plan: 3123, source: '网络整理（抖音，报考约11000，录取3123）', ratio: '3.7:1' },
-      { name: '六安职业技术学院', count: 10309, plan: 3000, source: '官方公布（院校官网，10309名考生参加）', ratio: '3.4:1' },
-      { name: '安徽国际商务职业学院', count: 10000, plan: 3500, source: '官方公布（院校官网，一万余名考生，创历史新高）', ratio: '2.9:1' },
-      { name: '安徽水利水电职业技术学院', count: 10000, plan: 2600, source: '官方公布（省教育厅，近万名考生，创历史新高）', ratio: '3.8:1' },
-      { name: '安徽工业职业技术学院', count: 10000, plan: 2100, source: '网络整理（抖音1万+）；官方到校校考8571人', ratio: '4.8:1' },
-      { name: '安徽扬子职业技术学院', count: 10000, plan: 4000, source: '官方公布（院校官网/中国网，万余名学子奔赴校园）', ratio: '2.5:1' },
-      { name: '宿州职业技术学院', count: 10000, plan: 2760, source: '官方公布（院校党政办，万余名考生）+抖音互证', ratio: '3.6:1' },
-      { name: '安徽机电职业技术学院', count: 10000, plan: 3800, source: '网络整理（抖音，1万+；2026年与安徽商贸合并为安徽应用技术职业大学，仍分别招生）', ratio: '2.6:1' },
-      { name: '安徽商贸职业技术学院', count: 6000, plan: 2250, source: '网络整理（抖音；2026年与安徽机电合并为安徽应用技术职业大学，仍分别招生）', ratio: '2.7:1' },
-      { name: '安徽工业经济职业技术学院', count: 9700, plan: 2650, source: '官方公布（院校官网，9700多名考生）', ratio: '3.7:1' },
-      { name: '合肥职业技术学院', count: 8800, plan: 2050, source: '官方公布计划+网络整理人数（官网"数千名"；抖音8800）', ratio: '4.3:1' },
-      { name: '安徽体育运动职业技术学院', count: 8000, plan: 1200, source: '官方公布（院校官网，近8000名考生报名，缴费6200余人次）', ratio: '6.7:1' },
-      { name: '滁州城市职业学院', count: 8000, plan: 3450, source: '官方公布（院校官网，报名人数超8000人）', ratio: '2.3:1' },
-      { name: '黄山职业技术学院', count: 7224, plan: 1525, source: '官方公布（黄山市政府，7224名考生踊跃报考，再创新高）', ratio: '4.7:1' },
-      { name: '安徽新闻出版职业技术学院', count: 7000, plan: 1500, source: '网络整理（抖音）；官方通稿未披露具体人数', ratio: '4.7:1' },
-      { name: '淮北职业技术学院', count: 6380, plan: null, source: '官方公布（院校官网，6380名考生参加；较2025年10124下降）', ratio: null },
-      { name: '马鞍山职业技术学院', count: 5500, plan: 1900, source: '网络整理（抖音）；计划官方章程', ratio: '2.9:1' },
-      { name: '芜湖职业技术大学', count: 5000, plan: 2500, source: '网络整理（抖音两源一致，5000+）；计划官方章程', ratio: '2:1' },
-      { name: '桐城师范高等专科学校', count: 4508, plan: 1500, source: '官方公布（省教育厅，报名考试人数达4508人次）', ratio: '3:1' },
-      { name: '阜阳幼儿师范高等专科学校', count: 4500, plan: 1400, source: '网络整理（抖音，4000-5000+）；计划官方章程', ratio: '3.2:1' },
-      { name: '安徽邮电职业技术学院', count: 4000, plan: 755, source: '网络整理（抖音，4000+）；计划官方章程', ratio: '5.3:1' },
-      { name: '皖西卫生职业学院', count: 3128, plan: 1155, source: '官方公布（院校保卫处3128名学生参考；计划见院校招生网《2026年分类考试招生计划》合计1155人）', ratio: '2.7:1' },
-      { name: '安徽中医药高等专科学校', count: 1356, plan: 678, source: '官方公布（按1:2划线推算校考入围约1356人）', ratio: '2:1' }
-    ]
-  },
-  2025: {
-    province: { total: '23.4万', note: '全省分类考试+对口招生文化素质测试参考人数（省考试院官方公布）' },
-    list: [
-      { name: '芜湖职业技术大学', count: 23000, plan: 4026, source: '网络整理（抖音多博主交叉验证，招生四千报两万三）', ratio: '5.7:1' },
-      { name: '安徽职业技术大学', count: 20000, plan: 3660, source: '网络整理（抖音多博主交叉验证）', ratio: '5.5:1' },
-      { name: '铜陵职业技术学院', count: 20000, plan: 3696, source: '网络整理（抖音）；官方未核实，在校生13500人存疑', ratio: '5.4:1' },
-      { name: '安徽城市管理职业学院', count: 17000, plan: 4500, source: '网络整理（抖音，1.7万）；官方计划4500/录取4131', ratio: '3.8:1' },
-      { name: '安徽工商职业学院', count: 16000, plan: 4300, source: '网络整理（抖音多博主交叉验证，招生4300报1.6万）', ratio: '3.7:1' },
-      { name: '宣城职业技术学院', count: 15000, plan: 2900, source: '网络整理（抖音，招生计划两千九报了一万五）', ratio: '5.2:1' },
-      { name: '六安职业技术学院', count: 14203, plan: null, source: '官方公布（院校官网，14203名考生参加）', ratio: null },
-      { name: '合肥职业技术学院', count: 14000, plan: 2027, source: '网络整理（抖音，1.4万-1.48万）', ratio: '6.9:1' },
-      { name: '安徽中澳科技职业学院', count: 14000, plan: 2700, source: '网络整理（抖音多博主交叉验证）', ratio: '5.2:1' },
-      { name: '安徽粮食工程职业学院', count: 13000, plan: 2100, source: '网络整理（抖音，招生2100报1.3万）', ratio: '6.2:1' },
-      { name: '安徽财贸职业学院', count: 13000, plan: 3700, source: '网络整理（抖音，招生计划3700报考1w3）', ratio: '3.5:1' },
-      { name: '安徽工业经济职业技术学院', count: 12000, plan: 2700, source: '官方公布（院校官网，12000余名考生参加考试）', ratio: '4.4:1' },
-      { name: '淮南职业技术学院', count: 12000, plan: null, source: '官方公布（院校官网，全省共计1.2万余名考生参加）', ratio: null },
-      { name: '安庆职业技术学院', count: 11914, plan: 3450, source: '官方公布（省教育厅，报考人数创历史新高）', ratio: '3.5:1' },
-      { name: '淮北职业技术学院', count: 10124, plan: 3200, source: '官方公布（院校官网，10124名考生参加，计划3200人）', ratio: '3.2:1' },
-      { name: '淮南联合大学', count: 10000, plan: 3200, source: '官方公布（院校官网，10000余名考生）', ratio: '3.1:1' },
-      { name: '安徽扬子职业技术学院', count: 10000, plan: 3000, source: '官方公布（省教育厅/院校官网，近万名考生踏进扬子校园）', ratio: '3.3:1' },
-      { name: '马鞍山职业技术学院', count: 10000, plan: 1800, source: '网络整理（抖音，招生计划1800人报了1万人）', ratio: '5.6:1' },
-      { name: '安徽工贸职业技术学院', count: 9717, plan: 3000, source: '官方公布（省教育厅，9717名考生选择校考，实际参加9483人）', ratio: '3.2:1' },
-      { name: '安徽交通职业技术学院', count: 8000, plan: 2632, source: '官方公布（院校官网，来自全省近8000余名考生；录取2632人）', ratio: '3:1' },
-      { name: '安徽汽车职业技术学院', count: 8000, plan: 1800, source: '网络整理（抖音，25年招生计划1800报了8000多）', ratio: '4.4:1' },
-      { name: '徽商职业学院', count: 8000, plan: null, source: '官方公布（院校官网，来自全省八千余名考生齐聚徽院）', ratio: null },
-      { name: '亳州职业技术学院', count: 7000, plan: 1764, source: '官方公布（院校官网，来自各地的7000余名学子）', ratio: '4:1' },
-      { name: '安徽林业职业技术学院', count: 7000, plan: 2000, source: '官方公布（省教育厅，近7000人）', ratio: '3.5:1' },
-      { name: '滁州城市职业学院', count: 6900, plan: null, source: '官方公布（院校官网，六千九百余名/七千余名考生）', ratio: null },
-      { name: '安徽审计职业学院', count: 6500, plan: 2300, source: '官方公布（省教育厅，6500余人）', ratio: '2.8:1' },
-      { name: '安徽新闻出版职业技术学院', count: 5000, plan: null, source: '官方公布（院校官网，5000余名考生参加34个专业招生考试）', ratio: null },
-      { name: '黄山职业技术学院', count: 4551, plan: 1829, source: '官方公布（院校官网，4551名考生参加，计划1829人）', ratio: '2.5:1' },
-      { name: '安徽机电职业技术学院', count: 4100, plan: 1530, source: '网络整理（抖音，招生1530报了4100；2025年尚未合并）', ratio: '2.7:1' },
-      { name: '安徽商贸职业技术学院', count: 5000, plan: 2000, source: '网络整理（参考2026年6000人估算，2025年未找到确切数据；2025年尚未合并）', ratio: '2.5:1' },
-      { name: '安徽警官职业学院', count: 4000, plan: 2000, source: '网络整理（抖音，计划2000人报考4000人；另一源称不到3000，存疑）', ratio: '2:1' },
-      { name: '皖西卫生职业学院', count: 3967, plan: 1155, source: '官方公布（院校保卫处3967名考生参加；计划见院校招生网《2025年安徽省分类招生计划》合计1155人）', ratio: '3.4:1' },
-      { name: '安徽体育运动职业技术学院', count: 3800, plan: null, source: '官方公布（院校官网，3800名考生顺利完成考试）', ratio: null },
-      { name: '桐城师范高等专科学校', count: 3092, plan: 1580, source: '官方公布（院校官网，报名考试人数达3092人，创历史新高）', ratio: '2:1' },
-      { name: '安徽冶金科技职业学院', count: 3038, plan: 720, source: '官方公布（院校官网，3038名考生参加，计划录取720人）', ratio: '4.2:1' },
-      { name: '安徽中医药高等专科学校', count: 2400, plan: 1306, source: '网络整理（抖音，招生1306报了2400）；官方校考入围约1604人', ratio: '1.8:1' },
-      { name: '安徽黄梅戏艺术职业学院', count: 800, plan: null, source: '官方公布（院校官网，近800名考生齐聚考场，为到校校考人数）', ratio: null }
-    ]
-  }
-};
-
 function renderRanking() {
   renderTabbar('college');
-  let currentYear = '2026';
-
-  function render() {
-    const data = RANKING_DATA[currentYear];
-    // 全省概览
-    document.getElementById('province-overview').innerHTML = `
-      <div style="background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;border-radius:12px;padding:16px;text-align:center">
-        <div style="font-size:13px;opacity:0.9">${currentYear}年安徽单招全省报名人数</div>
-        <div style="font-size:32px;font-weight:800;margin:8px 0">${data.province.total}</div>
-        <div style="font-size:11px;opacity:0.8">${data.province.note}</div>
-      </div>
-    `;
-    // 排行榜
-    const list = data.list.sort((a, b) => b.count - a.count);
-    document.getElementById('ranking-list').innerHTML = list.map((item, idx) => {
-      const rankBadge = idx < 3 
-        ? `<div style="width:32px;height:32px;border-radius:50%;background:${idx===0?'#ffd700':idx===1?'#c0c0c0':'#cd7f32'};color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;flex-shrink:0">${idx+1}</div>`
-        : `<div style="width:32px;height:32px;border-radius:50%;background:#f0f0f0;color:#666;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex-shrink:0">${idx+1}</div>`;
-      const barWidth = Math.min(100, (item.count / list[0].count) * 100);
-      const isOfficial = item.source.indexOf('官方') >= 0;
-      return `
-      <div style="margin:0 12px 8px;background:#fff;border-radius:12px;padding:12px;box-shadow:0 1px 4px rgba(0,0,0,0.06)">
-        <div style="display:flex;align-items:center;gap:10px">
-          ${rankBadge}
-          <div style="flex:1;min-width:0">
-            <div style="font-size:15px;font-weight:700;color:#333;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${item.name}</div>
-            <div style="font-size:11px;color:${isOfficial?'#389e0d':'#fa8c16'};margin-top:2px">${isOfficial?'✅ ':'📱 '}${item.source}</div>
-          </div>
-          <div style="text-align:right;flex-shrink:0">
-            <div style="font-size:20px;font-weight:800;color:var(--primary)">${item.count >= 10000 ? (item.count/10000).toFixed(1)+'万' : item.count.toLocaleString()}</div>
-            <div style="font-size:10px;color:#999">报录比 ${item.ratio}</div>
-          </div>
-        </div>
-        <div style="margin-top:8px;height:6px;background:#f0f0f0;border-radius:3px;overflow:hidden">
-          <div style="width:${barWidth}%;height:100%;background:linear-gradient(90deg,#667eea,#764ba2);border-radius:3px"></div>
-        </div>
-        <div style="font-size:11px;color:#999;margin-top:4px">招生计划 ${item.plan} 人</div>
-      </div>`;
-    }).join('');
+  const host=document.getElementById('ranking-list');
+  const picker=document.getElementById('plan-mode');
+  function paint(){
+    const key=picker.value || 'all';
+    const rows=COLLEGES.filter(c=>!c.stoppedEnrollment && !!c.isDuikouBenke === (key==='benke'))
+      .map(c=>({c,n:key==='all'||key==='benke'?parseInt(c.plan2026,10):c[key]}))
+      .filter(x=>Number.isFinite(x.n)&&x.n>0).sort((a,b)=>b.n-a.n || a.c.id-b.c.id);
+    document.getElementById('province-overview').textContent=rows.length+' 条记录 · 按计划人数从多到少排列';
+    host.innerHTML=rows.map(({c,n},i)=>
+      '<a class="plan-row" href="college-detail.html?id='+c.id+'"><span>'+String(i+1).padStart(2,'0')+'</span><div><b>'+c.name+'</b><small>'+c.city+' · '+c.nature+'</small><i style="width:'+n/rows[0].n*100+'%"></i></div><strong>'+n.toLocaleString('zh-CN')+' 人</strong></a>'
+    ).join('');
   }
-
-  // 年份切换
-  document.querySelectorAll('.year-tab').forEach(tab => {
-    tab.addEventListener('click', () => {
-      document.querySelectorAll('.year-tab').forEach(t => {
-        t.style.background = '#fff';
-        t.style.color = '#666';
-        t.style.border = '2px solid #e8e8e8';
-      });
-      tab.style.background = 'var(--primary)';
-      tab.style.color = '#fff';
-      tab.style.border = '2px solid var(--primary)';
-      currentYear = tab.dataset.year;
-      render();
-    });
-  });
-
-  render();
+  picker.addEventListener('change',paint);
+  paint();
 }
 
 /* ============================================================
@@ -2659,32 +2531,35 @@ function renderDuikouBenkePlanPanel(c) {
 function renderDuikouBenkeScorePanel(c) {
   const panel = document.getElementById('panel-score');
   if (!panel) return;
-  const esc = (s) => String(s == null ? '' : s);
+  panel.innerHTML = benkeScoreHTML(c);
+}
+function benkeScoreHTML(c) {
+  const esc = campusEsc;
   const sc = c.bkScores2026;
 
   if (!sc || !sc.lines || !sc.lines.length) {
-    panel.innerHTML = `
+    return `
       <div class="about-section" style="margin:8px 12px">
         <h3>📊 2026 年录取分数线</h3>
         <div style="font-size:13px;color:#8c8c8c;line-height:1.8">
           ${c.scores2026Checked
-            ? `该校已公布录取分数线，但未能取得官网原文${c.scoreNote ? `<div style="margin-top:6px;font-size:12.5px">${esc(String(c.scoreNote).slice(0, 220))}</div>` : ''}`
+            ? `本站尚未取得可核实的分数原文${c.scoreNote ? `<div style="margin-top:6px;font-size:12.5px">${esc(String(c.scoreNote).slice(0, 220))}</div>` : ''}`
             : '该校 2026 年对口招生录取分数线暂未收录。'}
         </div>
       </div>`;
-    return;
+
   }
 
   const noteOf = (l) => String(l.note || '');
   const isSpecial = (l) => /文化课|免测|大类线/.test(noteOf(l));
   const isComp = (l) => !isSpecial(l) && (/综合/.test(noteOf(l)) || sc.scoreType === '综合分');
   const groups = [
-    { label: '普通类（按总分，满分 750）', rows: sc.lines.filter((l) => !isSpecial(l) && !isComp(l)) },
-    { label: '艺术/体育类（按综合分，满分约 350）', rows: sc.lines.filter(isComp) },
+    { label: '按总分录取', rows: sc.lines.filter((l) => !isSpecial(l) && !isComp(l)) },
+    { label: '按综合成绩录取', rows: sc.lines.filter(isComp) },
     { label: '⚠️ 其他控制线（口径与总分不同，请勿直接比较）', rows: sc.lines.filter(isSpecial) },
   ].filter((g) => g.rows.length);
 
-  panel.innerHTML = `
+  return `
     <div class="about-section" style="margin:8px 12px">
       <h3>📊 2026 年录取分数线${sc.publishedAt ? `（${esc(sc.publishedAt)} 公布）` : ''}</h3>
       ${sc.scoreFormulaNote ? `<div style="font-size:12.5px;color:#595959;line-height:1.7;margin-bottom:6px">${esc(sc.scoreFormulaNote)}</div>` : ''}
@@ -2702,8 +2577,7 @@ function renderDuikouBenkeScorePanel(c) {
         </div>`).join('')}
       ${sc.sourceUrl ? `<div style="font-size:11.5px;margin-top:8px"><a href="${esc(sc.sourceUrl)}" target="_blank" rel="noopener" style="color:var(--primary)">分数线原文 ›</a></div>` : ''}
       <div style="font-size:11.5px;color:var(--text-light);margin-top:8px;line-height:1.7">
-        注：分数线为该院校 2026 年对口招生公示数据。普通类按总分（文化素质测试＋专业理论＋技能测试＋政策加分）排序；
-        艺术/体育类按各校规定的综合成绩排序，两者不可直接比较。
+        各校、专业及方向的成绩构成不同，录取分、控制线与综合分请结合原文分别查看。
       </div>
     </div>`;
 }
@@ -2836,6 +2710,7 @@ function renderCompare() {
   }
 
   const planParts = (c) => {
+    if (c.isDuikouBenke) return '对口本科 ' + c.plan2026Benke;
     const arr = [];
     if (c.plan2026Gaozhong) arr.push('普高 ' + c.plan2026Gaozhong);
     if (c.plan2026Zhongzhi) arr.push('中职 ' + c.plan2026Zhongzhi);
@@ -3039,19 +2914,19 @@ function renderGuide() {
  * ============================================================ */
 const FAQ_LIST = [
   { q: '高职单招（分类考试）和普通高考有什么区别？', a: '单招由安徽省统一文化测试 + 院校职业适应性/技能测试组成，考试时间早于高考；被单招录取后不再参加普通高考，入学后与高考录取学生待遇完全相同（同一专业、同一毕业证、同一学费）。' },
-  { q: '可以同时报几所院校？', a: '填报志愿时可选报多所院校，但最终只能被一所院校录取。建议结合分数与意向梯度填报。' },
+  { q: '可以同时报几所院校？', a: '分类考试最多填报 3 所高职院校。对口本科可填报 1 所，同时可兼报最多 3 所分类考试高职院校。' },
   { q: '文化素质测试考什么？难吗？', a: '文化素质测试面向高中/中职毕业生，考查语文、数学、英语基础，难度低于普通高考；安徽省2024-2025年文化素质合格线为82分。' },
   { q: '职业适应性测试 / 职业技能测试考什么？', a: '面向高中毕业生为"职业适应性测试"，面向中职毕业生为"职业技能测试"，由招生院校按专业类别自行组织，内容与报考专业相关，具体以院校最新招生章程为准。' },
   { q: '录取规则里的"分数优先"和"专业志愿优先"有什么不同？', a: '"分数优先（分数清）"按考生总分从高到低排序，依次满足专业志愿；"专业志愿优先（专业清）"先按第一专业志愿分组，组内按分数录取，第一志愿录不满才看后续志愿。安徽单招以这两种为主，各校不同。' },
-  { q: '被单招录取后还能专升本吗？', a: '可以。单招录取的专科生在大三可参加安徽省普通专升本考试，本站已为每所院校标注预估专升本率，供参考。' },
+  { q: '被单招录取后还能专升本吗？', a: '可以。单招录取的专科生在大三可参加安徽省普通专升本考试，具体要求请查阅毕业当年的招生政策。' },
   { q: '中职生可以报普通高考的专科专业吗？', a: '可以。中职起点含"中职专科"通道（高职分类考试），也有"对口本科"通道（应用型本科对口招生），两条通道可按需选择。' },
   { q: '对口本科和普通本科一样吗？', a: '对口本科面向中职毕业生招生，录取后进入应用型本科院校全日制学习，毕业颁发全日制本科毕业证书，与普通本科文凭效力相同。' },
-  { q: '退役军人、脱贫家庭考生有什么政策？', a: '可报考"专项计划"，单独划线、单独排队录取，不占用普通计划名额，具体资格条件以安徽省教育招生考试院公布为准。' },
-  { q: '本站的分数线是官方公布的吗？', a: '本站的录取最低分只收录院校官网、安徽省教育招生考试院页面上可查证的数字，每条都附来源链接与原文摘录；查不到的院校显示「待查证」，不提供估算分数。2026年数据供2027考生参考，实际录取分以官方最新公布为准。' },
+  { q: '退役军人、革命老区专项如何报考？', a: '可报考"专项计划"，单独划线、单独排队录取，不占用普通计划名额，具体资格条件以安徽省教育招生考试院公布为准。' },
+  { q: '本站的分数线是官方公布的吗？', a: '本站的录取最低分只收录院校官网、安徽省教育招生考试院页面上可查证的数字；原公告暂时无法核验的存档标记为待核，不参与推荐；查不到的院校显示「待查证」，不提供估算分数。2026年数据供2027考生参考，实际录取分以官方最新公布为准。' },
   { q: '单招没被录取怎么办？', a: '单招未录取不影响后续普通高考，考生可继续参加6月普通高考及志愿填报。' },
   { q: '在哪里报名？什么时候报名？', a: '先完成2027年普通高考报名取得考生号；分类考试/对口招生报名时间为2027年1月19日10:00至1月23日17:00，报名网站 https://xgk.ahzsks.cn/ ，报名费60元，须在1月24日17:00前缴费，逾期视为放弃。报名阶段不填院校专业志愿；文化素质测试为2月28日9:00–11:30，志愿填报为3月6日10:00–3月9日17:00。' },
   { q: '民办院校和公办院校文凭一样吗？', a: '文凭均为国家承认的全日制学历，区别主要在学费（民办较高）与办学性质，毕业证效力相同。' },
-  { q: '如何选择适合自己的院校？', a: '建议综合参考：2026 各校最低分（本站分数页）、就业/专升本率、校考占比、有无面试、所在城市与专业，并用"分数推荐"按生源类别查找相近分数，再核对各校计分规则。' }
+  { q: '如何选择适合自己的院校？', a: '建议综合参考：2026 各校最低分（本站分数页）、就业/专升本率、校考占比、有无面试、所在城市与专业，并用"相近分数"按生源类别查找相近分数，再核对各校计分规则。' }
 ];
 
 function renderFaq() {

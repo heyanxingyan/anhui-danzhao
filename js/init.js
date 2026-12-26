@@ -23,3 +23,26 @@
     document.documentElement.style.display = 'none';
   }
 })();
+
+// 桌面导航与键盘操作。保留移动端各页原有入口。
+document.addEventListener('DOMContentLoaded', () => {
+  const page=document.querySelector('.page');
+  if(!page)return;
+  const section=document.body.dataset.page;
+  const header=document.createElement('header');
+  header.className='desktop-head';
+  const route=[['index','首页'],['college-list','院校库'],['major-search','专业库'],['score-trend','录取分数'],['timeline','报考日历'],['guide','报考指南'],['favorites','我的收藏']];
+  header.innerHTML='<nav aria-label="主要导航"><a href="index.html" class="wordmark"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12 16 5l13 7-13 7zM8 15v7l8 4 8-4v-7M29 12v10"/></svg>安徽单招信息查询</a>'+route.map(([key,label])=>'<a href="'+key+'.html" '+(section===key?'aria-current="page"':'')+'>'+label+'</a>').join('')+'</nav>';
+  page.before(header);
+  document.querySelectorAll('input[placeholder]').forEach(el=>{
+    if(!el.hasAttribute('aria-label'))el.setAttribute('aria-label',el.placeholder);
+  });
+  document.querySelectorAll('.back-btn').forEach(el=>el.setAttribute('aria-label','返回上一页'));
+  document.querySelectorAll('.tabbar').forEach(el=>{el.setAttribute('role','navigation');el.setAttribute('aria-label','底部导航')});
+  const heading=document.querySelector('.navbar .title');
+  if(heading && section!=='index'){heading.setAttribute('role','heading');heading.setAttribute('aria-level','1')}
+  for (const el of document.querySelectorAll('.prob-type-tab,.tab-item,.faq-q')){
+    if(el.tagName==='DIV'){el.tabIndex=0;el.setAttribute('role','button');el.addEventListener('keydown',e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();el.click()}})}
+  }
+});
+

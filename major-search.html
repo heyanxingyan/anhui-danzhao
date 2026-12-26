@@ -5,8 +5,8 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>专业查询 - 安徽单招信息查询</title>
-  <link rel="stylesheet" href="css/style.css?v=20261225d">
-  <script src="js/init.js?v=20261225d" defer></script>
+  <link rel="stylesheet" href="css/style.css?v=20261225e">
+  <script src="js/init.js?v=20261225e" defer></script>
 </head>
 <body data-page="major-search">
   <div class="page">
@@ -17,7 +17,7 @@
     <!-- 搜索框 -->
     <div class="search-bar">
       <span class="icon">🔍</span>
-      <input type="text" id="major-search" placeholder="输入专业或大类，如：计算机、护理">
+      <input type="text" id="major-search" placeholder="输入专业名称、大类或专业代码">
     </div>
 
     <!-- 搜索命中「专业大类」时的联想卡：搜「计算机」优先告诉你能报哪个大类 -->
@@ -26,13 +26,13 @@
     <!-- 专业大类筛选 -->
     <div class="filter-bar" id="major-cat-filter"></div>
 
-    <!-- 专业列表 -->
+    <div class="results-line"><b id="major-total" aria-live="polite"></b><span>按专业名称和代码合并</span></div>
     <div id="major-list" style="padding-bottom:20px"></div>
 
     <div class="tabbar"></div>
   </div>
 
-  <script src="js/data-major-search.js?v=20261225d" defer></script>
-  <script src="js/app.js?v=20261225d" defer></script>
+  <script src="js/data-major-search.js?v=20261225e" defer></script>
+  <script src="js/app.js?v=20261225e" defer></script>
 </body>
 </html>

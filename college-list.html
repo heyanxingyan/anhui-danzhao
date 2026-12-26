@@ -5,8 +5,8 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>院校列表 - 安徽单招信息查询</title>
-  <link rel="stylesheet" href="css/style.css?v=20261225d">
-  <script src="js/init.js?v=20261225d" defer></script>
+  <link rel="stylesheet" href="css/style.css?v=20261225e">
+  <script src="js/init.js?v=20261225e" defer></script>
 </head>
 <body data-page="college-list">
   <div class="page">
@@ -18,32 +18,31 @@
     <!-- 搜索框 -->
     <div class="search-bar">
       <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></span>
-      <input type="text" id="college-search" placeholder="搜索院校名称或专业">
+      <input type="text" id="college-search" placeholder="输入院校、专业或城市">
     </div>
 
-    <!-- 筛选栏 -->
+    <div class="filters"><div class="filter-top"><strong>筛选院校</strong><button type="button" id="reset-filters">清空条件</button></div>
     <div class="filter-bar" id="city-filter"></div>
     <div class="filter-bar" id="nature-filter"></div>
-    <div class="filter-bar" id="type-filter"></div>
+    <details class="more-filters"><summary>更多条件 · 类型、层次、录取规则、面试</summary><div class="filter-bar" id="type-filter"></div>
     <div class="filter-bar" id="level-filter"></div>
     <div class="filter-bar" id="rule-filter"></div>
     <div class="filter-bar" id="interview-filter"></div>
 
-    <div style="margin:0 12px 8px;padding:6px 10px;background:var(--primary-light);border-radius:8px;font-size:11px;color:var(--primary-deep);line-height:1.6">
-      列表中"参考分"为估算值；对口本科院校带专属标签；2026录取规则/面试信息见院校详情页。
-    </div>
+    </details></div>
+    <div class="results-line"><b id="result-count" aria-live="polite"></b><span>2026 招生计划 · 双通道分别列出</span></div>
 
     <!-- 院校列表 -->
     <div id="college-list"></div>
 
-    <div class="load-more" id="load-more">下拉加载更多</div>
+    <button type="button" class="load-more" id="load-more">加载更多</button>
 
     <div style="height:20px"></div>
 
     <div class="tabbar"></div>
   </div>
 
-  <script src="js/data-list.js?v=20261225d" defer></script>
-  <script src="js/app.js?v=20261225d" defer></script>
+  <script src="js/data-list.js?v=20261225e" defer></script>
+  <script src="js/app.js?v=20261225e" defer></script>
 </body>
 </html>
