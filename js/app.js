@@ -60,6 +60,8 @@ function withECharts(cb) {
 // 说明：2026-10 起剔除了早期估算生成的 minScore2024/minScore2025（与官方分全面冲突），
 // 所以这里不再回退到那两个字段——查不到就如实说「待查证」，不猜。
 function scoreLabel(c) {
+  if (c.stoppedEnrollment) return '未收录当年计划';
+  if (c.scorePending) return '分数来源待核';
   const lines = [];
   if (!c.isDuikouBenke && Number.isFinite(c.minScore2026)) lines.push('普高 ' + c.minScore2026);
   if (Number.isFinite(c.minScore2026Zhongzhi)) lines.push((c.isDuikouBenke ? '对口本科 ' : '中职 ') + c.minScore2026Zhongzhi);
@@ -401,6 +403,11 @@ function renderIndex() {
  * ============================================================ */
 let listState = { filtered: [], page: 1, pageSize: 20, loading: false };
 
+function interviewTag(c) {
+  const label = {regular:'有面试 · 看专业',policy:'鼓励政策面试',veteran:'退役专项面试'}[c.interview?.scope];
+  return label ? '<span class="tag" style="color:#90520a">' + label + '</span>' : '';
+}
+
 function renderCollegeList() {
   renderTabbar('college');
   const category = ['gaozhong','zhongzhi','zhuanxiang'].find(x=>x===getQuery('category')) || '';
@@ -461,8 +468,10 @@ function renderCollegeList() {
   const interviewFilter = document.getElementById('interview-filter');
   interviewFilter.innerHTML = `
     <button class="filter-chip active" data-interview="">全部</button>
-    <button class="filter-chip" data-interview="yes">有面试/加试</button>
-    <button class="filter-chip" data-interview="no">无面试</button>
+    <button class="filter-chip" data-interview="yes">普通报考有面试</button>
+    <button class="filter-chip" data-interview="no">普通报考无面试</button>
+    <button class="filter-chip" data-interview="special">仅专项或鼓励政策面试</button>
+    <small style="width:100%;line-height:1.6">按 2026 年章程筛选。部分专业有面试即归入有面试。普通报考不含退役军人专项和鼓励政策，实操另看专业要求。</small>
   `;
 
   document.getElementById('reset-filters').addEventListener('click', () => {
@@ -552,6 +561,7 @@ function applyFilters(category, kw) {
   if (level === '本科') list = list.filter(c => c.isUndergraduate);
   if (level === '专科') list = list.filter(c => !c.isUndergraduate);
   if (rule) list = list.filter(c => (c.admissionRule2026 || '').indexOf(rule) === 0);
+  if (interview === 'special') list = list.filter(c => ['policy','veteran'].includes(c.interview?.scope));
   if (interview === 'yes') list = list.filter(c => c.interview && c.interview.hasInterview);
   if (interview === 'no') list = list.filter(c => c.interview?.hasInterview === false);
 
@@ -603,7 +613,7 @@ function renderCollegeListItems(reset) {
           ? '<span class="tag" style="color:#722ed1">🏫 对口本科</span>'
           : (c._track === 'fenlei' ? '<span class="tag" style="color:#1677ff">📝 分类考试</span>' : '')}
         ${c.stoppedEnrollment ? '<span class="tag" style="color:#ff4d4f">⚠️ 已停招</span>' : ''}
-        ${c.interview && c.interview.hasInterview ? '<span class="tag" style="color:#ad6800">有面试</span>' : ''}
+        ${interviewTag(c)}
         ${c.hot ? '<span class="tag tag-hot">热门</span>' : ''}
       </div>
       <div class="meta-row">
@@ -1014,13 +1024,13 @@ function renderCollegeDetail() {
       <p><b>2026招生计划（${planLabel}）：</b>${c.plan2026 || '待院校公布'}</p>
     </div>
     <div class="about-section" style="margin:8px 12px">
-      <h3>🎤 面试/技能加试信息</h3>
-      <p><b>是否有面试：</b>${c.interview && c.interview.hasInterview ? '是' : '否'}</p>
-      ${c.interview ? `
-        <p><b>面试形式：</b>${c.interview.form}</p>
-        <p><b>面试占比：</b>${c.interview.ratio}</p>
-        <p><b>面试内容：</b>${c.interview.content}</p>
-      ` : ''}
+      <h3>2026 面试要求</h3>
+      ${c.interview?.source ? `
+        <p><b>${c.interview.form}</b></p>
+        <p>${c.interview.content}</p>
+        <p><a class="cmp-link" target="_blank" rel="noopener" href="${c.interview.source}">${c.id===21?'原安徽机电章程':'查看招生章程'} ↗</a>
+        ${c.interview.extra ? '<a class="cmp-link" style="margin-left:14px" target="_blank" rel="noopener" href="'+c.interview.extra+'">'+(c.id===21?'原安徽商贸章程':'学校招生网')+' ↗</a>' : ''}</p>
+      ` : '暂无当年招生计划'}
     </div>
     <div class="note" style="margin:8px 12px">
       ⚠️ 以上录取规则、成绩构成、面试信息为2026年数据，供2027考生参考；2027年实际规则以院校公布的最新招生章程及安徽省教育招生考试院为准。
@@ -1707,7 +1717,7 @@ function renderZhongzhi() {
           <span class="tag ${c.nature === '公办' ? 'tag-public' : 'tag-private'}">${c.nature}</span>
           <span class="tag tag-type">${c.city}</span>
           <span class="tag tag-type">${c.type}</span>
-          ${c.interview && c.interview.hasInterview ? '<span class="tag" style="color:#ad6800">有面试</span>' : ''}
+          ${interviewTag(c)}
         </div>
         <div class="meta-row"><span>中职计划 ${plan} 人</span><span style="font-size:12px;color:var(--text-light)">2026年</span></div>
       </a>
@@ -1821,7 +1831,7 @@ function renderGaozhong() {
           <span class="tag ${c.nature === '公办' ? 'tag-public' : 'tag-private'}">${c.nature}</span>
           <span class="tag tag-type">${c.city}</span>
           <span class="tag tag-type">${c.type}</span>
-          ${c.interview && c.interview.hasInterview ? '<span class="tag" style="color:#ad6800">有面试</span>' : ''}
+          ${interviewTag(c)}
         </div>
         <div class="meta-row"><span>普高计划 ${plan} 人</span><span style="font-size:12px;color:var(--text-light)">2026年</span></div>
       </a>
@@ -2683,18 +2693,58 @@ function renderCompare() {
   renderTabbar('college');
   const body = document.getElementById('compare-body');
 
-  // 读取对比列表：优先 URL ?ids=1,2,3，否则 localStorage
-  let ids = [];
   const q = getQuery('ids');
-  if (q) ids = q.split(',').map(x => Number(x.trim())).filter(Boolean);
-  else ids = getCompareList();
+  const shared = q !== null;
+  const raw = shared ? q.split(',') : getCompareList();
+  const ids = [...new Set((Array.isArray(raw) ? raw : []).map(Number))]
+    .filter(id => Number.isInteger(id) && getCollegeById(id)).slice(0,4);
+  const list = ids.map(id => getCollegeById(id));
+  const diff = body.querySelector('#cmp-diff')?.checked && ids.length > 1;
+  const trackName = c => c.isDuikouBenke ? '对口本科' : '分类考试';
 
-  const list = ids.map(id => getCollegeById(id)).filter(Boolean);
-
-  if (list.length === 0) {
-    body.innerHTML = `
-      <div class="empty"><div class="icon">⚖️</div><div>暂未选择对比院校</div></div>
-      <a href="college-list.html" class="btn-primary">去院校列表选择 ›</a>`;
+  // 分享页只修改当前链接，保留本机已有的对比清单。
+  function update(next) {
+    if (shared) {
+      const url = new URL(location.href);
+      url.searchParams.set('ids', next.join(','));
+      history.replaceState(history.state, '', url);
+    } else {
+      localStorage.setItem('anhui_danzhao_compare', JSON.stringify(next));
+    }
+    renderCompare();
+    document.getElementById('cmp-add')?.focus({preventScroll:true});
+  }
+  function addPicker() {
+    const box = document.createElement('div');
+    box.className = 'cmp-picker';
+    const title = document.createElement('strong');
+    title.textContent = (shared ? '分享清单' : '院校对比') + ' · ' + ids.length + '/4';
+    box.append(title);
+    if (ids.length < 4) {
+      const select = document.createElement('select');
+      select.id = 'cmp-add';
+      select.setAttribute('aria-label','添加院校到对比');
+      select.add(new Option('＋ 选择院校加入对比',''));
+      const favs = new Set(getFavs());
+      const options = COLLEGES.filter(c => !c.stoppedEnrollment && parseInt(c.plan2026,10) > 0 && !ids.includes(c.id))
+        .sort((a,b)=>a.name.localeCompare(b.name,'zh-CN'));
+      for (const group of ['我的收藏','分类考试','对口本科']) {
+        const section = document.createElement('optgroup');
+        section.label = group;
+        for (const c of options) {
+          if ((favs.has(c.id) ? '我的收藏' : trackName(c)) !== group) continue;
+          section.append(new Option(c.name + ' · ' + trackName(c), c.id));
+        }
+        if (section.children.length) select.append(section);
+      }
+      select.addEventListener('change',()=>{ if(select.value) update([...ids,Number(select.value)]); });
+      box.append(select);
+    } else box.append('已满，请先移除一项');
+    body.prepend(box);
+  }
+  if (!list.length) {
+    body.innerHTML = '<div class="empty">选择两条招生记录，即可查看计划、面试和费用差异。</div><a href="college-list.html" class="btn-primary">浏览院校库 ›</a>';
+    addPicker();
     return;
   }
 
@@ -2730,7 +2780,7 @@ function renderCompare() {
       title: '基本信息',
       rows: [
         { label: '城市', fn: (c) => txt(c.city) },
-        { label: '办学层次', fn: (c) => txt(c.isUndergraduate ? '本科' : '专科（高职）') },
+        { label: '招生层次', fn: (c) => txt(c.isUndergraduate ? '本科' : '专科（高职）') },
         { label: '性质', fn: (c) => txt(c.nature) },
         { label: '类型', fn: (c) => txt(c.type) },
         { label: '院校地址', fn: (c) => txt(c.address, '待补充') },
@@ -2748,7 +2798,7 @@ function renderCompare() {
         { label: '招生计划', fn: (c) => txt(c.plan2026, '待公布') },
         { label: '计划分项', fn: (c) => txt(planParts(c), '—') },
         { label: '校考占比', fn: (c) => txt(c.examRatio || (c.stoppedEnrollment ? '已停招' : ''), c.examRatioNote || '待补') },
-        { label: '面试', fn: (c) => txt(c.interview && c.interview.hasInterview ? '有（' + (c.interview.desc || c.interview.type || '需面试') + '）' : '无') },
+        { label: '面试', fn: c => txt(c.interview?.source ? c.interview.form + '。' + c.interview.content : '无当年计划') },
         { label: '录取规则', fn: (c) => txt(c.admissionRule2026, '详见招生章程') },
       ],
     },
@@ -2764,8 +2814,8 @@ function renderCompare() {
     {
       title: '专业与费用',
       rows: [
-        { label: '招生专业数', fn: (c) => txt((c.majors || []).length ? (c.majors || []).length + ' 个' : '', '待补充') },
-        { label: '部分专业', fn: (c) => txt((c.majors || []).slice(0, 8).map((m) => m.name).join('、') + ((c.majors || []).length > 8 ? ' 等' : ''), '待补充') },
+        { label: '专业计划条目', fn: (c) => txt(c.stoppedEnrollment ? '无当年计划' : (c.majors || []).filter(m=>m.plan2026>0).length + ' 条') },
+        { label: '部分专业', fn: (c) => c.stoppedEnrollment ? '无当年计划' : txt((c.majors || []).slice(0, 8).map((m) => m.name).join('、') + ((c.majors || []).length > 8 ? ' 等' : ''), '待补充') },
         { label: '学费说明', fn: (c) => txt(c.feePolicyNote, '详见招生章程') },
       ],
     },
@@ -2793,22 +2843,22 @@ function renderCompare() {
       d.innerHTML = r.fn(c);
       return (d.textContent || '').trim();
     });
-    const same = vals.every((v) => v === vals[0]);
+    const same = list.length > 1 && vals.every((v) => v === vals[0]);
     return `<tr class="cmp-row${same ? ' cmp-same' : ''}"><td class="dim">${esc(r.label)}</td>${cells}</tr>`;
   };
 
   body.innerHTML = `
-    <div class="cmp-hint">已选 ${list.length}/4 所 · 全部信息完整显示，表格可左右滑动</div>
+    <div class="cmp-hint">${shared ? '修改此页不会更改本机清单。' : ''}左右滑动查看各校。不同考试或计分规则的分数不能直接比较。</div>
     <div style="margin:0 12px 8px;display:flex;gap:8px">
       <button id="cmp-share-btn" style="flex:1;padding:6px 0;border:1px solid var(--primary);border-radius:6px;background:#fff;color:var(--primary);font-size:13px;cursor:pointer">🔗 复制分享链接</button>
     </div>
-    <label class="cmp-diffbar"><input type="checkbox" id="cmp-diff"> 只看有差异的项</label>
+    <label class="cmp-diffbar" ${list.length < 2 ? 'style="display:none"' : ''}><input type="checkbox" id="cmp-diff"> 只看有差异的项</label>
     <div class="table-wrap cmp-wrap">
       <table class="compare-table cmp-full-table">
         <thead><tr><th class="dim">对比项</th>${list.map(c => `
           <th>
             <a href="college-detail.html?id=${c.id}" class="cmp-name">${esc(c.name)}</a>
-            <span class="cmp-remove" data-id="${c.id}" title="移除 ${esc(c.name)}">✕</span>
+            <button type="button" class="cmp-remove" data-id="${c.id}" aria-label="移除 ${esc(c.name)} ${trackName(c)}">✕</button><div class="cmp-track">${trackName(c)}</div>
           </th>`).join('')}</tr></thead>
         <tbody>
           ${SECTIONS.map((s) => `
@@ -2819,6 +2869,7 @@ function renderCompare() {
       </table>
     </div>`;
 
+  addPicker();
   const diffBox = document.getElementById('cmp-diff');
   if (diffBox) {
     diffBox.addEventListener('change', () => {
@@ -2827,6 +2878,8 @@ function renderCompare() {
       });
     });
   }
+
+  if (diff && diffBox) { diffBox.checked = true; diffBox.dispatchEvent(new Event('change')); }
 
   // 复制分享链接
   const shareBtn = document.getElementById('cmp-share-btn');
@@ -2839,8 +2892,7 @@ function renderCompare() {
 
   body.querySelectorAll('.cmp-remove').forEach(el => {
     el.addEventListener('click', () => {
-      removeFromCompare(el.dataset.id);
-      renderCompare();
+      update(ids.filter(id => id !== Number(el.dataset.id)));
     });
   });
 }
@@ -2874,7 +2926,7 @@ function renderFavorites() {
       <div class="tags">
         <span class="tag ${c.nature === '公办' ? 'tag-public' : 'tag-private'}">${c.nature}</span>
         <span class="tag tag-type">${c.city}</span>
-        <span class="tag tag-type">${c.type}</span>
+        <span class="tag tag-type">${c.type}</span><span class="tag tag-type">${c.isDuikouBenke ? "对口本科" : "分类考试"}</span>
       </div>
       <div class="meta-row">
         <a href="college-detail.html?id=${c.id}" style="color:var(--primary)">查看详情 ›</a>
@@ -2887,8 +2939,8 @@ function renderFavorites() {
   const copyBtn = document.getElementById('fav-copy-btn');
   if (copyBtn) {
     copyBtn.addEventListener('click', () => {
-      const lines = list.map((c, i) => `${i + 1}. ${c.name}（${c.city} · ${c.nature} · ${c.type}）${scoreLabel(c) !== '校级最低分待查证' ? ' — ' + scoreLabel(c) : ''}`);
-      const text = `我收藏了 ${list.length} 所安徽单招院校：\n${lines.join('\n')}\n\n来源：https://heyanxingyan.github.io/anhui-danzhao/`;
+      const lines = list.map((c, i) => `${i + 1}. ${c.name}（${c.city} · ${c.nature} · ${c.type} · ${c.isDuikouBenke ? "对口本科" : "分类考试"}）${scoreLabel(c) !== '校级最低分待查证' ? ' — ' + scoreLabel(c) : ''}`);
+      const text = `我收藏了 ${list.length} 条安徽单招记录：\n${lines.join('\n')}\n\n来源：https://heyanxingyan.github.io/anhui-danzhao/`;
       navigator.clipboard.writeText(text).then(() => toast('已复制到剪贴板')).catch(() => toast('复制失败，请手动复制'));
     });
   }
