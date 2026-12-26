@@ -9,7 +9,22 @@
   // 1) Service Worker
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js').catch(function () { /* 静默：不影响主流程 */ });
+      navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).then(reg=>{
+        const hint=navigator.connection;
+        if(hint?.saveData||/2g|3g/.test(hint?.effectiveType||''))return;
+        const page=document.body.dataset.page;
+        const queue=page==='index'?['index','college-list','major-search','score-trend']:page==='college-list'?['college-detail']:[page];
+        const warm=key=>reg.active?.postMessage({type:'warm',page:key});
+        queue.forEach((k,i)=>setTimeout(()=>{if(!document.hidden)warm(k)},300+i*1400));
+        let last='';
+        document.addEventListener('pointerover',e=>{
+          if(e.pointerType!=='mouse')return;
+          const a=e.target.closest('a[href]');
+          if(!a||a.origin!==location.origin)return;
+          const name=a.pathname.split('/').pop().replace(/\.html$/,'');
+          if(name!==last){last=name;warm(name)}
+        },{passive:true});
+      }).catch(()=>{});
     });
   }
 
@@ -46,3 +61,17 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 });
 
+
+/* 手机触摸时立即给出反馈，返回历史页后清除。 */
+if(typeof window!=='undefined'&&window.addEventListener){
+  let timer;
+  const clearNav=()=>{clearTimeout(timer);document.documentElement.classList.remove('loading-next')};
+  document.addEventListener('click',e=>{
+    const a=e.target.closest('a[href]');
+    if(!a||e.defaultPrevented||e.ctrlKey||e.metaKey||e.shiftKey||a.target||a.download||a.origin!==location.origin||a.pathname===location.pathname&&a.search===location.search)return;
+    clearTimeout(timer);
+    timer=setTimeout(()=>{document.documentElement.classList.add('loading-next');timer=setTimeout(clearNav,12000)},120);
+  });
+  window.addEventListener('pageshow',clearNav);
+  window.addEventListener('pagehide',clearNav);
+}

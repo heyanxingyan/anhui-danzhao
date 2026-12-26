@@ -517,12 +517,16 @@ function renderCollegeList() {
   searchInput.addEventListener('input', () => applyFilters(category, searchInput.value.trim()));
 
   // 下拉加载
+  let scrollQueued=false;
   window.addEventListener('scroll', () => {
-    if (listState.loading) return;
+    if (listState.loading||scrollQueued) return;
+    scrollQueued=true;
+    requestAnimationFrame(()=>{scrollQueued=false;
     if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 100) {
       loadMore(category, searchInput.value.trim());
     }
-  });
+    });
+  }, {passive:true});
 }
 
 function applyFilters(category, kw) {
@@ -593,7 +597,7 @@ function applyFilters(category, kw) {
 function renderCollegeListItems(reset) {
   const container = document.getElementById('college-list');
   if (reset) container.innerHTML = '';
-  const start = 0;
+  const start = reset ? 0 : (listState.page-1)*listState.pageSize;
   const end = listState.page * listState.pageSize;
   const slice = listState.filtered.slice(start, end);
 
@@ -603,9 +607,8 @@ function renderCollegeListItems(reset) {
     return;
   }
 
-  container.innerHTML = slice.map(c => {
-    // 根据当前板块显示对应类别的2026计划数
-    const curCat = ['gaozhong','zhongzhi','zhuanxiang'].find(x=>x===getQuery('category'))||'';
+  const curCat = ['gaozhong','zhongzhi','zhuanxiang'].find(x=>x===getQuery('category'))||'';
+  const cards = slice.map(c => {
     let planText = '';
     if (curCat === 'gaozhong' && c.plan2026Gaozhong) {
       planText = `普高招 ${c.plan2026Gaozhong} 人`;
@@ -641,6 +644,8 @@ function renderCollegeListItems(reset) {
     </a>
   `}).join('');
 
+  if(reset) container.innerHTML=cards;
+  else container.insertAdjacentHTML('beforeend',cards);
   const loadMoreEl = document.getElementById('load-more');
   loadMoreEl.style.display = 'block';
   loadMoreEl.disabled = end >= listState.filtered.length;
@@ -654,13 +659,8 @@ function renderCollegeListItems(reset) {
 function loadMore() {
   if (listState.loading) return;
   if (listState.page * listState.pageSize >= listState.filtered.length) return;
-  listState.loading = true;
-  document.getElementById('load-more').textContent = '加载中...';
-  setTimeout(() => {
-    listState.page++;
-    listState.loading = false;
-    renderCollegeListItems(false);
-  }, 400);
+  listState.page++;
+  renderCollegeListItems(false);
 }
 
 /* ============================================================
@@ -1146,6 +1146,7 @@ function getMajorCategoryName(key) {
   if (!key || typeof MAJOR_CATEGORIES === 'undefined') return '';
   return MAJOR_CATEGORIES.find(c => c.key === key)?.name || '';
 }
+const schoolNameOrder=new Intl.Collator('zh-CN');
 function majorGroups(filters={}) {
   const {kw='',cat='',city='',nature='',track='',fee='',exam='',sort=''}=filters;
   const map=new Map(),term=kw.trim().toLowerCase();
@@ -1178,7 +1179,7 @@ function majorGroups(filters={}) {
     g.schools.sort((a,b)=>sort==='fee'?(a.m.fee||Infinity)-(b.m.fee||Infinity):b.count-a.count);
     g.low=Math.min(...g.schools.map(t=>t.m.fee||Infinity));
   }
-  return rows.sort((a,b)=>Number(b.name===term)-Number(a.name===term)||(sort==='fee'?a.low-b.low:sort==='plan'?b.total-a.total:b.schools.length-a.schools.length)||a.name.localeCompare(b.name,'zh-CN'));
+  return rows.sort((a,b)=>Number(b.name===term)-Number(a.name===term)||(sort==='fee'?a.low-b.low:sort==='plan'?b.total-a.total:b.schools.length-a.schools.length)||schoolNameOrder.compare(a.name,b.name));
 }
 function renderMajorSearch() {
   renderTabbar('major');
@@ -1228,8 +1229,7 @@ function renderMajorSearch() {
     if(!btn)return;
     const g=groups[Number(btn.dataset.row)],box=btn.nextElementSibling;
     const open=btn.getAttribute('aria-expanded')!=='true';
-    const start=box.getBoundingClientRect().height;
-    box._reveal?.cancel();
+
     btn.setAttribute('aria-expanded',String(open));
     btn.textContent=open?'收起计划 ▴':'查看 '+g.schools.length+' 条院校计划 ▾';
     const item=btn.closest('.major-item');
@@ -1238,23 +1238,16 @@ function renderMajorSearch() {
       item.classList.add('expanded');
       box.classList.add('open');
     }
-    box.inert=!open;
-    function done(){
-      box.style.overflow='';
-      box._reveal=null;
-      if(!open){box.classList.remove('open');box.replaceChildren();item.classList.remove('expanded')}
-    }
-    const end=open?box.getBoundingClientRect().height:0;
-    if(!box.animate||matchMedia('(prefers-reduced-motion: reduce)').matches){done();return}
-    box.style.overflow='clip';
-    const frames=Math.max(start,end)>innerHeight*1.5
-      ? [{opacity:open?0:1,transform:'translateY('+(open?8:0)+'px)'},{opacity:open?1:0,transform:'translateY('+(open?0:8)+'px)'}]
-      : [{height:start+'px',opacity:start?1:0},{height:end+'px',opacity:open?1:0}];
-    const anim=box.animate(frames,{duration:open?285:165,easing:'cubic-bezier(.22,.72,.18,1)'});
-    box._reveal=anim;
-    anim.onfinish=()=>{if(box._reveal===anim)done()};
+    if(!open){box.classList.remove('open');box.replaceChildren();item.classList.remove('expanded')}
   });
-  panel.addEventListener('input',refresh);
+  let pending;
+  panel.addEventListener('input',e=>{
+    clearTimeout(pending);
+    if(e.isComposing)return;
+    if(e.target.type==='search'&&e.target.value)pending=setTimeout(refresh,90);
+    else refresh();
+  });
+  panel.addEventListener('compositionend',()=>{clearTimeout(pending);pending=setTimeout(refresh,60)});
   document.getElementById('major-sort').addEventListener('change',refresh);
   document.getElementById('major-reset').onclick=()=>{fields.forEach(f=>f.value='');refresh()};
   refresh();
@@ -1481,7 +1474,7 @@ function renderScoreTrend() {
       pool = pool.filter(c => c.bkScores2026?.lines?.some(l=>l.major.includes(kw)) || c.name.indexOf(kw) >= 0 || c.city.indexOf(kw) >= 0 ||
         (Array.isArray(c.majorScores2026) && c.majorScores2026.some(m => m.n.indexOf(kw) >= 0)));
     }
-    const sorted = pool.slice().sort((a,b) => a.name.localeCompare(b.name,'zh'));
+    const sorted = pool.slice().sort((a,b) => schoolNameOrder.compare(a.name,b.name));
     listEl.innerHTML = sorted.length
       ? sorted.map(cardHTML).join('')
       : `<div class="empty" style="padding:36px 10px;text-align:center;color:#8c8c8c;font-size:13px">没有匹配的院校或专业</div>`;
@@ -2664,7 +2657,7 @@ function renderCompare() {
       select.add(new Option('＋ 选择院校加入对比',''));
       const favs = new Set(getFavs());
       const options = COLLEGES.filter(c => !c.stoppedEnrollment && parseInt(c.plan2026,10) > 0 && !ids.includes(c.id))
-        .sort((a,b)=>a.name.localeCompare(b.name,'zh-CN'));
+        .sort((a,b)=>schoolNameOrder.compare(a.name,b.name));
       for (const group of ['我的收藏','分类考试','对口本科']) {
         const section = document.createElement('optgroup');
         section.label = group;
@@ -2848,7 +2841,7 @@ function renderFavorites() {
   renderTabbar('me');
   const body = document.getElementById('fav-body');
   const favs = getFavs();
-  const list = favs.map(id => getCollegeById(id)).filter(Boolean);
+  const list = favs.map(id => COLLEGES.find(c=>c.id===Number(id))).filter(Boolean);
 
   if (list.length === 0) {
     body.innerHTML = `
