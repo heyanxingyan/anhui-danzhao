@@ -270,7 +270,6 @@ var SCORE_FORMULA = {
     wc: 0.2,
     we: 0.8,
     risk: 'ok',
-    officialLine: 225.76,
     basis: "文化×20% + 校考×80%，按满分 300 折算",
   },
   25: {
@@ -312,7 +311,6 @@ var SCORE_FORMULA = {
     wc: null,
     we: null,
     risk: 'ok',
-    officialLine: 482,
     basis: "文化 + 校考（直接相加，满分 600）",
   },
   30: {
@@ -403,7 +401,6 @@ var SCORE_FORMULA = {
     wc: null,
     we: null,
     risk: 'ok',
-    officialLine: 247,
     basis: "文化 + 校考（直接相加，满分 600）",
   },
   39: {
@@ -654,7 +651,6 @@ var SCORE_FORMULA = {
     wc: 0.1,
     we: 0.9,
     risk: 'ok',
-    officialLine: 251,
     basis: "文化×10% + 校考×90%，按满分 300 折算",
   },
   63: {
@@ -665,7 +661,6 @@ var SCORE_FORMULA = {
     wc: null,
     we: null,
     risk: 'ok',
-    officialLine: 190,
     flags: ["人工修正：文化过线后按校考（满分 300）排序，官方公布的 190 分就是校考成绩；原解析误设轴为 100 分制"],
     basis: "文化过线后按校考成绩排序（校考成绩即总成绩）",
   },
@@ -737,7 +732,6 @@ var SCORE_FORMULA = {
     wc: 0.4,
     we: 0.6,
     risk: 'ok',
-    officialLine: 199.6,
     basis: "文化×40% + 校考×60%，按满分 300 折算",
   },
   71: {
@@ -758,7 +752,6 @@ var SCORE_FORMULA = {
     wc: null,
     we: null,
     risk: 'ok',
-    officialLine: 293.5,
     basis: "文化 + 校考（直接相加，满分 600）",
   },
   73: {
@@ -789,7 +782,6 @@ var SCORE_FORMULA = {
     wc: null,
     we: null,
     risk: 'ok',
-    officialLine: 554.67,
     basis: "文化 + 校考（直接相加，满分 750）",
   },
   76: {
@@ -991,6 +983,16 @@ var SCORE_FORMULA = {
     we: null,
     risk: 'ok',
     basis: "文化 + 校考（直接相加，满分 600）",
+  },
+  96: {
+    mode: 'weightedScaled',
+    cultureMax: 300,
+    examMax: 300,
+    axisMax: 300,
+    wc: 0.5,
+    we: 0.5,
+    risk: 'ok',
+    basis: "文化×50% + 校考×50%，按满分 300 折算",
   },
 };
 

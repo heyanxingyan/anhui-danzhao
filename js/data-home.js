@@ -169,7 +169,8 @@ const COLLEGES = [
   {"id":92,"name":"安徽三联学院","city":"合肥","nature":"民办","hot":false,"isUndergraduate":true,"isDuikouBenke":true,"tags":["benke","duikou"]},
   {"id":93,"name":"安徽新华学院","city":"合肥","nature":"民办","hot":false,"isUndergraduate":true,"isDuikouBenke":true,"tags":["benke","duikou"]},
   {"id":94,"name":"安徽职业技术大学","city":"合肥","nature":"公办","hot":false,"isUndergraduate":true,"isDuikouBenke":true,"_track":"duikou","_sameSchoolAs":35,"tags":["benke","duikou"]},
-  {"id":95,"name":"芜湖职业技术大学","city":"芜湖","nature":"公办","hot":false,"isUndergraduate":true,"isDuikouBenke":true,"_track":"duikou","_sameSchoolAs":55,"tags":["benke","duikou"]}
+  {"id":95,"name":"芜湖职业技术大学","city":"芜湖","nature":"公办","hot":false,"isUndergraduate":true,"isDuikouBenke":true,"_track":"duikou","_sameSchoolAs":55,"tags":["benke","duikou"]},
+  {"id":96,"name":"六安应用科技职业学院","city":"六安","nature":"公办","hot":false,"isUndergraduate":false,"isDuikouBenke":false,"tags":["gaozhong","zhongzhi","zhuanxiang"]}
 ];
 
 

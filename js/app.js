@@ -62,7 +62,7 @@ function withECharts(cb) {
 function scoreLabel(c) {
   const lines = [];
   if (!c.isDuikouBenke && Number.isFinite(c.minScore2026)) lines.push('普高 ' + c.minScore2026);
-  if (Number.isFinite(c.minScore2026Zhongzhi)) lines.push((c.isDuikouBenke ? '对口本科 ' : '中职 ') + c.minScore2026Zhongzhi);
+  if (Number.isFinite(c.minScore2026Zhongzhi)) lines.push((c.isDuikouBenke ? '对口本科 ' : '中职 ') + c.minScore2026Zhongzhi + (c.id === 8 ? '（非专业学院）' : ''));
   return lines.length ? '2026 校级最低分 · ' + lines.join(' / ') : '校级最低分待查证';
 }
 
@@ -986,7 +986,7 @@ function renderCollegeDetail() {
       <div style="font-size:14px;color:#ad6800;font-weight:700;margin-bottom:8px">⚠️ 校考入围（二次划线）机制</div>
       <div style="font-size:14px;color:#614700;line-height:1.7;margin-bottom:6px"><b>入围比例：</b>${c.secondCutoff.ratio}</div>
       <div style="font-size:13px;color:#874d00;line-height:1.7">${c.secondCutoff.note}</div>
-      <div style="font-size:12px;color:#d46b08;margin-top:8px;line-height:1.6">提示：文化统考未达入围线将无法参加校考，志愿直接作废；建议先用下方"录取概率测算"查看自己的文化分是否稳妥。</div>
+      <div style="font-size:12px;color:#d46b08;margin-top:8px;line-height:1.6">提示：文化统考未达入围线将无法参加校考，志愿直接作废；请核对学校正式公布的入围条件。</div>
     </div>` : '';
   // 「待补」渲染：字段缺失且已标记待补时显示灰字提示，避免显示成空白或假的估算值。
   // 另外区分三种「没有值」的情况，语义不同不能都写成「待补」：
@@ -2850,7 +2850,7 @@ function renderCompare() {
   const scoreCell = (key) => (c) => {
     if (Boolean(c.isDuikouBenke) !== (key === 'b')) return '不适用';
     const line = predLine(c, key);
-    return line == null ? '待查证' : '<span class="cmp-score">' + line + ' 分</span>';
+    return line == null ? '待查证' : '<span class="cmp-score">' + line + ' 分' + (c.id === 8 && key === 'z' ? '（非专业学院）' : '') + '</span>';
   };
 
   // 行定义：{ label, fn } —— fn 返回 HTML
@@ -3114,7 +3114,7 @@ function renderRecommend() {
         const delta = diff === 0 ? '与输入分数相同' : '比输入分数' + (diff > 0 ? '高 ' : '低 ') + Math.abs(diff)/1000 + ' 分';
         return '<a class="college-card" style="display:block" href="college-detail.html?id=' + c.id +
           '"><div class="name">' + campusEsc(c.name) + '</div><div>2026 校级最低分 <b>' + line +
-          ' 分</b></div><div class="meta-row">' + delta + ' · ' + campusEsc(c.city) + ' · ' + campusEsc(c.nature) + '</div></a>';
+          ' 分</b>' + (c.id === 8 && key === 'z' ? '（非专业学院，专业学院另见详情）' : '') + '</div><div class="meta-row">' + delta + ' · ' + campusEsc(c.city) + ' · ' + campusEsc(c.nature) + '</div></a>';
       }).join('') || '<div class="note">该类别已收录的校级最低分中，暂无相差 15 分以内的院校。可调整分数或查看<a href="score-trend.html">各校分数</a>。</div>') + '</div>';
   }
   document.getElementById('rec-btn').addEventListener('click', run);

@@ -4,15 +4,15 @@
   <meta charset="UTF-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>录取概率测算 - 安徽单招信息查询</title>
-  <link rel="stylesheet" href="css/style.css?v=20261225b">
+  <title>成绩折算与专业分数 - 安徽单招信息查询</title>
+  <link rel="stylesheet" href="css/style.css?v=20261225c">
   
-  <script src="js/init.js?v=20261225b" defer></script>
+  <script src="js/init.js?v=20261225c" defer></script>
 </head>
 <body data-page="probability">
   <div class="page">
     <div class="navbar">
-      <div class="title">录取概率测算</div>
+      <div class="title">成绩折算与专业分数</div>
     </div>
 
     <div class="prob-container">
@@ -22,7 +22,7 @@
         <div class="prob-type-tab" data-type="zhongzhi" onclick="switchProbType('zhongzhi')">中职生</div>
       </div>
       <div style="font-size:11.5px;color:#8c8c8c;line-height:1.7;margin:-2px 2px 10px">
-        本页仅估算「分类考试」（文化 300 + 校考 300 = 600 分制）；对口本科是 750 分制、另一批次，请去「对口本科」页查看。
+        按2026年分类考试计分规则折算，专业分数仅供对照，不预测录取结果。对口本科请查阅对口本科专栏。
       </div>
 
       <!-- 文化分输入 -->
@@ -66,7 +66,7 @@
       <!-- 计算结果 -->
       <div id="prob-result-area" style="display:none">
         <div class="prob-result">
-          <div class="prob-result-title">录取概率</div>
+          <div class="prob-result-title">折算成绩</div>
           <div class="prob-percent" id="prob-percent">--%</div>
           <div class="prob-desc" id="prob-desc"></div>
         </div>
@@ -80,8 +80,8 @@
 
         <div class="prob-detail">
           <div class="prob-detail-row"><span>你的总分</span><b id="pr-your-score">--</b></div>
-          <div class="prob-detail-row"><span>该校2026预估线</span><b id="pr-est-line">--</b></div>
-          <div class="prob-detail-row"><span>120%预录取线</span><b id="pr-120-line">--</b></div>
+          <div class="prob-detail-row"><span>2026 专业预录取分</span><b id="pr-est-line">--</b></div>
+          <div class="prob-detail-row"><span>2026 专业递补分</span><b id="pr-120-line">--</b></div>
           <div class="prob-detail-row"><span>数据来源</span><b id="pr-score-source" style="font-size:12px">--</b></div>
           <div class="prob-detail-row"><span>招生计划</span><b id="pr-plan">--</b></div>
           <div class="prob-detail-row"><span>分数计算方式</span><b id="pr-calc-rule" style="font-size:12px">--</b></div>
@@ -101,9 +101,9 @@
     <div class="tabbar"></div>
   </div>
 
-  <script src="js/data-probability.js?v=20261225b" defer></script>
-  <script src="js/score-formula.js?v=20261225b" defer></script>
-  <script src="js/app.js?v=20261225b" defer></script>
+  <script src="js/data-probability.js?v=20261225c" defer></script>
+  <script src="js/score-formula.js?v=20261225c" defer></script>
+  <script src="js/app.js?v=20261225c" defer></script>
   <script>
     let currentProbType = 'gaozhong';
     let schoolList = [];
@@ -276,155 +276,29 @@
       // 计算总分
       const totalScore = calcTotalScore(college, culture, examScore);
       
-      // 估算该校录取线
-      const estLine = estimateCutoff(college, major);
-      
-      // 120%预录取线（优先使用专业级真实递补分）
-      const majorScore = currentProbType === 'zhongzhi' ? major.score2026Zhongzhi : major.score2026Gaozhong;
-      const preLine = (majorScore && majorScore.dibu) ? Number(majorScore.dibu) : (estLine - 10);
-      
-      // 招生计划
-      const plan = currentProbType === 'gaozhong' ? (major.plan2026Gaozhong || 0) : (major.plan2026Zhongzhi || 0);
-
-      // 计算录取概率
-      const probability = calcProbability(totalScore, estLine, preLine, plan, college, major);
-
-      // ===== 硬性落榜条件（先于概率展示判断）=====
-      // 这类情况不是"概率低"，而是**必然不被录取**，必须显式指出，
-      // 否则一个 67% 会把明显没戏的考生骗去填志愿。
-      //
-      //   ① 校考低于技能测试合格线 —— 章程普遍规定「技能测试成绩不合格者不予录取」，
-      //      此项与文化分无关，一旦不达标，文化分再高也没用。
-      //   ② 文化分过低（<165）—— 省文化素质合格线 82 分，但多数院校的校考入围线在
-      //      180 分上下；未达入围线无法参加校考。此项只在文化分**明显过低**时触发，
-      //      阈值取得比常见入围线(180)低一档，避免对入围线较低的院校误判。
-      const examMaxHard = getExamMax(college) || 300;
-      const skillFloor = examMaxHard * 0.5;
-      let hardFail = '';
-      if (examScore < skillFloor) {
-        hardFail = '🚨 校考成绩 ' + examScore + ' 分低于该校技能测试合格线（按满分 ' + examMaxHard +
-          ' 分的 50% 计约 ' + Math.round(skillFloor) + ' 分）。学校章程普遍规定「技能测试成绩不合格者不予录取」，' +
-          '此分状态下无论文化分多高都不会被录取。';
-      } else if (culture < 165) {
-        hardFail = '🚨 文化统考 ' + culture + ' 分过低。省文化素质测试合格线为 82 分，但多数院校的校考入围线在 180 分上下，' +
-          '未达入围线将无法参加校考、志愿直接作废。请以省考试院与院校公布的入围线为准。';
-      }
-
-      // 显示结果
+      const z = currentProbType === 'zhongzhi';
+      const ms = z ? major.score2026Zhongzhi : major.score2026Gaozhong;
+      const pre = typeof ms === 'number' ? ms : ms?.pre;
+      const fmt = n => Number.isFinite(n) && n > 0 ? n + ' 分' : '待查证';
+      const show = (id, value) => document.getElementById(id).textContent = value;
+      const formula = SCORE_FORMULA[college.id];
+      const total = Number.isFinite(totalScore) && formula?.risk === 'ok' ? Number(totalScore.toFixed(2)) + ' 分' : '待核';
+      show('prob-percent', total);
+      show('prob-desc', college.name + ' · ' + major.name + (z ? '（中职）' : '（普高）'));
+      show('pr-your-score', total);
+      show('pr-est-line', fmt(pre));
+      show('pr-120-line', fmt(ms?.dibu));
+      show('pr-plan', (z ? major.plan2026Zhongzhi : major.plan2026Gaozhong) + ' 人');
+      show('pr-calc-rule', getCalcRuleText(college));
+      const a = document.createElement('a');
+      a.href = 'college-detail.html?id=' + college.id;
+      a.textContent = '查看院校与分数说明';
+      document.getElementById('pr-score-source').replaceChildren(a);
+      const sc = college.secondCutoff;
+      document.getElementById('second-cutoff-box').style.display = sc?.enabled ? 'block' : 'none';
+      show('sc-ratio', sc?.ratio || '');
+      show('sc-note', sc?.note || '');
       document.getElementById('prob-result-area').style.display = 'block';
-
-      // 命中硬性落榜条件时：概率直接压到 2%，并高亮原因。
-      // 不做这件事的话，一个偏高的百分比（如 67%）会把明显没戏的考生骗去填志愿。
-      let shownProb = probability;
-      if (hardFail) shownProb = 2;
-      document.getElementById('prob-percent').textContent = Math.round(shownProb) + '%';
-
-      // 概率描述
-      let desc = '';
-      let badgeClass = '';
-      if (hardFail) { desc = '不予录取：校考或文化分未达硬性合格线'; badgeClass = 'low'; }
-      else if (shownProb >= 80) { desc = '录取希望很大，正常发挥即可'; badgeClass = 'high'; }
-      else if (shownProb >= 60) { desc = '录取概率较大，建议做好保底'; badgeClass = 'mid'; }
-      else if (shownProb >= 40) { desc = '有一定机会，建议同时考虑其他学校'; badgeClass = 'mid'; }
-      else { desc = '录取难度较大，建议选择更稳妥的学校'; badgeClass = 'low'; }
-      document.getElementById('prob-desc').innerHTML = desc + ' <span class="prob-badge ' + badgeClass + '">' +
-        (hardFail ? '不予录取' : (shownProb >= 60 ? '较稳' : shownProb >= 40 ? '可冲' : '较悬')) + '</span>';
-
-      // 硬性落榜原因提示框（独立于"二次划线"那个提示，两者可能同时出现）
-      const hfBox = document.getElementById('hard-fail-box');
-      if (hfBox) {
-        if (hardFail) {
-          hfBox.style.display = 'block';
-          hfBox.textContent = hardFail;
-        } else {
-          hfBox.style.display = 'none';
-        }
-      }
-
-      // 详情
-      const axis = totalMaxOf(college);
-
-      // ===== 成绩口径冲突提示 =====
-      // 少数院校**公布的最低分高于其章程公式的理论上限**，二者数学上矛盾。
-      // 例：安庆医药章程「文化×50%+校考×50%」（两项均 300 分制，上限 300），
-      //     公布普高类最低分 394；合肥共达「文化过线后按校考排序」（百分制），
-      //     却公布普高最低 190（显然是另一种量纲的合成总分）。
-      // 本页采用**章程公式口径**（有原文支撑），因此算出的线会偏离公布值。
-      // 这种情况必须显式告知考生，不能默默给出一个可能误导的概率。
-      //
-      // 数据源：要用**院校级**的公布最低分（college.minScore2026 / realScore2026），
-      // 不能用 estLine —— estLine 优先取专业级分数，是专业口径，与院校级总上限不可比。
-      const conflictBox = document.getElementById('scale-conflict-box');
-      if (conflictBox) {
-        let collegeLine = Number(college.minScore2026);
-        if (!Number.isFinite(collegeLine)) {
-          const m = String(college.realScore2026 || '').match(/普高[^0-9]{0,10}最低\s*[:：]?\s*(\d{2,3}(?:\.\d+)?)/)
-            || String(college.realScore2026 || '').match(/最低\s*[:：]?\s*(\d{2,3}(?:\.\d+)?)\s*分/);
-          if (m) collegeLine = parseFloat(m[1]);
-        }
-        const isExamOnly = ruleOf(college).mode === 'examOnly';
-        if (Number.isFinite(collegeLine) && collegeLine > axis + 0.5) {
-          // 来源可信度：标注「待核/未公布」的不称"官方公布"
-          const rawSrc = String(college.realScore2026 || '');
-          const unverified = /待核|未公布|未公开|未检索|存疑/.test(rawSrc);
-          const srcWord = unverified ? '有来源列出' : '官方公布';
-          const caution = unverified ? '该数据来源尚待核实，仅供参考。' : '';
-          conflictBox.style.display = 'block';
-          conflictBox.innerHTML = '<div style="font-weight:bold;font-size:14px;margin-bottom:6px">⚠️ 该校成绩口径存在矛盾，本页结论仅供参考</div>'
-            + '<div>' + srcWord + '的录取分（<b>' + collegeLine + ' 分</b>）<b>高于</b>其招生章程计分方式的量程上限（<b>' + axis + ' 分</b>）。</div>'
-            + '<div style="margin-top:6px">本页按<b>章程公式</b>计算：' + (getCalcRuleText(college) || '') + '。'
-            + (isExamOnly
-              ? '该校按<b>校考成绩排序</b>录取（百分制），而公布的最低分通常是「文化+校考」的合成总分，两者量纲不同 —— 本页的概率可能明显偏低。'
-              : '该口径有章程原文支撑，但由此得出的概率会偏保守（因为公布的实际录取分比它更高）。')
-            + '</div>'
-            + (caution ? '<div style="margin-top:6px">' + caution + '</div>' : '')
-            + (rawSrc ? '<div style="margin-top:6px;font-size:12px;color:#ad6800">原始记录：' + rawSrc.slice(0, 130) + '…</div>' : '')
-            + '<div style="margin-top:6px;font-size:12px">建议直接以院校招生网公布的录取分为准，并留意该校是否有单列的计分说明。</div>';
-        } else {
-          conflictBox.style.display = 'none';
-        }
-      }
-
-      const yourEl = document.getElementById('pr-your-score');
-      if (ruleOf(college).mode === 'sum') {
-        yourEl.textContent = totalScore.toFixed(1) + ' 分';
-      } else {
-        // 加权类院校算出来是合成分（已折算到章程总分口径），
-        // 直接写"N 分"会被误读成原始总分，所以标出满分与百分数
-        yourEl.textContent =
-          totalScore.toFixed(1) + ' / ' + axis + ' 分（' + ((totalScore / axis) * 100).toFixed(0) + '%）';
-      }
-      document.getElementById('pr-est-line').textContent = estLine + ' 分';
-      document.getElementById('pr-120-line').textContent = preLine + ' 分';
-      // 数据来源
-      const ms = currentProbType === 'zhongzhi' ? major.score2026Zhongzhi : major.score2026Gaozhong;
-      const sourceText = ms && ms.source ? ms.source : (college.realScore2026 ? '学校2026公示' : '综合估算');
-      document.getElementById('pr-score-source').textContent = sourceText;
-      document.getElementById('pr-plan').textContent = plan + ' 人';
-      document.getElementById('pr-calc-rule').textContent = getCalcRuleText(college);
-
-      // 二次划线（校考入围）提示
-      const scBox = document.getElementById('second-cutoff-box');
-      if (college.secondCutoff && college.secondCutoff.enabled) {
-        scBox.style.display = 'block';
-        document.getElementById('sc-ratio').innerHTML = '📏 入围比例：' + college.secondCutoff.ratio;
-        document.getElementById('sc-note').textContent = college.secondCutoff.note;
-        const warnEl = document.getElementById('sc-warn');
-        // 文化统考满分300，省合格线82；入围线通常远高于合格线，给出经验提醒
-        if (culture < 180) {
-          warnEl.style.display = 'block';
-          warnEl.style.color = '#f5222d';
-          warnEl.textContent = '🚨 你的文化统考' + culture + '分偏低，可能无法达到该校校考入围线，连参加校考的资格都没有，志愿可能直接作废，慎报！';
-        } else if (culture < 220) {
-          warnEl.style.display = 'block';
-          warnEl.style.color = '#fa8c16';
-          warnEl.textContent = '⚠️ 你的文化统考' + culture + '分，建议关注官方3月公布的校考入围合格线，若未入围可等待二次降线或及时改报其他学校。';
-        } else {
-          warnEl.style.display = 'none';
-        }
-      } else {
-        scBox.style.display = 'none';
-      }
     }
 
     /* ============================================================
@@ -881,178 +755,6 @@
       }
       const note = Math.abs(rule.weightSum - 1) > 0.01 ? '（章程权重和不足100%，已归一化）' : '';
       return `${parts.join(' + ')}，折算百分制${note}`;
-    }
-
-    function estimateCutoff(college, major) {
-      const isZhongzhi = currentProbType === 'zhongzhi';
-
-      // 最高优先级：专业级2026真实分数（score2026Gaozhong/score2026Zhongzhi）
-      const majorScore = isZhongzhi ? major.score2026Zhongzhi : major.score2026Gaozhong;
-      if (majorScore && majorScore.pre) {
-        return Number(majorScore.pre);
-      }
-
-      // 优先使用2026年真实数据（分别取普高/中职对应分数）
-      if (college.realScore2026) {
-        const totalMax = getTotalMax(college);
-        const nums = college.realScore2026.match(/\d+/g);
-        // 含"普高X/中职Y"格式时，分别取
-        const gzMatch = college.realScore2026.match(/普高[^\d]*(\d+)/);
-        const zzMatch = college.realScore2026.match(/中职[^\d]*(\d+)/);
-        // 把真实分归一到本页的比较坐标轴（直接相加用原始分，加权用百分制）
-        const toAxis = (v) => (totalMax === 100 ? Math.min(100, v) : Math.min(v, totalMax));
-        if (isZhongzhi && zzMatch) {
-          const v = Number(zzMatch[1]);
-          if (v <= totalMax * 2) return toAxis(v);
-        }
-        if (!isZhongzhi && gzMatch) {
-          const v = Number(gzMatch[1]);
-          if (v <= totalMax * 2) return toAxis(v);
-        }
-        if (nums && nums.length > 0 && !gzMatch && !zzMatch) {
-          const rs = Math.max(...nums.map(Number));
-          if (rs <= totalMax * 2) return toAxis(rs);
-        }
-      }
-
-      // 基于抖音多源数据的文化课分数线梯队（普高基准）
-      // 头部260+ / 合肥热门230+ / 地级市220+ / 普通公办180+ / 低分公办150-160
-      let cultureEst;
-      const hotSchools = ['安徽职业技术大学','芜湖职业技术大学','安徽应用技术职业大学','安徽第二医学院','合肥职业技术学院','安徽水利水电职业技术学院','安徽交通职业技术学院','安徽警官职业学院'];
-      const hefeiHot = ['安徽审计职业学院','安徽工商职业学院','安徽财贸职业学院','安徽城市管理职业学院','安徽公安职业学院','安徽中医药高等专科学校','安徽医学高等专科学校'];
-      const isHot = hotSchools.some(s => college.name.includes(s.replace('职业技术大学','').replace('职业技术学院',''))) || college.hot;
-      const isHefei = college.city === '合肥';
-
-      if (isHot) cultureEst = 260;
-      else if (isHefei && hefeiHot.some(s => college.name.includes(s))) cultureEst = 230;
-      else if (isHefei) cultureEst = 210;
-      else if (college.type === '医药类' || college.type === '师范类') cultureEst = 220;
-      else cultureEst = 180;
-
-      // 中职生文化课分数线普遍比普高低10-15分（抖音多源验证）
-      if (isZhongzhi) cultureEst -= 12;
-
-      // 校考预估：按校考满分的固定比例取
-      // 普高生职业适应性测试平均约62%，中职生职业技能考试有专业基础，约68%
-      const examMax = getExamMax(college);
-      const examRatio = isZhongzhi ? 0.68 : 0.62;
-      const examEst = examMax * examRatio;
-
-      // 按该校章程的合成规则算预估线（与此前 calcTotalScore 用的是同一套函数，
-      // 保证"你的分"和"预估线"在同一根坐标轴上）
-      let totalEst = calcTotalScore(college, cultureEst, examEst);
-
-      // 根据招生计划调整
-      // 说明：原实现把"招生计划大"一律当成**降低录取线**（plan>200 减 15 分），
-      // 叠加在本来就偏低的启发式估算上，会把热门大校的预估线压到不切实际的水平
-      // （实测芜湖职业技术大学被压到 154/600，而实际录取在 440+ 档），
-      // 于是低分考生被判"较稳"。这里把下调幅度大幅收窄，并给预估线设**下限**。
-      const plan = isZhongzhi ? (major.plan2026Zhongzhi || 0) : (major.plan2026Gaozhong || 0);
-      if (plan > 200) totalEst -= 6;
-      else if (plan > 100) totalEst -= 3;
-      else if (plan < 30 && plan > 0) totalEst += 8;
-
-      // 志愿优先学校，冷门专业可以更低
-      const rule = college.admissionRule2026 || '';
-      if (rule.includes('志愿优先') || rule.includes('专业优先') || rule.includes('专业清')) {
-        const coldMajorPattern = /材料|养老|纺织|农林|畜牧|水产|地质|矿业|殡葬|图书馆|档案/;
-        if (coldMajorPattern.test(major.name)) {
-          totalEst -= 30;
-        }
-      }
-
-      // 预估线下限：安徽省高职分类考试录取分普遍落在总分的 45%~55% 以上
-      // （省文化素质合格线 82/300，校考入围线通常 150+）。低于 45% 的估计值
-      // 会把明显不够分的考生判成"稳"，必须兜住。
-      const axisForFloor = totalMaxOf(college) || 600;
-      const floor = axisForFloor * 0.45;
-      if (totalEst < floor) totalEst = floor;
-
-      // 与官方线对齐：全校最低分就是「所有专业里最低的那个」，任何专业的预估线
-      // 都不可能低于它，低于即自相矛盾。实测有 5 个专业落在区间内
-      // （如安徽林业「绿色食品生产技术」191 < 全校 229.4），统一抬到官方线。
-      const offLine = college.minScore2026;
-      if (typeof offLine === 'number' && Number.isFinite(offLine) && totalEst < offLine) {
-        totalEst = offLine;
-      }
-
-      return Math.round(totalEst);
-    }
-
-    /**
-     * 统一兜底：estimateCutoff 内部有多处「官方已公布分数」的提前 return，
-     * 那些分支不会走到上面的下限逻辑，可能出现「专业预估线 < 全校最低分」的
-     * 自相矛盾（全校最低分本身就是所有专业里的最小值）。
-     * 这里包一层，任何分支的结果都不得低于该校官方公布的 2026 最低分。
-     */
-    const _estimateCutoffRaw = estimateCutoff;
-    estimateCutoff = function (college, major) {
-      let v = _estimateCutoffRaw(college, major);
-      const off = college && college.minScore2026;
-      if (typeof off === 'number' && Number.isFinite(off) && Number.isFinite(v) && v < off) v = off;
-      return Math.round(v);
-    };
-
-    function calcProbability(yourScore, estLine, preLine, plan, college, major) {
-      // 阈值必须按坐标轴缩放：600 分制差 30 分相当于百分制的 5 分，
-      // 直接用绝对分会把百分制院校的概率算得极其离谱。
-      const axisMax = totalMaxOf(college) || 600;
-
-      // ===== 改成连续函数 =====
-      // 旧实现是 7 档台阶（差 ≥30k→95%，≥15k→85%，…）。台阶的问题是**区分度太低**：
-      // 实测芜湖职业技术大学（官方线 154.6/600）时，等效分 340 和 600 都会落到
-      // 「差 ≥30k」那一档，输出完全相同的 90%，考生看不出差距；
-      // 而略低于线的人也能拿到 90%，明显失真。
-      //
-      // 新实现用"超出线多少 / 满分"作自变量，做一条平滑曲线：
-      //   · 恰好压线        → 50%
-      //   · 高出满分 30%    → 约 80%（这个位置基本稳了）
-      //   · 满分            → 约 95%
-      //   · 低于线          → 50% 以下快速衰减，低 40% 时约 2%
-      const rel = (yourScore - estLine) / axisMax;   // 相对满分的超出比例
-      let prob;
-      if (rel >= 0) {
-        // 高于线：50% → 约 94% 渐进。
-        // 尺度 0.40 是权衡后的取值：若取 0.30，则只要高出满分 30% 就冲到 95%，
-        // 高分区间又失去区分度（实测 340/600 与 600/600 会同样显示 90%）。
-        prob = 50 + 46 * (1 - Math.exp(-rel / 0.40));
-      } else {
-        // 低于线：50% → 2% 快速衰减
-        prob = 2 + 48 * Math.exp(rel / 0.12);
-      }
-
-      // 120%预录取线：过线就有较大机会（120%投档规则，会有递补）
-      if (yourScore >= preLine && yourScore < estLine) {
-        prob = Math.max(prob, 48);
-      }
-
-      const rule = college.admissionRule2026 || '';
-      const isVolunteerFirst = rule.includes('志愿优先') || rule.includes('专业优先') || rule.includes('专业清');
-      const isScoreFirst = rule.includes('分数优先');
-
-      // 志愿优先/专业优先学校：冷门专业有捡漏机会
-      if (isVolunteerFirst) {
-        const coldMajorPattern = /材料|养老|纺织|农林|畜牧|水产|地质|矿业|殡葬|图书馆|档案|休闲|体育|艺术|音乐|表演|书画|体能/;
-        if (coldMajorPattern.test(major.name)) {
-          prob += 12; // 冷门专业额外加成
-        }
-        // 志愿优先整体比分数优先波动大，低分有机会
-        if (rel < 0) prob += 4;
-      }
-
-      // 分数优先学校：没有捡漏，分不够就是不行
-      if (isScoreFirst && rel < 0) {
-        prob -= 8;
-      }
-
-      // 学校热度调整
-      if (college.hot) prob -= 5;
-
-      // 招生计划调整
-      if (plan >= 200) prob += 5;
-      else if (plan <= 30 && plan > 0) prob -= 5;
-
-      return Math.round(Math.max(2, Math.min(97, prob)));
     }
 
     // 初始化
