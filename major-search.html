@@ -5,8 +5,14 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>专业查询 - 安徽单招信息查询</title>
-  <link rel="stylesheet" href="css/style.css?v=20261226f">
-  <script src="js/init.js?v=20261226f" defer></script>
+  <link rel="stylesheet" href="css/style.css?v=20261226g">
+  <script src="js/init.js?v=20261226g" defer></script>
+  <script>
+    function markEdit(e){
+      if(e.target.matches('[data-filter],#college-search'))e.target.dataset.edited='1';
+    }
+    document.addEventListener('input',markEdit,true);
+  </script>
 </head>
 <body data-page="major-search">
   <div class="page">
@@ -31,13 +37,37 @@
     </section>
     <div class="major-top results-line"><b id="major-total" aria-live="polite"></b><select data-filter="sort" id="major-sort" aria-label="结果排序"><option value="">院校数优先</option><option value="plan">计划人数优先</option><option value="fee">低学费优先</option></select></div>
     <div class="major-info">展开查看各校分项计划、面试和专业备注。未列提醒不代表没有限制。<a href="compare.html">查看院校对比 ›</a></div>
-    <div id="major-list" style="padding-bottom:20px"></div>
+    <div id="major-list" style="padding-bottom:20px"><div class="query-wait" role="status">正在加载专业计划…</div></div>
 
     <div class="tabbar"></div>
   </div>
 
-  <script src="js/data-major-search.js?v=20261226f" defer></script>
-  <script src="js/planner.js?v=20261226f" defer></script>
-  <script src="js/app.js?v=20261226f" defer></script>
+  <script src="js/data-major-search.js?v=20261226g" defer></script>
+  <script src="js/planner.js?v=20261226g" defer></script>
+  <script src="js/app.js?v=20261226g" defer></script>
+  <script>
+    (() => {
+      const params=new URLSearchParams(location.search);
+      for(const el of document.querySelectorAll('[data-filter],#college-search')){
+        const key=el.dataset.filter||'kw';
+        if(!el.dataset.edited && params.has(key)){
+          el.value=params.get(key);
+          if(el.tagName==='SELECT' && el.selectedIndex<0)el.selectedIndex=0;
+        }
+      }
+      window.addEventListener('DOMContentLoaded',()=>{
+        const wait=document.querySelector('.query-wait');
+        if(!wait){document.removeEventListener('input',markEdit,true);return}
+        wait.innerHTML='数据加载失败，<a href="">重新加载</a>';
+        wait.querySelector('a').onclick=e=>{
+          for(const el of document.querySelectorAll('[data-edited]')){
+            const key=el.dataset.filter||'kw';
+            if(el.value)params.set(key,el.value);else params.delete(key);
+          }
+          e.currentTarget.href=location.pathname+'?'+params;
+        };
+      },{once:true});
+    })();
+  </script>
 </body>
 </html>

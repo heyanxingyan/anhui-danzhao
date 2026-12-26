@@ -199,6 +199,7 @@ document.addEventListener('DOMContentLoaded', () => {
     'about': renderAbout
   };
 
+  if (['college-list','major-search','score-trend'].includes(page) && typeof COLLEGES==='undefined') return;
   if (handlers[page]) handlers[page]();
   if (document.querySelector('[data-prep-badge], [data-prep-reg-flag], [data-prep-reg-hint]')) {
     applyPrepStatus();
@@ -438,7 +439,7 @@ function renderCollegeList() {
 
   // 搜索框预填
   const searchInput = document.getElementById('college-search');
-  if (kw) searchInput.value = kw;
+  if (kw && !searchInput.dataset?.edited) searchInput.value = kw;
 
   // 城市筛选
   const cities = [...new Set(COLLEGES.map(c => c.city))];
@@ -501,7 +502,7 @@ function renderCollegeList() {
     applyFilters(category,'');
   });
   document.getElementById('load-more').addEventListener('click', loadMore);
-  applyFilters(category, kw);
+  applyFilters(category, searchInput.value.trim());
 
   // 事件绑定
   [cityFilter, natureFilter, typeFilter, levelFilter, ruleFilter, interviewFilter].forEach(bar => {
@@ -1190,7 +1191,7 @@ function renderMajorSearch() {
   for(const name of [...new Set(COLLEGES.map(c=>c.city).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'zh-CN')))city.add(new Option(name,name));
   for(const cat of MAJOR_CATEGORIES)panel.querySelector('[data-filter=cat]').add(new Option(cat.name,cat.key));
   for(const f of fields) {
-    f.value=getQuery(f.dataset.filter)||'';
+    if(!f.dataset.edited)f.value=getQuery(f.dataset.filter)||'';
     if(f.tagName==='SELECT' && f.selectedIndex<0)f.selectedIndex=0;
   }
   bindOffers(root);

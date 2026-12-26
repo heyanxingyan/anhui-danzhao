@@ -13,9 +13,9 @@
         const hint=navigator.connection;
         if(hint?.saveData||/2g|3g/.test(hint?.effectiveType||''))return;
         const page=document.body.dataset.page;
-        const queue=page==='index'?['index','college-list','major-search','score-trend']:page==='college-list'?['college-detail']:[page];
+        const queue=page==='index'?['lookup','index','score-trend']:page==='college-list'?['college-detail']:[page];
         const warm=key=>reg.active?.postMessage({type:'warm',page:key});
-        queue.forEach((k,i)=>setTimeout(()=>{if(!document.hidden)warm(k)},300+i*1400));
+        queue.forEach((k,i)=>setTimeout(()=>{if(!document.hidden)warm(k)},100+i*1400));
         let last='';
         document.addEventListener('pointerover',e=>{
           if(e.pointerType!=='mouse')return;

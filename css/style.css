@@ -3112,3 +3112,7 @@ a,button,summary,input,select,.tab-item,.filter-chip{touch-action:manipulation;-
 @media(prefers-reduced-motion:reduce){.orbit-card{transition:none!important}.orbit-track{--lean:0deg!important;--lift:0deg!important}}
 
 
+
+.query-wait{padding:24px 16px;border-radius:16px;background:#fff;color:#535964;font-size:14px;text-align:center}
+.query-wait a{color:#0066cc;text-decoration:underline}
+#college-list:has(.query-wait)+#load-more{display:none}
