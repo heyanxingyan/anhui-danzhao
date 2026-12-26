@@ -2966,3 +2966,81 @@ body,.page{background:#f5f6fc;color:#192547}
 
 
 .briefs span{text-wrap:balance}.wish .offer-warn{overflow-wrap:anywhere}.city-map[open]{background:linear-gradient(150deg,#fff,#edf1ff)}
+
+/* 皖山 */
+:root,body{--primary:#17504c;--primary-light:#e5efeb;--text:#172c2b;--text-light:#637471;--border:#dfe5e1;--bg:#f8f9f6;--shadow:none}
+body,.page{background:#f8f9f6;color:var(--text)}
+.page .navbar,.desktop-head{background:#f8f9f6;border-color:#e0e5df}
+.desktop-head .wordmark,.desktop-head nav a[aria-current],.page .navbar .title,.page .tabbar .active,.page .tabbar .active .icon{color:#133f3c}
+.desktop-head nav a{color:#4f615e;font-size:14px;font-weight:500}
+.desktop-head nav .wordmark,.page .brand .title{font:700 21px "Songti SC","STSong","SimSun",serif;letter-spacing:1.3px}
+.brand .brand-mark,.page .filter-chip.active,.page .btn-primary,#city-board button:nth-child(14),.offer-links button[data-wish]{background:#174944;color:white}
+.page .finder{background:#f5f5ef;border:1px solid #e1e6df;margin:16px 12px 0;border-radius:16px;color:#142e2d}
+.shan{position:absolute;right:0;bottom:0;width:auto;height:100%;z-index:-1}
+.page .finder-copy{padding:40px 0 36px 44px;background:none;width:52%}
+.page .finder h1{font:700 clamp(32px,3.8vw,52px)/1.25 "Songti SC","STSong","SimSun",serif;letter-spacing:.066em;margin:13px 0 8px}
+.page .finder .eyebrow{font-size:12px;letter-spacing:2px;color:#41625b}
+.finder .eyebrow:before{content:"";display:inline-block;width:23px;height:1px;background:#b35b39;vertical-align:middle;margin-right:10px}
+.page .finder p{color:#45605a;font-size:14px;max-width:none}
+.page .finder .search-bar{background:#fff;box-shadow:0 6px 20px #123a3210;border:1px solid #dae3dd;border-radius:10px;padding:5px 5px 5px 16px;margin:24px 0 0}
+.page .finder #score-search-btn{background:#154844!important;color:white!important;font-weight:500!important;border-radius:7px!important;min-width:78px}
+.page .finder .suggest a,.page .finder .suggest span{color:#344e49;font-size:13px}
+.page .finder .suggest span{color:#687c77}
+.page .launch{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:0;border-bottom:1px solid #dce3dd;gap:0;border-radius:0;background:none;margin:0 12px;padding:24px 0}
+.page .launch a{background:none;border:0;border-radius:0;box-shadow:none;padding:6px 24px;justify-content:center;transform:none;color:#173b37}
+.page .launch a+a{border-left:1px solid #dbe2dc}
+.page .launch a svg{color:#205954;background:none;stroke-width:1.5;padding:0;width:30px;height:30px;border-radius:0}
+.page .launch a:hover,.page .pathways a:hover{background:#eef2eb}
+.page .launch b{font-weight:600;font-size:16px}
+.page .briefs{gap:14px;margin:22px 12px}
+.page .briefs a{border-radius:10px;padding:18px 22px;background:#164642;color:#fff;border:none;transform:none;box-shadow:none}
+.page .briefs a:last-child{background:#e5ece7;color:#173f3b}
+.page .briefs a span{color:inherit;font-size:14px;letter-spacing:.3px}
+.page .briefs a:first-child b:before{content:"";display:inline-block;vertical-align:2px;background:#f2ba87;width:7px;height:7px;border-radius:50%;margin-right:10px}
+.page .pathways{display:flex;margin:14px 12px;align-items:center;gap:10px}
+.page .pathways a{border-radius:6px;border:1px solid #dce4dd;padding:10px 25px;background:#fff;color:#264c46;box-shadow:none;transform:none;font-weight:500;font-size:14px}
+.pathways strong{font-size:14px;margin-right:12px}
+.page :is(.category-card,.college-card,.prep-card,.tool-grid,.major-controls,.major-info,.wish,.city-map,.major-item,.updates,.about-section,.offer,.plan-row,.sc-wrap){border-radius:12px;box-shadow:none;border-color:#dfe6df}
+.page .category-grid .category-card .icon,.page .tool-grid .tile,.page .prep-icon,.page .tabbar-item.active .icon{background:#e9efeb!important;color:#23544d!important;border-radius:9px}
+.page .category-grid .category-card .icon svg,.page .tile svg{stroke:#23544d!important}
+.page .section-title{color:#1a3935;font-weight:600}
+.page .passport{background:#173f3c;border:0;border-radius:13px}
+.page .passport span{color:#d3dfd5}
+.page .passport a:first-of-type{background:#f4f1e6;color:#183832}
+.page :is(.my-actions button,.my-actions label,#city-board button,.major-controls button,.navbar .right-action){color:#1c514b;background:#e7efea}
+.page :is(.wish a,.city-map span,.major-controls summary,.updates a,.my-actions a,#fit-summary){color:#19524c}
+.page :is(.wish,.my-actions,.updates,.city-map){color:#223e39}
+.page .city-map[open],.page .exam-dates input{background:#f1f5f1}
+.page .city-map #city-board button:hover{background:#d2e4db}
+@media(max-width:960px){
+.page .finder-copy{padding:30px;width:62%}
+.page .launch a{padding:5px 10px}
+.page .briefs a{padding:15px}
+}
+@media(max-width:700px){
+.page .brand .title{font-size:18px}
+.page .finder{margin:10px 14px 0;border-radius:14px}
+.page .finder-copy{padding:26px 16px 16px;width:100%;background:linear-gradient(90deg,#f5f5ef 0%,#f5f5efdd 29%,transparent 76%)}
+.page .finder .eyebrow{font-size:11px;letter-spacing:1px}
+.page .finder h1{font-size:clamp(23px,6.8vw,35px);letter-spacing:.01em;margin:13px 0 6px}
+.page .finder p{font-size:11px}
+.shan{height:80%;top:0;right:-10%;width:auto;max-width:none}
+.page .finder .search-bar{margin-top:32px;padding-left:10px;min-height:46px}
+.page .finder #score-search-btn{min-width:57px;padding:9px 13px!important}
+.page .finder .suggest a,.page .finder .suggest span{font-size:12px}
+.page .launch{padding:16px 0;margin:0 14px}
+.page .launch a{padding:0;flex-direction:column;gap:7px;text-align:center}
+.page .launch a svg{width:24px;height:24px}
+.page .launch b{font-size:13px}
+.page .launch small{display:none}
+.page .briefs{grid-template-columns:1fr;gap:0;margin:16px 14px}
+.page .briefs a,.page .briefs a:last-child{padding:14px 15px;font-size:14px;border-radius:10px 10px 0 0}
+.page .briefs a:last-child{border-radius:0 0 10px 10px}
+.page .briefs a span{font-size:12px;letter-spacing:0}
+.page .pathways{margin:19px 14px 0;gap:6px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.page .pathways strong{grid-column:1/-1;font-size:16px;margin-bottom:6px}
+.page .pathways a{padding:11px 0;justify-content:center;font-size:13px}
+}
+
+
+@media(max-width:700px){.page .finder .shan{height:76%;right:-14%;mask-image:linear-gradient(#000 73%,transparent 100%)}.page .finder-copy{background:linear-gradient(90deg,#f5f5ef 0%,#f5f5efeb 39%,transparent 72%)}}@media(max-width:360px){.page .finder .shan{height:70%;right:-17%}}@media(min-width:701px) and (max-width:960px){.page .finder-copy{background:linear-gradient(90deg,#f5f5ef 50%,transparent)}}
