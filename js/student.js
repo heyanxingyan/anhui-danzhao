@@ -52,8 +52,18 @@
   const majorLink=m=>'major-detail.html?name='+encodeURIComponent(m.name)+'&code='+encodeURIComponent(m.code);
   const eqMajor=(a,b)=>a.name===b.name&&a.code===b.code;
   function rememberSchool(){
-    const c=school(Number(new URLSearchParams(location.search).get('id'))),s=state();
-    if(c&&s.remember&&s.recent[0]!==c.id)update({recent:[c.id,...s.recent.filter(id=>id!==c.id)].slice(0,12)});
+    // This page only knows one data shard. Preserve the rest of the profile verbatim.
+    const id=Number(new URLSearchParams(location.search).get('id'));
+    if(!COLLEGES.some(c=>c.id===id))return;
+    const key='anhui_danzhao_student_v1';
+    try{
+      const s=JSON.parse(localStorage.getItem(key)??'{}');
+      if(!s||typeof s!=='object'||Array.isArray(s)||s.remember===false)return;
+      const recent=Array.isArray(s.recent)?s.recent:[];
+      if(recent[0]===id)return;
+      s.recent=[id,...recent.filter(n=>Number.isSafeInteger(n)&&n>0&&n!==id)].slice(0,12);
+      localStorage.setItem(key,JSON.stringify(s));
+    }catch{/* Leave unavailable or malformed storage untouched. */}
   }
   function bindMajor(){
     const box=document.querySelector('#major-detail-body');
@@ -245,7 +255,7 @@
         if(field)why.push(field[1]+'匹配“'+s.interest+'”');
       }
       if(s.budget)why.push('参考学费在 '+s.budget+' 元以内');
-      if(s.preferredExam)why.push(typeof m.interview2026==='boolean'?majorExam(c,m):(c.interview?.form||'请核对面试要求'));
+      if(s.preferredExam)why.push(typeof m.interview2026==='boolean'?majorExam(c,m,s.track):(c.interview?.form||'请核对面试要求'));
       const urls=[c.interview?.source,c.id===21&&c.interview?.extra].filter(u=>u&&/^https:\/\//.test(u));
       const links=urls.map((u,i)=>'<a target="_blank" rel="noopener noreferrer" href="'+esc(u)+'">'+(urls.length>1?(i?'原商贸':'原机电'):'')+'2026 年章程 ↗</a>').join('　');
       return '<p><b>匹配理由</b>　'+esc(why.join('，'))+'。</p><p>'+links+'</p>';

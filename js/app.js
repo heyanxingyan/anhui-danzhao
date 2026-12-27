@@ -850,13 +850,14 @@ function renderCollegeDetail() {
   const majorTableHeader = `<tr><th>专业名称</th><th>专业代码</th>${showCols.map(col => `<th>${col.label}</th>`).join('')}<th>学费(元/年)</th></tr>`;
 
   const conditionTag = m => {
-    const label = m.interview2026 ? '需面试' : c.id===8 && m.name==='助产' ? '只招女生' : c.id===34 && m.note?.includes('限报') ? '限报' : c.id===68 && m.note?.includes('不宜报考') ? '慎报' : '';
+    const label = c.id===40&&m.note ? (m.interview2026?'中职面试':'看要求') : m.interview2026 ? '需面试' : c.id===8 && m.name==='助产' ? '只招女生' : c.id===34 && m.note?.includes('限报') ? '限报' : c.id===68 && m.note?.includes('不宜报考') ? '慎报' : '';
     return label ? '<span class="plan-tag">'+label+'</span>' : '';
   };
   const conditions = {
     8:'本表各专业均不招色弱、色盲考生，助产专业只招女生。',
     34:'城市轨道交通供配电技术、现代通信技术这两个专业，色盲、色弱考生限报。章程建议男生填报，女生慎报。普通报考无面试，退役军人专项另设面试。',
     37:'标注「需面试」的是类别二定向委培专业。只可选择一个专业组，线下结构化面试占总成绩的 40%，录取后须签订三方协议。太湖职业技术学校的机电一体化技术属于普通类，无面试。',
+    40:'普通高中考生参加线下笔试，中职音乐表演另有面试。高铁客运、空中乘务有身高及视听等要求，医学检验、美术与设计类有色觉要求。点击专业名称查看报考提醒。',
     55:'标注「需面试」的是类别三创新类专业，只能填一个专业志愿，中职还须参加专业能力笔试。数控技术在天长市工业学校培养的中职计划不属于创新类。',
     68:'章程提示，色盲、色弱考生不宜报考下表中标注「慎报」的专业。'
   }[c.id];
@@ -1164,9 +1165,14 @@ function examHintsFor(m,track){
   return hints.join(' · ');
 }
 function majorNotice(m) {
-  return /色弱|色盲|身高|视力|身体|疤痕|体检|听力|健康状况|须|慎报|不招|仅限|只限|证书|资格|只接受|限报|面试|限男|限女/.test(m.note || '');
+  return /男生慎报|色弱|色盲|身高|视力|身体|疤痕|体检|听力|健康状况|须|慎报|不招|仅限|只限|证书|资格|只接受|限报|面试|限男|限女/.test(m.note || '');
 }
-function majorExam(c,m) {
+function interviewForTrack(c,m,track){
+  if(c.id===40 && m.name==='音乐表演')return !track||track==='zz';
+  return m.interview2026;
+}
+function majorExam(c,m,track) {
+  if(c.id===40&&m.name==='音乐表演')return track==='gz'?'普高无面试':track==='zz'?'中职有面试':'普高无面试，中职有面试';
   const info=c.interview;
   if (!info?.scope) return '要求待核';
   if(typeof m.interview2026==='boolean') return m.interview2026 ? '该专业有面试' : '该专业无面试';
@@ -1188,7 +1194,7 @@ function offerHTML(c,m,track) {
     <div class="offer-title"><a href="college-detail.html?id=${c.id}">${x(c.name)} ›</a><span>${x(c.city)} · ${x(c.nature)}</span></div>
     <div class="offer-numbers"><b>${annualFee(m)}</b><span>${tracks.filter(t=>t[1]>0).map(t=>t[0]+' '+t[1]+' 人').join(' · ')}</span></div>
     ${(!track||track==="zx")?specialBreakdown(m):""}
-    <p class="offer-exam"><strong>${majorExam(c,m)}</strong>　${m.interview2026===undefined ? x(info.content) : ''}</p>
+    <p class="offer-exam"><strong>${majorExam(c,m,track)}</strong>　${m.interview2026===undefined ? x(info.content) : ''}</p>
     ${warning ? `<p class="offer-warn"><b>报考注意</b>　${x(m.note)}</p>` : ''}
     ${m.categoryText ? `<p>招生类别　${x(m.categoryText)}</p>` : ''}
     ${examHintsFor(m,track)?`<p>考纲提及　${x(examHintsFor(m,track))}</p>`:""}
@@ -1233,8 +1239,8 @@ function majorGroups(filters={}) {
     if(exam==='strict' && scope!=='none')continue;
     if(exam==='yes' && scope!=='regular')continue;
     for(const m of c.majors||[]){
-      if(exam==='none' && scope==='regular' && m.interview2026!==false)continue;
-      if(exam==='yes' && m.interview2026===false)continue;
+      if(exam==='none' && scope==='regular' && interviewForTrack(c,m,track)!==false)continue;
+      if(exam==='yes' && interviewForTrack(c,m,track)===false)continue;
       const count=majorTrack(c,m,track);
       if(filters.form){
         const text=examHintsFor(m,track)+' '+(m.examSubjects||'');

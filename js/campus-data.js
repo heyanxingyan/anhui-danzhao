@@ -2053,7 +2053,7 @@ var CAMPUS_DATA = [
       "滁州城市职业学院官网体育教学部《院体字[2025]01号关于使用“步道乐跑”课外锻炼管理系统的通知》（2025-02-18）https://www.czcvc.edu.cn/tyjxb/info/1027/1640.htm",
       "滁州城市职业学院官网体育教学部《关于使用“步道乐跑”课外锻炼管理系统的通知》（规则细则：每学期40次、男2km/女1.6km、占体育课总评20%）https://www.czcvc.edu.cn/tyjxb/info/1027/1317.htm",
       "滁州城市职业学院官网医学院《医学院召开学风建设专题会议》（2025-11-27，晚自习考勤与纪律管理）https://www.czcvc.edu.cn/yxx/info/1024/5363.htm",
-      "滁州城市职业学院官网财务处《2026级新生收费标准》（2026-08-17，住宿费预收800元/学年多退少补）https://www.czcvc.edu.cn/cwc/info/1047/1765.htm",
+      "滁州城市职业学院官网财务处《2026级新生收费标准》（2026-08-17，住宿费预收800元/学年多退少补）https://www.czcvc.edu.cn/cwc/info/1043/1332.htm",
       "滁州城市职业学院官网《收费公示》（2026-07-27更新：6人间800元/学年、4人间1000元/学年）https://www.czcvc.net/virtual_attach_file.vsb?afc=GolnffnzNPnR-ZMk8-sMzU4nRQfnRGRDLmUDnN78MzVkLl70gihFp2hmCIa0USybMYhfMYyaM4CYnRCaL8liUlLZnlUZolCZUmUYozvPM7rFM7n7MzQfL46FnmMfMYbaQ2Ceo4Oe_2MsCYhXptQ0g47aMRv0LzvDL1bw6278c&oid=1933862244&tid=1047&nid=1762&e=.pdf",
       "掌上高考滁州城市职业学院页（2026年更新：城市学院公交站492m、花博园地铁站1.3km、滁州站5.8km、3km内6个购物中心18个餐饮场所）https://www.gaokao.cn/school/2667",
       "保定未来人才院校库（2025年数据：规划总占地1127亩、目前已建成785亩、距滁州站9公里）http://hbwlrc.cn:83/NewSchoolInfo.ashx?Batch=专科&Name=滁州城市职业学院&Type=School&Year=2025&wl=理",
