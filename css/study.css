@@ -190,3 +190,5 @@ body[data-page=major-detail] .study-actions{margin:14px}
 
 #student-home .study-choices>a{display:grid;place-items:center;min-height:44px;font-size:13px;font-weight:600}
 @media(max-width:360px){#student-home .study-choices>a{font-size:12px}}
+
+.plan-condition{margin:10px 12px 12px;padding:12px 14px;background:color-mix(in srgb,var(--primary) 7%,transparent);border-radius:12px;font-size:14px;line-height:1.65}.plan-condition b{display:block;color:var(--primary);margin-bottom:3px}.plan-tag{display:block;width:fit-content;margin-top:4px;padding:2px 5px;border-radius:5px;color:var(--primary);background:color-mix(in srgb,var(--primary) 10%,transparent);font-size:12px;line-height:1.4}

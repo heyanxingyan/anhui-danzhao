@@ -849,13 +849,24 @@ function renderCollegeDetail() {
   ];
   const majorTableHeader = `<tr><th>专业名称</th><th>专业代码</th>${showCols.map(col => `<th>${col.label}</th>`).join('')}<th>学费(元/年)</th></tr>`;
 
+  const conditionTag = m => {
+    const label = m.interview2026 ? '需面试' : c.id===8 && m.name==='助产' ? '只招女生' : c.id===34 && m.note?.includes('限报') ? '限报' : c.id===68 && m.note?.includes('不宜报考') ? '慎报' : '';
+    return label ? '<span class="plan-tag">'+label+'</span>' : '';
+  };
+  const conditions = {
+    8:'本表各专业均不招色弱、色盲考生，助产专业只招女生。',
+    34:'城市轨道交通供配电技术、现代通信技术这两个专业，色盲、色弱考生限报。章程建议男生填报，女生慎报。普通报考无面试，退役军人专项另设面试。',
+    37:'标注「需面试」的是类别二定向委培专业。只可选择一个专业组，线下结构化面试占总成绩的 40%，录取后须签订三方协议。太湖职业技术学校的机电一体化技术属于普通类，无面试。',
+    55:'标注「需面试」的是类别三创新类专业，只能填一个专业志愿，中职还须参加专业能力笔试。数控技术在天长市工业学校培养的中职计划不属于创新类。',
+    68:'章程提示，色盲、色弱考生不宜报考下表中标注「慎报」的专业。'
+  }[c.id];
   const majorRowHtml = (m, groupId, open) => {
     const cells = showCols.map(col => {
       const val = m[col.field];
       return `<td>${c.stoppedEnrollment ? '<span style="color:#ff4d4f">停招</span>' : (val ? val + ' 人' : '—')}</td>`;
     }).join('');
     return `<tr${groupId ? ` class="mcg-item" data-group="${groupId}"` : ''}${open === false ? ' style="display:none"' : ''}>
-      <td><a href="major-detail.html?name=${encodeURIComponent(m.name)}&code=${encodeURIComponent(m.code || "")}" style="color:var(--primary)">${m.name}</a></td>
+      <td><a href="major-detail.html?name=${encodeURIComponent(m.name)}&code=${encodeURIComponent(m.code || "")}" style="color:var(--primary)">${m.name}</a>${conditionTag(m)}</td>
       <td>${m.code || '—'}</td>
       ${cells}
       <td>${annualFee(m)}</td>
@@ -951,6 +962,7 @@ function renderCollegeDetail() {
     <div class="about-section" style="margin:8px 12px">
       <h3>📚 分专业招生计划（${planLabel}）${fromCat && catColMap[fromCat] ? ' · ' + catColMap[fromCat].label : ''}</h3>
     </div>
+    ${conditions ? '<div class="plan-condition"><b>2026 年报考提醒</b>'+majorText(conditions)+'</div>' : ''}
     <div class="table-wrap" style="margin:0 12px">
       <table>
         <thead>${majorTableHeader}</thead>
@@ -1140,7 +1152,7 @@ function majorText(v) {
 }
 function annualFee(m) {
   if (!(m.fee > 0)) return '金额待核';
-  return (/283号文/.test(m.feeSource2026) ? '参考 ' : '') + m.fee + ' 元/年';
+  return (/283号文|^参考$/.test(m.feeSource2026) ? '参考 ' : '') + m.fee + ' 元/年';
 }
 function majorTrack(c,m,track) {
   if (c.isDuikouBenke) return !track || track==='bk' ? m.plan2026 : 0;
@@ -1157,7 +1169,8 @@ function majorNotice(m) {
 function majorExam(c,m) {
   const info=c.interview;
   if (!info?.scope) return '要求待核';
-  if(info.scope==='regular') return /面试/.test(m.note||'') || (c.id===86 && m.name==='音乐学') ? '该专业有面试' : '该校有面试安排';
+  if(typeof m.interview2026==='boolean') return m.interview2026 ? '该专业有面试' : '该专业无面试';
+  if(info.scope==='regular') return /面试/.test((m.note||'').replace(/(?:无|免|不设|无需)面试/g,'')) || (c.id===86 && m.name==='音乐学') ? '该专业有面试' : '该校有面试安排';
   return info.scope==='veteran' ? '退役专项有面试' : info.scope==='policy' ? '鼓励政策有面试' : '章程未列面试';
 }
 function specialBreakdown(m){
@@ -1175,7 +1188,7 @@ function offerHTML(c,m,track) {
     <div class="offer-title"><a href="college-detail.html?id=${c.id}">${x(c.name)} ›</a><span>${x(c.city)} · ${x(c.nature)}</span></div>
     <div class="offer-numbers"><b>${annualFee(m)}</b><span>${tracks.filter(t=>t[1]>0).map(t=>t[0]+' '+t[1]+' 人').join(' · ')}</span></div>
     ${(!track||track==="zx")?specialBreakdown(m):""}
-    <p class="offer-exam"><strong>${majorExam(c,m)}</strong>　${x(info.content)}</p>
+    <p class="offer-exam"><strong>${majorExam(c,m)}</strong>　${m.interview2026===undefined ? x(info.content) : ''}</p>
     ${warning ? `<p class="offer-warn"><b>报考注意</b>　${x(m.note)}</p>` : ''}
     ${m.categoryText ? `<p>招生类别　${x(m.categoryText)}</p>` : ''}
     ${examHintsFor(m,track)?`<p>考纲提及　${x(examHintsFor(m,track))}</p>`:""}
@@ -1185,7 +1198,7 @@ function offerHTML(c,m,track) {
       ${source(info.source,c.id===21?'原安徽机电章程':'2026 章程')}
       ${source(info.extra,c.id===21?'原安徽商贸章程':'学校说明')}
       ${m.planSource!==info.source?source(m.planSource,'计划原文'):''}
-      ${source(m.feeSource2026,'学费来源')}
+      ${source(c.feeSourceUrl||m.feeSource2026,'学费来源')}
       ${!c.isDuikouBenke?[['gz','普高',m.plan2026Gaozhong],['zz','中职',m.plan2026Zhongzhi]].filter(([k,l,v])=>v>0&&(!track||track===k)).map(([k,l])=>'<a href="probability.html?school='+c.id+'&amp;type='+k+'&amp;major='+encodeURIComponent(m.name)+'">'+l+'折算 ›</a>').join(''):''}
       ${typeof wishButton==="function"?wishButton(c,m,track):""}
       <button type="button" data-compare-id="${c.id}" aria-pressed="${inList}">${inList?'已加入对比':'＋ 对比院校'}</button>
@@ -1216,10 +1229,12 @@ function majorGroups(filters={}) {
   for(const c of COLLEGES) {
     if(c.stoppedEnrollment || city && c.city!==city || nature && c.nature!==nature)continue;
     const scope=c.interview?.scope;
-    if(exam==='none' && (!scope || scope==='regular' || (scope==='veteran' && track==='zx'))) continue;
+    if(exam==='none' && (!scope || (scope==='veteran' && track==='zx'))) continue;
     if(exam==='strict' && scope!=='none')continue;
     if(exam==='yes' && scope!=='regular')continue;
     for(const m of c.majors||[]){
+      if(exam==='none' && scope==='regular' && m.interview2026!==false)continue;
+      if(exam==='yes' && m.interview2026===false)continue;
       const count=majorTrack(c,m,track);
       if(filters.form){
         const text=examHintsFor(m,track)+' '+(m.examSubjects||'');

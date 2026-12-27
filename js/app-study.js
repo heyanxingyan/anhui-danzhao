@@ -129,7 +129,7 @@ function getFavs(){return savedIds('anhui_danzhao_favs')}
 function getCompareList(){return savedIds('anhui_danzhao_compare').slice(0,4)}
 function annualFee(m) {
   if (!(m.fee > 0)) return '金额待核';
-  return (/283号文/.test(m.feeSource2026) ? '参考 ' : '') + m.fee + ' 元/年';
+  return (/283号文|^参考$/.test(m.feeSource2026) ? '参考 ' : '') + m.fee + ' 元/年';
 }
 function majorTrack(c,m,track) {
   if (c.isDuikouBenke) return !track || track==='bk' ? m.plan2026 : 0;
@@ -137,6 +137,13 @@ function majorTrack(c,m,track) {
 }
 function majorNotice(m) {
   return /色弱|色盲|身高|视力|身体|疤痕|体检|听力|健康状况|须|慎报|不招|仅限|只限|证书|资格|只接受|限报|面试|限男|限女/.test(m.note || '');
+}
+function majorExam(c,m) {
+  const info=c.interview;
+  if (!info?.scope) return '要求待核';
+  if(typeof m.interview2026==='boolean') return m.interview2026 ? '该专业有面试' : '该专业无面试';
+  if(info.scope==='regular') return /面试/.test((m.note||'').replace(/(?:无|免|不设|无需)面试/g,'')) || (c.id===86 && m.name==='音乐学') ? '该专业有面试' : '该校有面试安排';
+  return info.scope==='veteran' ? '退役专项有面试' : info.scope==='policy' ? '鼓励政策有面试' : '章程未列面试';
 }
 function specialBreakdown(m){
   if(!m.plan2026Zhuanxiang)return "";
@@ -153,10 +160,12 @@ function majorGroups(filters={}) {
   for(const c of COLLEGES) {
     if(c.stoppedEnrollment || city && c.city!==city || nature && c.nature!==nature)continue;
     const scope=c.interview?.scope;
-    if(exam==='none' && (!scope || scope==='regular' || (scope==='veteran' && track==='zx'))) continue;
+    if(exam==='none' && (!scope || (scope==='veteran' && track==='zx'))) continue;
     if(exam==='strict' && scope!=='none')continue;
     if(exam==='yes' && scope!=='regular')continue;
     for(const m of c.majors||[]){
+      if(exam==='none' && scope==='regular' && m.interview2026!==false)continue;
+      if(exam==='yes' && m.interview2026===false)continue;
       const count=majorTrack(c,m,track);
       if(filters.form){
         const text=examHintsFor(m,track)+' '+(m.examSubjects||'');
@@ -763,7 +772,7 @@ document.addEventListener('DOMContentLoaded',()=>{renderFavorites();renderFooter
         if(field)why.push(field[1]+'匹配“'+s.interest+'”');
       }
       if(s.budget)why.push('参考学费在 '+s.budget+' 元以内');
-      if(s.preferredExam)why.push(c.interview?.form||'请核对面试要求');
+      if(s.preferredExam)why.push(typeof m.interview2026==='boolean'?majorExam(c,m):(c.interview?.form||'请核对面试要求'));
       const urls=[c.interview?.source,c.id===21&&c.interview?.extra].filter(u=>u&&/^https:\/\//.test(u));
       const links=urls.map((u,i)=>'<a target="_blank" rel="noopener noreferrer" href="'+esc(u)+'">'+(urls.length>1?(i?'原商贸':'原机电'):'')+'2026 年章程 ↗</a>').join('　');
       return '<p><b>匹配理由</b>　'+esc(why.join('，'))+'。</p><p>'+links+'</p>';
@@ -772,7 +781,7 @@ document.addEventListener('DOMContentLoaded',()=>{renderFavorites();renderFooter
       const s=state(),host=q('suggested'),track=tracks[s.track],opts={kw:s.interest,track:s.track,city:s.city,nature:s.nature,fee:s.budget,exam:s.preferredExam};
       const filters=Object.entries(opts).filter(([,v])=>v);
       const url='major-search.html#my-preferences';
-      const terms=[track,s.city,s.nature,s.interest,s.budget?'学费上限 '+s.budget+' 元':'',s.preferredExam==='none'?'普通报考无面试':s.preferredExam==='yes'?'院校有面试安排':''].filter(Boolean);
+      const terms=[track,s.city,s.nature,s.interest,s.budget?'学费上限 '+s.budget+' 元':'',s.preferredExam==='none'?'普通报考无面试':s.preferredExam==='yes'?'有面试安排':''].filter(Boolean);
       if(!filters.length){host.innerHTML='<p>选择报考通道或想读的专业，查看匹配理由。</p><a href="#profile">设置选校偏好 ›</a>';return}
       const groups=majorGroups(opts);
       const records=groups.flatMap(g=>g.schools).sort((a,b)=>Number(b.m.name===s.interest)-Number(a.m.name===s.interest)||b.count-a.count||(a.m.fee||Infinity)-(b.m.fee||Infinity)||a.c.id-b.c.id);
