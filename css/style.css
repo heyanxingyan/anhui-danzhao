@@ -3364,3 +3364,11 @@ html:not(.badges-ready) .page .seal{visibility:hidden;background-image:none!impo
   html:not(.quiet) .page :is(.filter-chip,.prob-type-tab,[data-study-track]){transition:color .16s,background-color .16s,box-shadow .16s,scale .14s}
   @keyframes pick-confirm{0%{scale:1}45%{scale:1.075}100%{scale:1}}
 }
+
+body[data-page="college-detail"] .tab-switch[hidden]{display:none}
+
+.score-lookup,.score-hint{margin:12px;font-size:14px;line-height:1.7}
+.score-lookup select{display:block;width:100%;margin-top:5px;padding:11px 12px;border:1px solid var(--border,#9ca7bb);border-radius:12px;font:inherit;color:inherit;background:transparent}
+.score-hint{font-size:13px;color:var(--text-secondary,inherit)}
+#rec-body .rec-title{font-size:15px;line-height:1.6;padding:10px 14px;white-space:normal}
+#rec-body .score-method{overflow-wrap:anywhere}

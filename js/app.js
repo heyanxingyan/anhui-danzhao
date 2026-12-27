@@ -193,6 +193,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
       status.remove();renderCollegeDetail();
+      document.querySelector('.tab-switch')?.removeAttribute('hidden');
       window.dispatchEvent(new Event('school-rendered'));
     });
   }else if(handlers[page]) handlers[page]();
@@ -957,6 +958,7 @@ function renderCollegeDetail() {
       </table>
     </div>
     ${planNote}
+    ${c.feeSourceUrl ? '<div class="note" id="fee-evidence"><a target="_blank" rel="noopener" href="'+majorText(c.feeSourceUrl)+'">校方收费标准 ↗</a> · 核对日期 '+majorText(c.feeChecked)+'<br>'+majorText(c.feePolicyNote)+'</div>' : ''}
     <div style="padding:8px 12px;font-size:12px;color:var(--text-light)">2026 年计划供参考。招生名额、学费及培养地点请以当年公布的招生章程为准。</div>
   `;
 
@@ -3045,34 +3047,69 @@ function renderRecommend() {
   const body = document.getElementById('rec-body');
   const input = document.getElementById('rec-score');
   const track = document.getElementById('rec-track');
-  function run() {
-    const n = input.valueAsNumber;
-    if (!Number.isFinite(n) || !input.validity.valid) {
-      body.textContent = '请输入 0 至 1000 的查询分数，最多保留三位小数。';
-      return;
-    }
-    const key = track.value;
-    const label = track.selectedOptions[0].textContent;
-    const rows = [];
-    for (const c of COLLEGES) {
-      const line = predLine(c, key);
-      if (!Number.isFinite(line)) continue;
-      const diff = Math.round(line * 1000) - Math.round(n * 1000);
-      if (Math.abs(diff) <= 15000) rows.push({c,line,diff});
-    }
-    rows.sort((a,b) => Math.abs(a.diff) - Math.abs(b.diff));
-    body.innerHTML = '<div class="rec-group"><div class="rec-title">' + label + '（' + rows.length + '）</div>' +
-      (rows.map(({c,line,diff}) => {
-        const delta = diff === 0 ? '与输入分数相同' : '比输入分数' + (diff > 0 ? '高 ' : '低 ') + Math.abs(diff)/1000 + ' 分';
-        return '<a class="college-card" style="display:block" href="college-detail.html?id=' + c.id +
-          '"><div class="name">' + campusEsc(c.name) + '</div><div>2026 校级最低分 <b>' + line +
-          ' 分</b>' + (c.scoreScope ? '（' + c.scoreScope + '）' : '') + '</div><p class="score-method">计分规则　' + campusEsc(c.examRatio || '详见章程') + '</p><div class="meta-row">' + delta + ' · ' + campusEsc(c.city) + ' · ' + campusEsc(c.nature) + '</div></a>';
-      }).join('') || '<div class="note">该类别已收录的校级最低分中，暂无相差 15 分以内的院校。可调整分数或查看<a href="score-trend.html">各校分数</a>。</div>') + '</div>';
+  const school = document.getElementById('rec-school');
+  if (!school || typeof COLLEGES==='undefined' || typeof SCORE_FORMULA==='undefined') {
+    body.innerHTML='<div class="note">分数资料加载失败，<a href="">重新加载</a></div>';
+    return;
   }
-  document.getElementById('rec-btn').addEventListener('click', run);
-  input.addEventListener('keydown', e => { if (e.key === 'Enter') run(); });
-  input.addEventListener('input', () => { body.textContent = ''; });
-  track.addEventListener('change', () => { if (input.value) run(); else body.textContent = ''; });
+  function basis(c) {
+    // These two 2026 records have school-level totals, including possible policy points.
+    if(c.isDuikouBenke) return [75,95].includes(c.id)?'对口本科 · 文化与技能合计 750 分，政策加分另核':'';
+    const f=SCORE_FORMULA[c.id];
+    if(f?.risk!=='ok'||!f.basis||!Number.isFinite(f.axisMax))return '';
+    return f.basis;
+  }
+  function eligible() {
+    return COLLEGES.filter(c=>Number.isFinite(predLine(c,track.value)) && basis(c));
+  }
+  function options() {
+    school.innerHTML='<option value="">全部院校，按计分方式分组</option>'+eligible().map(c=>
+      '<option value="'+c.id+'">'+campusEsc(c.name)+'</option>').join('');
+    body.textContent='';
+  }
+  function run() {
+    const n=input.valueAsNumber;
+    if (!Number.isFinite(n)||!input.validity.valid) {
+      body.textContent='请输入 0 至 1000 的查询分数，最多保留三位小数。';return;
+    }
+    const key=track.value, specific=school.value;
+    if(key==='b'&&n>750){body.textContent='本页按 750 分基础总分查询。含政策加分的成绩请核对学校原文。';return}
+    const groups=new Map();
+    for(const c of eligible()){
+      if(specific&&String(c.id)!==specific)continue;
+      if(!c.isDuikouBenke && n>SCORE_FORMULA[c.id].axisMax){
+        if(specific){
+          body.textContent='输入的分数超过该校计分公式的满分 '+SCORE_FORMULA[c.id].axisMax+' 分。请核对折算规则，政策加分和特殊类别另查学校公告。';
+          return;
+        }
+        continue;
+      }
+      const line=predLine(c,key);
+      const diff=Math.round(line*1000)-Math.round(n*1000);
+      if(!specific&&Math.abs(diff)>15000)continue;
+      const label=c.isDuikouBenke?basis(c):basis(c).replace(/，按满分 (\d+) 折算/,' · $1 分制');
+      if(!groups.has(label))groups.set(label,[]);
+      groups.get(label).push({c,line,diff});
+    }
+    body.innerHTML=Array.from(groups,([label,rows])=>{
+      return '<section class="rec-group"><h2 class="rec-title">'+campusEsc(label)+'</h2>'+
+      rows.map(({c,line,diff})=>{
+        const delta=diff===0?'与输入分数相同':'比输入分数'+(diff>0?'高 ':'低 ')+Math.abs(diff)/1000+' 分';
+        return '<a class="college-card" style="display:block" href="college-detail.html?id='+c.id+
+          '"><div class="name">'+campusEsc(c.name)+'</div><div>2026 年'+({g:'普高',z:'中职',b:'对口本科'})[key]+'最低分 <b>'+line+
+          ' 分</b></div><div class="meta-row">'+delta+' · '+campusEsc(c.city)+' · '+campusEsc(c.nature)+'</div>'+
+          (c.scoreScope?'<p class="score-method">'+campusEsc(c.scoreScope)+'</p>':'')+
+          '<p class="score-method">核对该校录取规则与分数来源 ›</p></a>';
+      }).join('')+'</section>';
+    }).join('')||'<div class="note">当前通道暂无相差 15 分以内的记录。可以先选定学校，再核对分差。</div>';
+    body.insertAdjacentHTML('beforeend','<p class="score-hint">仅列有校级分数且计分方式可确认的记录。专业线、合格线及待核数据不参与匹配。<a href="score-trend.html">查各校分数原文 ›</a></p>');
+  }
+  options();
+  document.getElementById('rec-btn').addEventListener('click',run);
+  input.addEventListener('keydown',e=>{if(e.key==='Enter')run()});
+  input.addEventListener('input',()=>{body.textContent=''});
+  track.addEventListener('change',()=>{options();if(input.value)run()});
+  school.addEventListener('change',()=>{if(input.value)run();else body.textContent=''});
 }
 
 /* ============================================================

@@ -4,16 +4,16 @@
   <meta charset="UTF-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>分数推荐 - 安徽单招信息查询</title>
+  <title>相近分数查询 - 安徽单招信息查询</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiIgZmlsbD0ibm9uZSI+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iOCIgZmlsbD0iIzIzNTRlZSIvPjxwYXRoIGQ9Ik0yIDI1IDEzIDUuNWEyLjEgMi4xIDAgMCAxIDMuNy4xbDMuNiA3LTQuMiAzLjgtMi4xLTQuM0w3IDI1WiIgZmlsbD0id2hpdGUiLz48cGF0aCBkPSJtMTEgMjUgMTEuNi0xMi41TDMwIDI1aC02bC0yLjctNS4xLTUgNS4xWiIgZmlsbD0iIzllZWVmZiIvPjxwYXRoIGQ9Ik0yNCAxLjhjLjggMy4yIDEuNiA0IDQuOCA0LjgtMy4yLjgtNCAxLjYtNC44IDQuOC0uOC0zLjItMS42LTQtNC44LTQuOEMyMi40IDUuOCAyMy4yIDUgMjQgMS44WiIgZmlsbD0id2hpdGUiLz48L3N2Zz4=">
-  <link rel="stylesheet" href="css/style.css?v=20261227d">
-  <script src="js/init.js?v=20261227d" defer></script>
+  <link rel="stylesheet" href="css/style.css?v=20261227e">
+  <script src="js/init.js?v=20261227e" defer></script>
 </head>
 <body data-page="recommend">
   <div class="page">
     <div class="navbar">
       <button class="back-btn" onclick="typeof backOrHome==='function'?backOrHome():location.href='index.html'">‹</button>
-      <div class="title">分数推荐</div>
+      <div class="title">相近分数查询</div>
     </div>
 
     <div style="padding:14px 12px 4px">
@@ -24,14 +24,16 @@
         <option value="b">中职 · 对口本科</option>
       </select>
     </div>
+    <div class="score-lookup">
+      <label for="rec-school">按目标院校查分</label>
+      <select id="rec-school"><option value="">全部院校，按计分方式分组</option></select>
+    </div>
     <div class="search-bar">
-      <span class="icon">🔢</span>
+
       <input type="number" id="rec-score" min="0" max="1000" step="0.001" aria-label="查询分数" placeholder="输入查询分数，如 230" inputmode="decimal">
       <button class="clear" id="rec-btn" style="display:block;color:var(--primary);font-weight:600">查询</button>
     </div>
-    <div style="padding:0 12px;font-size:11px;color:var(--text-light)">
-      请使用按院校规则计算的录取成绩，勿直接输入文化分。安庆医药高等专科学校计分口径待核，未参与匹配。按所选类别查找与输入分数相差不超过 15 分的 2026 年校级录取最低分。各校满分和折算规则不同，请点进院校核对计分方式。分差不能预测录取结果。
-    </div>
+    <p class="score-hint">输入按目标院校规则折算后的总分。选定学校可直接核对分差，查看全部时只列出相差 15 分以内的记录。不同学校的校考难度、资格线和录取批次不同，分差不能预测录取结果。</p>
 
     <div id="rec-body" aria-live="polite"></div>
 
@@ -39,7 +41,8 @@
     <div class="tabbar"></div>
   </div>
 
-  <script src="js/data-core.js?v=20261227d" defer></script>
-  <script src="js/app.js?v=20261227d" defer></script>
+  <script src="js/data-core.js?v=20261227e" defer></script>
+  <script src="js/score-formula.js?v=20261227e" defer></script>
+  <script src="js/app.js?v=20261227e" defer></script>
 </body>
 </html>

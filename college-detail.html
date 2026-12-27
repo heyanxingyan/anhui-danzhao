@@ -6,10 +6,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>院校详情 - 安徽单招信息查询</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiIgZmlsbD0ibm9uZSI+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iOCIgZmlsbD0iIzIzNTRlZSIvPjxwYXRoIGQ9Ik0yIDI1IDEzIDUuNWEyLjEgMi4xIDAgMCAxIDMuNy4xbDMuNiA3LTQuMiAzLjgtMi4xLTQuM0w3IDI1WiIgZmlsbD0id2hpdGUiLz48cGF0aCBkPSJtMTEgMjUgMTEuNi0xMi41TDMwIDI1aC02bC0yLjctNS4xLTUgNS4xWiIgZmlsbD0iIzllZWVmZiIvPjxwYXRoIGQ9Ik0yNCAxLjhjLjggMy4yIDEuNiA0IDQuOCA0LjgtMy4yLjgtNCAxLjYtNC44IDQuOC0uOC0zLjItMS42LTQtNC44LTQuOEMyMi40IDUuOCAyMy4yIDUgMjQgMS44WiIgZmlsbD0id2hpdGUiLz48L3N2Zz4=">
-  <link rel="stylesheet" href="css/style.css?v=20261227d">
-  <script src="js/init.js?v=20261227d" defer></script>
-<link rel="stylesheet" href="css/schools.css?v=20261227d">
-  <link rel="stylesheet" href="css/study.css?v=20261227d">
   <script>
   // Resolve one of the prebuilt same-origin data files while CSS and UI code load.
   window.schoolDataReady=(()=>{
@@ -18,24 +14,72 @@
     const slot=Number.isSafeInteger(route)&&route>0?route%12:0;
     const load=name=>new Promise(resolve=>{
       const tag=document.createElement('script');
-      tag.src='js/'+name+'.js?v=20261227d';
+      tag.src='js/'+name+'.js?v=20261227e';
       tag.fetchPriority='high';
       tag.onload=()=>resolve(true);
       tag.onerror=()=>resolve(false);
       document.head.appendChild(tag);
     });
+    // Provide an escape even when a deferred script is still blocking DOMContentLoaded.
+    setTimeout(()=>{
+      const msg=document.getElementById('detail-loading');
+      if(msg&&!msg.querySelector('a'))msg.innerHTML='网络较慢，仍在读取院校资料。 <a href="">重新加载</a> · <a href="college-list.html">返回院校库</a>';
+    },5500);
     return load('detail-'+slot).then(ok=>ok?true:Promise.all([load('data'),load('exam-groups')]).then(results=>results.every(Boolean)));
   })();
   </script>
+  <script src="js/init.js?v=20261227e" defer></script>
+  <script src="js/special-policy.js?v=20261227e" defer></script>
+  <script src="js/app.js?v=20261227e" defer></script>
+  <script src="js/student.js?v=20261227e" defer></script>
+<style id="early-school">
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6fb;color:#121f37;font:14px/1.55 system-ui,sans-serif}
+.navbar,.search-bar,.early-card{background:white}
+.navbar{display:flex;align-items:center;height:52px;justify-content:center;font-weight:600;font-size:16px}
+.navbar .back-btn{position:absolute;left:8px;border:0;width:36px;height:36px;border-radius:12px;font-size:24px;color:#064db5;background:#edf5ff}
+.search-bar{height:49px;border-radius:14px;margin:14px 12px;padding:0 14px;display:flex;gap:8px;align-items:center;border:1px solid #c4d6eb}
+.search-bar:focus-within{border-color:#2074f5;box-shadow:0 0 0 3px #4384ed21}
+.search-bar input{flex:1;min-width:0;padding:0;border:0;color:inherit;background:transparent;outline:none;font:15px/20px system-ui,sans-serif}
+.search-bar .icon{display:flex}
+.early-card{margin:16px 12px;border-radius:18px;padding:22px;line-height:1.65;overflow-wrap:anywhere}
+.early-card b{display:block;font-size:20px;margin:0 0 6px}
+.early-card a{color:inherit}
+.early-card:after{content:"";display:block;background:currentColor;height:11px;margin:26px 0 42px;opacity:.085;width:74%;border-radius:10px;box-shadow:0 26px currentColor}
+@media(prefers-color-scheme:dark){body{background:#0a1222;color:#edf4ff}.navbar,.search-bar,.early-card{background:#152135}.navbar .back-btn{background:#1c3654;color:#98ccff}}
+@media(min-width:900px){.page{max-width:1120px;padding-top:77px;margin:auto}.navbar{justify-content:start;padding-left:60px;font-size:24px;position:relative}.search-bar{height:56px;margin-top:12px}body[data-page=college-detail] .page{max-width:940px;padding-inline:12px}}
+</style>
+  <link rel="preload" as="style" href="css/style.css?v=20261227e">
+  <link rel="preload" as="style" href="css/schools.css?v=20261227e">
+  <link rel="preload" as="style" href="css/study.css?v=20261227e">
 </head>
 <body data-page="college-detail">
   <div class="page">
     <div class="navbar">
-      <button class="back-btn" onclick="typeof goBackSmart==='function'?goBackSmart():location.href='college-list.html'">‹</button>
+      <button class="back-btn" aria-label="返回" onclick="typeof goBackSmart==='function'?goBackSmart():location.href='college-list.html'">‹</button>
       <div class="title">院校详情</div>
     </div>
 
-    <p id="detail-loading" class="major-info" role="status">正在读取院校资料…</p>
+    <p id="detail-loading" class="major-info early-card" role="status">正在读取院校资料…</p>
+    <script>
+    (()=>{
+      const names=/*school-names*/{"1":"宿州学院","2":"合肥幼儿师范高等专科学校","3":"马鞍山师范高等专科学校","4":"阜阳幼儿师范高等专科学校","5":"桐城师范高等专科学校","6":"安徽第二医学院","7":"安徽中医药高等专科学校","8":"安庆医药高等专科学校","9":"安徽财贸职业学院","10":"安徽城市管理职业学院","11":"安徽电气工程职业技术学院","12":"安徽电子信息职业技术学院","13":"安徽工贸职业技术学院","14":"安徽工商职业学院","15":"安徽工业经济职业技术学院","16":"安徽工业职业技术学院","17":"安徽广播影视职业技术学院","18":"安徽国防科技职业学院","19":"安徽国际商务职业学院","20":"安徽黄梅戏艺术职业学院","21":"安徽应用技术职业大学","22":"安徽交通职业技术学院","23":"安徽警官职业学院","24":"安徽粮食工程职业学院","25":"安徽林业职业技术学院","26":"安徽汽车职业技术学院","28":"安徽审计职业学院","29":"安徽水利水电职业技术学院","30":"安徽体育运动职业技术学院","31":"安徽卫生健康职业学院","32":"安徽新闻出版职业技术学院","33":"安徽艺术职业学院","34":"安徽邮电职业技术学院","35":"安徽职业技术大学 · 分类考试","36":"安徽中澳科技职业学院","37":"安庆职业技术学院","38":"亳州职业技术学院","39":"池州职业技术学院","40":"滁州城市职业学院","41":"滁州职业技术学院","42":"阜阳职业技术学院","43":"合肥通用职业技术学院","44":"合肥职业技术学院","45":"淮北职业技术学院","46":"淮南联合大学","47":"淮南职业技术学院","48":"黄山职业技术学院","49":"徽商职业学院","50":"六安职业技术学院","51":"马鞍山职业技术学院","52":"铜陵职业技术学院","53":"皖北卫生职业学院","54":"皖西卫生职业学院","55":"芜湖职业技术大学 · 分类考试","56":"宿州职业技术学院","57":"宣城职业技术学院","58":"安徽扬子职业技术学院","59":"万博科技职业学院","60":"安徽冶金科技职业学院","61":"安徽矿业职业技术学院","62":"合肥财经职业学院","63":"合肥共达职业技术学院","64":"合肥经济技术职业学院","65":"合肥科技职业学院","66":"合肥信息技术职业学院","67":"安徽绿海商务职业学院","68":"蚌埠城市轨道交通职业学院","69":"蚌埠经济技术职业学院","70":"合肥滨湖职业技术学院","71":"阜阳科技职业学院","72":"宿州航空职业学院","73":"芜湖航空职业学院","74":"芜湖医药健康职业学院","75":"安徽艺术学院","76":"滁州学院","77":"铜陵学院","78":"黄山学院","79":"巢湖学院","80":"淮南师范学院","81":"皖西学院","82":"合肥师范学院","83":"安徽科技工程大学","84":"安庆师范大学","85":"池州学院","86":"蚌埠学院","87":"合肥城市学院","88":"淮北理工学院","89":"合肥经济学院","90":"安徽外国语学院","91":"安徽文达信息工程学院","92":"安徽三联学院","93":"安徽新华学院","94":"安徽职业技术大学 · 对口本科","95":"芜湖职业技术大学 · 对口本科","96":"六安应用科技职业学院"}/*end-school-names*/;
+      const id=Number(new URLSearchParams(location.search).get('id'));
+      const label=names[id];
+      if(label){
+        const title=document.createElement('b');
+        title.textContent=label;
+        document.getElementById('detail-loading').prepend(title);
+      }
+    })();
+    </script>
+    <link rel="stylesheet" href="css/style.css?v=20261227e">
+    <link rel="stylesheet" href="css/schools.css?v=20261227e">
+    <link rel="stylesheet" href="css/study.css?v=20261227e">
+    <script>
+      document.getElementById("early-school").remove();
+      document.querySelector(".early-card:not(#detail-loading)")?.remove();
+    </script>
     <!-- 院校头部 -->
     <div class="detail-header" id="detail-head" style="position:relative"></div>
 
@@ -43,7 +87,7 @@
     <div class="info-grid" id="basic-info"></div>
 
     <!-- Tab 切换 -->
-    <div class="tab-switch">
+    <div class="tab-switch" hidden>
       <div class="tab-item active" data-tab="plan">招生计划</div>
       <div class="tab-item" data-tab="rule">录取规则</div>
       <div class="tab-item" data-tab="score">2026 分数</div>
@@ -63,8 +107,5 @@
     <div class="tabbar"></div>
   </div>
 
-  <script src="js/special-policy.js?v=20261227d" defer></script>
-  <script src="js/app.js?v=20261227d" defer></script>
-  <script src="js/student.js?v=20261227d" defer></script>
 </body>
 </html>

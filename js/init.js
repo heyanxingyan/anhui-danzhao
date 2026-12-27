@@ -17,16 +17,21 @@
         if(firstView)warm(page,id);
         const hint=navigator.connection;
         if(hint?.saveData||/2g|3g/.test(hint?.effectiveType||''))return;
-        const queue=page==='index'?['college-list','major-search','score-trend']:page==='college-list'?['college-detail']:page==='score-trend'?['probability']:page==='major-search'?['favorites']:[];
-        queue.forEach((key,i)=>setTimeout(()=>{if(!document.hidden)warm(key)},350+i*1350));
-        let last='';
+        // Warm only on an actual navigation hint. Never race the first search with speculative downloads.
+        let last='',intent;
         const hintPage=e=>{
           if(e.type==='pointerover'&&e.pointerType!=='mouse')return;
           const a=e.target.closest('a[href]');
           if(!a||a.origin!==location.origin)return;
           const name=a.pathname.split('/').pop().replace(/\.html$/,'');
-          if(name!==last&&['index','college-list','major-search','college-detail','score-trend','timeline','about','favorites','major-detail','ranking','probability'].includes(name)){
-            last=name;warm(name);
+          const dest=new URL(a.href);
+          const school=name==='college-detail'?dest.searchParams.get('id'):null;
+          const key=name+':'+(school||'');
+          if(key!==last&&['index','college-list','major-search','college-detail','score-trend','timeline','about','favorites','major-detail','ranking','probability'].includes(name)){
+            clearTimeout(intent);
+            const start=()=>{if(!document.hidden&&key!==last){last=key;warm(name,school)}};
+            if(e.type==='pointerdown')start();
+            else intent=setTimeout(()=>{if(a.matches(':hover'))start()},160);
           }
         };
         document.addEventListener('pointerover',hintPage,{passive:true});
@@ -60,11 +65,7 @@ if(typeof document!=='undefined'&&document.currentScript&&typeof window.addEvent
   document.addEventListener('DOMContentLoaded',()=>{
     if(document.querySelector('script[src^="js/app"]')&&typeof renderIndex!=='function'&&typeof renderFavorites!=='function')notice();
     if(document.querySelector('script[defer][src^="js/data"]')&&typeof COLLEGES==='undefined')notice();
-    const status=document.getElementById('detail-loading');
-    if(status&&window.schoolDataReady){
-      const t=setTimeout(()=>{if(status.isConnected)status.innerHTML='网络较慢，仍在读取资料。 <a href="">重新加载</a> · <a href="college-list.html">返回院校库</a>'},5500);
-      window.schoolDataReady.then(()=>clearTimeout(t));
-    }
+
   });
 }
 
@@ -153,7 +154,7 @@ if(typeof Image==='function' && typeof document!=='undefined' && document.curren
     image.src=new URL(path,site).href;
   };
   const page=document.body.dataset.page;
-  if(['index','college-detail','college-list'].includes(page)){
+  function hydrateImages(){
     const loadBadges=()=>ready('campus/seals.webp','badges-ready');
     const hot=page==='index'&&document.querySelector('#hot-colleges');
     if(hot&&typeof IntersectionObserver==='function'){
@@ -162,7 +163,7 @@ if(typeof Image==='function' && typeof document!=='undefined' && document.curren
         observer.disconnect();loadBadges();
       },{rootMargin:'180px 0px'});
       observer.observe(hot);
-    }else loadBadges();
+    }else if(page!=='college-detail'||document.querySelector('#detail-head .seal'))loadBadges();
     if(page==='college-detail'){
       const id=Number(new URLSearchParams(location.search).get('id'));
       const key=id===94?35:id===95?55:id;
@@ -171,4 +172,18 @@ if(typeof Image==='function' && typeof document!=='undefined' && document.curren
       }
     }
   }
+  // Wait for the data before downloading the crest atlas or campus photo.
+  if(page==='college-detail')window.addEventListener('school-rendered',hydrateImages,{once:true});
+  else if(page==='college-list')document.addEventListener('DOMContentLoaded',()=>{
+    if(document.querySelector('#college-list .college-card'))hydrateImages();
+    else {
+      const list=document.getElementById('college-list');
+      if(!list)return;
+      const observer=new MutationObserver(()=>{
+        if(list.querySelector('.college-card')){observer.disconnect();hydrateImages()}
+      });
+      observer.observe(list,{childList:true,subtree:true});
+    }
+  },{once:true});
+  else if(page==='index')hydrateImages();
 }
