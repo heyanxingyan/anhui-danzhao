@@ -2701,6 +2701,19 @@ function renderCompare() {
   const ids = [...new Set((Array.isArray(raw) ? raw : []).map(Number))]
     .filter(id => Number.isInteger(id) && getCollegeById(id)).slice(0,4);
   const list = ids.map(id => getCollegeById(id));
+  // Never import a shared URL into local history. Respect the existing history switch.
+  if(!shared && ids.length>=2){
+    try{
+      const key='anhui_danzhao_student_v1',s=JSON.parse(localStorage.getItem(key)||'{}');
+      if(s && typeof s==='object' && !Array.isArray(s) && s.remember!==false){
+        const groups=Array.isArray(s.compareHistory)?s.compareHistory.filter(Array.isArray):[];
+        if(groups[0]?.join()!==ids.join()){
+          s.compareHistory=[ids,...groups.filter(g=>g.join()!==ids.join())].slice(0,5);
+          localStorage.setItem(key,JSON.stringify(s));
+        }
+      }
+    }catch{} // Storage may be unavailable; comparison itself still works.
+  }
   const diff = body.querySelector('#cmp-diff')?.checked && ids.length > 1;
   const trackName = c => c.isDuikouBenke ? '对口本科' : '分类考试';
 

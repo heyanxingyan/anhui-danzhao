@@ -143,6 +143,10 @@ function specialBreakdown(m){
   const items=[['老区专项',m.plan2026RevolutionaryArea],['退役军人',m.plan2026RetiredMilitary],['村医定向',m.plan2026RuralDoctor]].filter(([label,n])=>n>0);
   return items.length?'<p class="special-counts">'+items.map(([label,n])=>label+' '+n+' 人').join(' · ')+'</p>':'';
 }
+function getMajorCategoryName(key) {
+  if (!key || typeof MAJOR_CATEGORIES === 'undefined') return '';
+  return MAJOR_CATEGORIES.find(c => c.key === key)?.name || '';
+}
 function majorGroups(filters={}) {
   const {kw='',cat='',city='',nature='',track='',fee='',exam='',sort=''}=filters;
   const map=new Map(),term=kw.trim().toLowerCase();
@@ -209,10 +213,6 @@ function examHintsFor(m,track){
   if(track==='zx')return '';
   const hints=(m.examHints||[]).filter(h=>track==='gz'?h.startsWith('普高'):track==='zz'?h.startsWith('中职'):true);
   return hints.join(' · ');
-}
-function getMajorCategoryName(key) {
-  if (!key || typeof MAJOR_CATEGORIES === 'undefined') return '';
-  return MAJOR_CATEGORIES.find(c => c.key === key)?.name || '';
 }
 /* 2027 年省级志愿规则。分专业通道由 2026 年有计划的类别生成，不能用于审核资格。 */
 const PlanReview = (() => {
@@ -535,10 +535,11 @@ document.addEventListener('DOMContentLoaded',()=>{renderFavorites();renderFooter
     if(k==='compare'&&typeof getCompareList==='function')return getCompareList();
     const v=get(k,[]);return Array.isArray(v)?(k==='rows'?v.map(current).filter(r=>r&&typeof r.name==='string'):v):[]
   };
-  const base=()=>({track:'',city:'',interest:'',budget:'',nature:'',preferredExam:'',recent:[],majors:[],checked:[],schemes:[],active:'默认方案',remember:true,living:'',housing:'',months:10});
+  const base=()=>({track:'',city:'',interest:'',budget:'',nature:'',preferredExam:'',recent:[],compareHistory:[],majors:[],checked:[],schemes:[],active:'默认方案',remember:true,living:'',housing:'',months:10});
   function state(){
     const s={...base(),...get('state',{})};
     for(const k of ['recent','majors','checked','schemes'])if(!Array.isArray(s[k]))s[k]=[];
+    s.compareHistory=s.remember&&Array.isArray(s.compareHistory)?s.compareHistory.filter(g=>Array.isArray(g)&&g.length>=2&&g.length<=4&&g.every(id=>Number.isInteger(id)&&school(id))).slice(0,5):[];
     s.majors=s.majors.map(current).filter(m=>typeof m?.name==='string'&&typeof m.code==='string');
     s.schemes=s.schemes.filter(p=>typeof p?.name==='string'&&Array.isArray(p.rows)).map(p=>({...p,rows:p.rows.map(current)}));
     for(const k of ['city','interest','budget','nature','track','preferredExam','active','living','housing'])if(typeof s[k]!=='string')s[k]=base()[k];
@@ -658,6 +659,10 @@ document.addEventListener('DOMContentLoaded',()=>{renderFavorites();renderFooter
     s.living=money(p.living);s.housing=money(p.housing);s.budget=money(p.budget);
     ok(Number.isInteger(p.months)&&p.months>=1&&p.months<=12);s.months=p.months;
     s.recent=s.remember?idList(p.recent,12):[];
+    if(s.remember&&p.compareHistory!==undefined){
+      ok(Array.isArray(p.compareHistory)&&p.compareHistory.length<=5);
+      s.compareHistory=p.compareHistory.map(g=>{const group=idList(g,4);ok(group.length>=2);return group});
+    }
     ok(Array.isArray(p.checked)&&p.checked.every(n=>Number.isInteger(n)&&n>=0&&n<checklist.length));s.checked=[...new Set(p.checked)];
     const pool=new Set(majorGroups().map(m=>JSON.stringify([m.name,m.code])));
     ok(Array.isArray(p.majors)&&p.majors.length<=pool.size);
@@ -701,6 +706,10 @@ document.addEventListener('DOMContentLoaded',()=>{renderFavorites();renderFooter
       q('personal-track').textContent=(tracks[s.track]||'选择报考通道')+' ›';
       q('personal-count').textContent=rows.length+' 项志愿 · '+list('favs').length+' 个院校收藏';
       q('recent-compare').innerHTML=list('compare').length?'<a href="compare.html">正在对比　'+list('compare').map(schoolLabel).join('、')+' ›</a>':'<a href="compare.html">选择院校对比 ›</a>';
+      if(s.compareHistory.length){
+        const box=q('recent-compare');
+        box.insertAdjacentHTML('beforeend','<p>最近查看的对比</p>'+s.compareHistory.map(g=>'<a href="compare.html?ids='+g.join(',')+'">'+g.map(schoolLabel).join('、')+' ›</a>').join(''));
+      }
       for(const k of ['living','housing','months'])restore(q('cost-'+k),s[k]);
       schedule();matches();budget();
     }
@@ -743,6 +752,22 @@ document.addEventListener('DOMContentLoaded',()=>{renderFavorites();renderFooter
           return '<p>'+schoolLabel(w.id)+' · '+esc(w.name)+'<br>'+(Number.isFinite(m?.fee)&&m.fee>0?'计入参考学费后约 '+(fixed+m.fee).toLocaleString('zh-CN')+' 元':'学费待核，暂不估算合计')+'</p>'
         }).join('')
     }
+    function reason(s,c,m,count){
+      const why=[];
+      if(s.track)why.push(tracks[s.track]+'有 '+count+' 个计划名额');
+      if(s.city)why.push('位于'+c.city);
+      if(s.nature)why.push(c.nature+'院校');
+      if(s.interest){
+        const kw=s.interest.trim().toLowerCase();
+        const field=[[m.name,'专业名'],[m.code,'专业代码'],[m.categoryText,'专业类别'],[getMajorCategoryName(m.category),'专业大类'],[c.name,'校名']].find(([v])=>String(v||'').toLowerCase().includes(kw));
+        if(field)why.push(field[1]+'匹配“'+s.interest+'”');
+      }
+      if(s.budget)why.push('参考学费在 '+s.budget+' 元以内');
+      if(s.preferredExam)why.push(c.interview?.form||'请核对面试要求');
+      const urls=[c.interview?.source,c.id===21&&c.interview?.extra].filter(u=>u&&/^https:\/\//.test(u));
+      const links=urls.map((u,i)=>'<a target="_blank" rel="noopener noreferrer" href="'+esc(u)+'">'+(urls.length>1?(i?'原商贸':'原机电'):'')+'2026 年章程 ↗</a>').join('　');
+      return '<p><b>匹配理由</b>　'+esc(why.join('，'))+'。</p><p>'+links+'</p>';
+    }
     function matches(){
       const s=state(),host=q('suggested'),track=tracks[s.track],opts={kw:s.interest,track:s.track,city:s.city,nature:s.nature,fee:s.budget,exam:s.preferredExam};
       const filters=Object.entries(opts).filter(([,v])=>v);
@@ -754,7 +779,7 @@ document.addEventListener('DOMContentLoaded',()=>{renderFavorites();renderFooter
       const seen=new Set(),picks=records.filter(({c})=>!seen.has(c.id)&&seen.add(c.id)).slice(0,6);
       host.innerHTML='<p>'+esc(terms.join(' · '))+'</p>'+
         (groups.length?'<b>'+groups.length+' 个专业 · '+seen.size+' 条院校记录</b>':'<p>没有匹配项，请放宽条件或换个关键词。不会自动放宽你的要求。</p>')+
-        picks.map(({m,c,count})=>'<article><a href="college-detail.html?id='+c.id+'">'+schoolLabel(c.id)+' ›</a><p>'+esc(c.city)+' · '+esc(c.nature)+' · '+(c.isDuikouBenke?'对口本科':'分类考试')+'</p><a href="'+majorLink({name:m.name,code:m.code||''})+'">'+esc(m.name)+' ›</a><p>'+(track||'该专业合计')+' '+count+' 人 · '+(m.fee>0?'参考学费 '+m.fee+' 元/年':'学费待核')+'</p>'+(s.track==='zx'?specialBreakdown(m):'')+wishButton(c,m,s.track)+'</article>').join('')+
+        picks.map(({m,c,count})=>'<article><a href="college-detail.html?id='+c.id+'">'+schoolLabel(c.id)+' ›</a><p>'+esc(c.city)+' · '+esc(c.nature)+' · '+(c.isDuikouBenke?'对口本科':'分类考试')+'</p><a href="'+majorLink({name:m.name,code:m.code||''})+'">'+esc(m.name)+' ›</a><p>'+(track||'该专业合计')+' '+count+' 人 · '+(m.fee>0?'参考学费 '+m.fee+' 元/年':'学费待核')+'</p>'+(s.track==='zx'?specialBreakdown(m):'')+reason(s,c,m,count)+wishButton(c,m,s.track)+'</article>').join('')+
         '<a href="'+esc(url)+'">查看全部匹配与报考限制 ›</a>';
     }
     function switchPlan(kind,index){
@@ -775,12 +800,27 @@ document.addEventListener('DOMContentLoaded',()=>{renderFavorites();renderFooter
       s.active=plan.name;
       if(commit({state:s,rows:plan.rows}))location.reload();
     }
+    const note=q('preference-note');
+    let refreshTimer;
+    function autoSave(control){
+      if(!control.name||!control.validity.valid){
+        note.textContent='请检查输入格式，未保存此次修改。';return;
+      }
+      const value=control.value.trim();
+      if(update({[control.name]:value})){
+        delete control.dataset.pendingEdit;
+        note.textContent='选校偏好已自动保存在本机。';
+        clearTimeout(refreshTimer);refreshTimer=setTimeout(matches,200);
+      }else note.textContent='无法自动保存，请检查浏览器存储权限。';
+    }
+    form.addEventListener('input',e=>{if(!e.isComposing)autoSave(e.target)});
+    form.addEventListener('compositionend',e=>autoSave(e.target));
     form.onsubmit=e=>{
       e.preventDefault();const patch=Object.fromEntries(new FormData(form));
       patch.interest=patch.interest.trim();
       if(update(patch)){saved(form);refresh();q('matches').open=true;location.hash='matches';q('matches').scrollIntoView({block:'start'});notify('选校偏好已保存在本机')}
     };
-    q('forget-preferences').onclick=()=>{if(update({city:'',interest:'',budget:'',track:'',nature:'',preferredExam:''})){saved(form);refresh()}};
+    q('forget-preferences').onclick=()=>{if(update({city:'',interest:'',budget:'',track:'',nature:'',preferredExam:''})){saved(form);note.textContent='已清除选校偏好。';refresh()}};
     q('plan-selector').onchange=e=>switchPlan('select',Number(e.target.value)-1);
     pane.addEventListener('click',e=>{
       const btn=e.target.closest('button');if(!btn)return;
@@ -788,8 +828,8 @@ document.addEventListener('DOMContentLoaded',()=>{renderFavorites();renderFooter
       if(btn.dataset.unstar!==undefined){const s=state();s.majors.splice(Number(btn.dataset.unstar),1);if(update({majors:s.majors}))refresh()}
     });
     q('steps').onchange=()=>{const checked=[...q('steps').querySelectorAll(':checked')].map(el=>+el.dataset.step);if(update({checked}))q('done-count').textContent=checked.length+' / '+checklist.length};
-    q('remember-history').onchange=e=>{if(update({remember:e.target.checked,recent:e.target.checked?state().recent:[]}))refresh()};
-    q('clear-history').onclick=()=>{if(update({recent:[]}))refresh()};
+    q('remember-history').onchange=e=>{if(update({remember:e.target.checked,recent:e.target.checked?state().recent:[],compareHistory:e.target.checked?state().compareHistory:[]}))refresh()};
+    q('clear-history').onclick=()=>{if(update({recent:[],compareHistory:[]}))refresh()};
     q('remove-personal').onclick=()=>{
       if(!confirm('删除本站保存在这个浏览器中的全部方案、收藏、对比、偏好和浏览记录？建议先导出完整备份。'))return;
       if(commit(Object.fromEntries(Object.keys(storeKeys).map(k=>[k,null]))))location.reload()
@@ -827,6 +867,7 @@ document.addEventListener('DOMContentLoaded',()=>{renderFavorites();renderFooter
     window.addEventListener('study-rows',()=>{schedule();budget();counts()});
     refresh();
     window.studyReady?.();
+    for(const el of form.querySelectorAll('[data-pending-edit]'))autoSave(el);
   }
 })();
 ;

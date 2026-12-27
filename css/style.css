@@ -3358,3 +3358,9 @@ html:not(.badges-ready) .page .seal{visibility:hidden;background-image:none!impo
 .prob-container button.prob-type-tab{border:0;font-family:inherit;min-height:44px;touch-action:manipulation;color:var(--text)}
 .prob-container button.prob-type-tab.active{color:white}
 .prob-container label.prob-label{display:block}
+
+@media(prefers-reduced-motion:no-preference){
+  html:not(.quiet) .page :is(.fav-btn.active,.cmp-btn.active,[data-pick][aria-pressed="true"]){animation:pick-confirm .24s ease-out}
+  html:not(.quiet) .page :is(.filter-chip,.prob-type-tab,[data-study-track]){transition:color .16s,background-color .16s,box-shadow .16s,scale .14s}
+  @keyframes pick-confirm{0%{scale:1}45%{scale:1.075}100%{scale:1}}
+}

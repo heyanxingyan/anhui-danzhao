@@ -5,11 +5,12 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>我的备考 - 安徽单招信息查询</title>
-  <link rel="preload" as="script" href="js/data-major-search.js?v=20261227c">
-  <link rel="preload" as="script" href="js/app-study.js?v=20261227c">
-  <link rel="stylesheet" href="css/style.css?v=20261227c">
-  <script src="js/init.js?v=20261227c" defer></script>
-  <link rel="stylesheet" href="css/study.css?v=20261227c">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiIgZmlsbD0ibm9uZSI+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iOCIgZmlsbD0iIzIzNTRlZSIvPjxwYXRoIGQ9Ik0yIDI1IDEzIDUuNWEyLjEgMi4xIDAgMCAxIDMuNy4xbDMuNiA3LTQuMiAzLjgtMi4xLTQuM0w3IDI1WiIgZmlsbD0id2hpdGUiLz48cGF0aCBkPSJtMTEgMjUgMTEuNi0xMi41TDMwIDI1aC02bC0yLjctNS4xLTUgNS4xWiIgZmlsbD0iIzllZWVmZiIvPjxwYXRoIGQ9Ik0yNCAxLjhjLjggMy4yIDEuNiA0IDQuOCA0LjgtMy4yLjgtNCAxLjYtNC44IDQuOC0uOC0zLjItMS42LTQtNC44LTQuOEMyMi40IDUuOCAyMy4yIDUgMjQgMS44WiIgZmlsbD0id2hpdGUiLz48L3N2Zz4=">
+  <link rel="preload" as="script" href="js/data-major-search.js?v=20261227d">
+  <link rel="preload" as="script" href="js/app-study.js?v=20261227d">
+  <link rel="stylesheet" href="css/style.css?v=20261227d">
+  <script src="js/init.js?v=20261227d" defer></script>
+  <link rel="stylesheet" href="css/study.css?v=20261227d">
 </head>
 <body data-page="favorites">
   <div class="page">
@@ -56,7 +57,7 @@
   </section>
   <details class="study-panel" id="profile">
     <summary>选校偏好</summary>
-    <p>以下均可选填，只在本机匹配。普高和中职高职分开看计划，对口本科还要核对中职专业。专项有单独的资格要求。</p>
+    <p>偏好均可选填，有效输入自动保存在本机，重置可清除。普高和中职高职分开看计划，对口本科还要核对中职专业。专项有单独的资格要求。</p>
     <form id="study-profile"><div class="study-inputs">
       <label>报考通道<select name="track"><option value="">不限通道</option><option value="gz">普高</option><option value="zz">中职高职</option><option value="bk">对口本科</option><option value="zx">专项计划</option></select></label>
       <label>意向城市<select name="city"><option value="">全省</option></select></label>
@@ -64,7 +65,7 @@
       <label>每年学费上限（元）<input type="text" name="budget" placeholder="不限" inputmode="numeric" pattern="[0-9]{1,7}" maxlength="7"></label>
       <label>办学性质<select name="nature"><option value="">不限</option><option>公办</option><option>民办</option></select></label>
       <label>面试安排<select name="preferredExam"><option value="">不限</option><option value="none">普通报考无面试</option><option value="yes">院校有面试安排</option></select></label>
-    </div><div class="study-actions"><button type="submit" class="study-button">保存并查看匹配</button><button type="button" id="forget-preferences">重置偏好</button></div></form>
+    </div><div class="study-actions"><button type="submit" class="study-button">保存并查看匹配</button><button type="button" id="forget-preferences">重置偏好</button></div><p id="preference-note" role="status"></p></form>
   </details>
   <details id="matches" class="study-panel">
     <summary>选校报告 · 2026 年参考</summary>
@@ -106,7 +107,7 @@
   </details>
   <details class="study-panel" id="saved-majors"><summary>专业收藏</summary><a href="#major-compare">对比收藏专业 ›</a><div id="saved-major-links" class="study-links"></div></details>
   <details class="study-panel" id="recent"><summary>最近浏览与院校对比</summary><div id="recent-compare"></div><div id="recent-schools" class="study-links"></div>
-    <label><input type="checkbox" id="remember-history">在本机保留最近 12 条院校记录</label><p>关闭时删除已有浏览记录。</p><button id="clear-history">清空浏览记录</button>
+    <label><input type="checkbox" id="remember-history">在本机保留最近 12 条浏览和 5 组对比</label><p>关闭时删除浏览和对比历史，当前对比清单保留。</p><button id="clear-history">清空浏览与对比历史</button>
   </details>
   <details class="study-panel" id="my-data"><summary>备份、恢复与隐私</summary>
     <p>本站不需要姓名、证件号或考生号。个人偏好在浏览器中匹配，不随报告跳转地址发送。</p>
@@ -128,8 +129,8 @@
     <div class="tabbar"></div>
   </div>
 
-  <script src="js/data-major-search.js?v=20261227c" defer></script>
-  <script src="js/app-study.js?v=20261227c" defer></script>
+  <script src="js/data-major-search.js?v=20261227d" defer></script>
+  <script src="js/app-study.js?v=20261227d" defer></script>
 </body>
 </html>
 
