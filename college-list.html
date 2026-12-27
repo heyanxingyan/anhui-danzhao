@@ -7,14 +7,26 @@
   <title>院校列表 - 安徽单招信息查询</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiIgZmlsbD0ibm9uZSI+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iOCIgZmlsbD0iIzIzNTRlZSIvPjxwYXRoIGQ9Ik0yIDI1IDEzIDUuNWEyLjEgMi4xIDAgMCAxIDMuNy4xbDMuNiA3LTQuMiAzLjgtMi4xLTQuM0w3IDI1WiIgZmlsbD0id2hpdGUiLz48cGF0aCBkPSJtMTEgMjUgMTEuNi0xMi41TDMwIDI1aC02bC0yLjctNS4xLTUgNS4xWiIgZmlsbD0iIzllZWVmZiIvPjxwYXRoIGQ9Ik0yNCAxLjhjLjggMy4yIDEuNiA0IDQuOCA0LjgtMy4yLjgtNCAxLjYtNC44IDQuOC0uOC0zLjItMS42LTQtNC44LTQuOEMyMi40IDUuOCAyMy4yIDUgMjQgMS44WiIgZmlsbD0id2hpdGUiLz48L3N2Zz4=">
   <script>
+    // Search redirects preserve the current school identity and the two historical plans.
+    function schoolAliasId(query){
+      const key=query.replace(/\s+/g,'');
+      if(['安徽商贸职业技术学院','安徽机电职业技术学院','安徽商贸','安徽机电','商贸','机电','安商贸','安机电'].includes(key))return 21;
+      if(['铜职','铜职院','铜陵职院','铜陵职业学院'].includes(key))return 52;
+      if(['芜职','芜职院','芜湖职业技术学院'].includes(key))return 55;
+      if(['安徽职业技术学院','安职院'].includes(key))return 35;
+      return 0;
+    }
+    function isAliasMatch(id,alias){
+      return id===alias||(alias===55&&id===95)||(alias===35&&id===94);
+    }
     function markEdit(e){
       if(e.target.matches('[data-filter],#college-search'))e.target.dataset.edited='1';
     }
     document.addEventListener('input',markEdit,true);
   </script>
-  <script src="js/init.js?v=20261228b" defer></script>
-  <script src="js/data-directory.js?v=20261228b" defer></script>
-  <script src="js/app-schools.js?v=20261228b" defer></script>
+  <script src="js/init.js?v=20261228c" defer></script>
+  <script src="js/data-directory.js?v=20261228c" defer></script>
+  <script src="js/app-schools.js?v=20261228c" defer></script>
 <style id="early-school">
 *{box-sizing:border-box}
 body{margin:0;background:#f3f6fb;color:#121f37;font:14px/1.55 system-ui,sans-serif}
@@ -32,10 +44,12 @@ body{margin:0;background:#f3f6fb;color:#121f37;font:14px/1.55 system-ui,sans-ser
 @media(prefers-color-scheme:dark){body{background:#0a1222;color:#edf4ff}.navbar,.search-bar,.early-card{background:#152135}.navbar .back-btn{background:#1c3654;color:#98ccff}}
 @media(min-width:900px){.page{max-width:1120px;padding-top:77px;margin:auto}.navbar{justify-content:start;padding-left:60px;font-size:24px;position:relative}.search-bar{height:56px;margin-top:12px}body[data-page=college-detail] .page{max-width:940px;padding-inline:12px}}
 </style>
-  <link rel="preload" as="style" href="css/academic.css?v=20261228b">
-  <link rel="preload" as="style" href="css/schools.css?v=20261228b">
+  <link rel="preload" as="style" href="css/academic.css?v=20261228c">
+  <link rel="preload" as="style" href="css/schools.css?v=20261228c">
 <style>
 #quick-schools{margin:15px 12px;padding:8px 18px;border-radius:18px;font-size:14px;line-height:1.5;background:white;color:#172841}
+#quick-schools [hidden]{display:none!important}
+#quick-schools button,#quick-schools .retry-quick{color:inherit;font:inherit;font-size:14px;border:0;min-height:44px;width:100%;border-radius:12px;background:#468cf51c;text-align:center;margin:4px 0 8px;cursor:pointer}
 #quick-schools a{display:block;padding:12px 0;color:inherit;border-top:1px solid #8195ae40;font-size:16px;font-weight:600;text-decoration:none}#quick-schools a:active{opacity:.68}
 #quick-schools small,#quick-schools p{font-weight:400;font-size:13px;display:block;color:#47648b;margin:4px 0 0}#quick-schools p{padding:6px 0 12px}
 @media(prefers-color-scheme:dark){#quick-schools{background:#152135;color:#edf4ff}#quick-schools p,#quick-schools small{color:#abcaf0}}
@@ -54,7 +68,7 @@ body{margin:0;background:#f3f6fb;color:#121f37;font:14px/1.55 system-ui,sans-ser
       <input type="text" id="college-search" aria-label="搜索院校、专业或城市" placeholder="输入院校、专业或城市">
     </div>
 
-    <section id="quick-schools" aria-label="院校速查"><p role="status"></p><div></div></section>
+    <section id="quick-schools" aria-label="院校速查"><p role="status"></p><div></div><button hidden type="button">显示更多院校</button><a hidden class="retry-quick" href="">重新加载完整数据</a></section>
     <script>
     (()=>{
     const names=/*school-names*/{"1":"宿州学院","2":"合肥幼儿师范高等专科学校","3":"马鞍山师范高等专科学校","4":"阜阳幼儿师范高等专科学校","5":"桐城师范高等专科学校","6":"安徽第二医学院","7":"安徽中医药高等专科学校","8":"安庆医药高等专科学校","9":"安徽财贸职业学院","10":"安徽城市管理职业学院","11":"安徽电气工程职业技术学院","12":"安徽电子信息职业技术学院","13":"安徽工贸职业技术学院","14":"安徽工商职业学院","15":"安徽工业经济职业技术学院","16":"安徽工业职业技术学院","17":"安徽广播影视职业技术学院","18":"安徽国防科技职业学院","19":"安徽国际商务职业学院","20":"安徽黄梅戏艺术职业学院","21":"安徽应用技术职业大学","22":"安徽交通职业技术学院","23":"安徽警官职业学院","24":"安徽粮食工程职业学院","25":"安徽林业职业技术学院","26":"安徽汽车职业技术学院","28":"安徽审计职业学院","29":"安徽水利水电职业技术学院","30":"安徽体育运动职业技术学院","31":"安徽卫生健康职业学院","32":"安徽新闻出版职业技术学院","33":"安徽艺术职业学院","34":"安徽邮电职业技术学院","35":"安徽职业技术大学 · 分类考试","36":"安徽中澳科技职业学院","37":"安庆职业技术学院","38":"亳州职业技术学院","39":"池州职业技术学院","40":"滁州城市职业学院","41":"滁州职业技术学院","42":"阜阳职业技术学院","43":"合肥通用职业技术学院","44":"合肥职业技术学院","45":"淮北职业技术学院","46":"淮南联合大学","47":"淮南职业技术学院","48":"黄山职业技术学院","49":"徽商职业学院","50":"六安职业技术学院","51":"马鞍山职业技术学院","52":"铜陵职业技术学院","53":"皖北卫生职业学院","54":"皖西卫生职业学院","55":"芜湖职业技术大学 · 分类考试","56":"宿州职业技术学院","57":"宣城职业技术学院","58":"安徽扬子职业技术学院","59":"万博科技职业学院","60":"安徽冶金科技职业学院","61":"安徽矿业职业技术学院","62":"合肥财经职业学院","63":"合肥共达职业技术学院","64":"合肥经济技术职业学院","65":"合肥科技职业学院","66":"合肥信息技术职业学院","67":"安徽绿海商务职业学院","68":"蚌埠城市轨道交通职业学院","69":"蚌埠经济技术职业学院","70":"合肥滨湖职业技术学院","71":"阜阳科技职业学院","72":"宿州航空职业学院","73":"芜湖航空职业学院","74":"芜湖医药健康职业学院","75":"安徽艺术学院","76":"滁州学院","77":"铜陵学院","78":"黄山学院","79":"巢湖学院","80":"淮南师范学院","81":"皖西学院","82":"合肥师范学院","83":"安徽科技工程大学","84":"安庆师范大学","85":"池州学院","86":"蚌埠学院","87":"合肥城市学院","88":"淮北理工学院","89":"合肥经济学院","90":"安徽外国语学院","91":"安徽文达信息工程学院","92":"安徽三联学院","93":"安徽新华学院","94":"安徽职业技术大学 · 对口本科","95":"芜湖职业技术大学 · 对口本科","96":"六安应用科技职业学院"}/*end-school-names*/,info=/*school-quick*/{"1":["宿州",0,0,0,215],"2":["合肥",180,184,31,0],"3":["马鞍山",614,780,206,0],"4":["阜阳",276,1013,111,0],"5":["安庆",553,829,118,0],"6":["合肥",196,236,74,0],"7":["芜湖",678,0,102,0],"8":["安庆",878,371,153,0],"9":["合肥",1166,2246,358,0],"10":["合肥",2613,1942,445,0],"11":["合肥",0,0,0,0],"12":["蚌埠",948,845,207,0],"13":["淮南",715,1915,370,0],"14":["合肥",855,2641,354,0],"15":["合肥",1042,1299,309,0],"16":["铜陵",608,1326,166,0],"17":["合肥",573,789,138,0],"18":["六安",668,1804,228,0],"19":["合肥",1436,1724,340,0],"20":["安庆",83,193,24,0],"21":["芜湖",2789,2733,528,0],"22":["合肥",1666,679,255,0],"23":["合肥",1296,762,242,0],"24":["合肥",704,1457,239,0],"25":["合肥",515,763,207,0],"26":["合肥",552,551,121,0],"28":["合肥",1257,1758,285,0],"29":["合肥",1245,1110,245,0],"30":["合肥",301,692,107,0],"31":["池州",805,971,174,0],"32":["合肥",602,920,185,0],"33":["合肥",254,629,97,0],"34":["合肥",285,400,70,0],"35":["合肥",1745,959,296,0],"36":["合肥",1026,1727,247,0],"37":["安庆",1129,1722,299,0],"38":["亳州",703,1026,271,0],"39":["池州",569,1612,219,0],"40":["滁州",1184,1918,348,0],"41":["滁州",1779,1507,314,0],"42":["阜阳",938,1761,301,0],"43":["合肥",896,896,208,0],"44":["合肥",937,928,185,0],"45":["淮北",903,1801,296,0],"46":["淮南",1123,2333,329,0],"47":["淮南",1398,2006,346,0],"48":["黄山",544,819,162,0],"49":["合肥",890,349,161,0],"50":["六安",1162,1742,336,0],"51":["马鞍山",748,992,160,0],"52":["铜陵",756,1133,211,0],"53":["宿州",467,1066,267,0],"54":["六安",548,359,248,0],"55":["芜湖",1142,1161,197,0],"56":["宿州",607,1486,207,0],"57":["宣城",834,1403,255,0],"58":["芜湖",1090,3271,0,0],"59":["淮南",322,645,0,0],"60":["马鞍山",110,387,53,0],"61":["淮北",344,589,0,0],"62":["合肥",773,3054,0,0],"63":["合肥",346,1006,0,0],"64":["合肥",550,1880,0,0],"65":["合肥",1044,2290,20,0],"66":["合肥",1194,2216,0,0],"67":["合肥",483,1394,0,0],"68":["蚌埠",273,897,0,0],"69":["蚌埠",345,691,0,0],"70":["合肥",646,1291,0,0],"71":["阜阳",98,765,0,0],"72":["宿州",618,1312,0,0],"73":["芜湖",400,600,0,0],"74":["芜湖",235,765,0,0],"75":["合肥",0,0,0,59],"76":["滁州",0,0,0,215],"77":["铜陵",0,0,0,195],"78":["黄山",0,0,0,312],"79":["合肥",0,0,0,293],"80":["淮南",0,0,0,195],"81":["六安",0,0,0,195],"82":["合肥",0,0,0,165],"83":["滁州",0,0,0,430],"84":["安庆",0,0,0,40],"85":["池州",0,0,0,195],"86":["蚌埠",0,0,0,30],"87":["合肥",0,0,0,187],"88":["淮北",0,0,0,644],"89":["合肥",0,0,0,644],"90":["合肥",0,0,0,234],"91":["合肥",0,0,0,644],"92":["合肥",0,0,0,537],"93":["合肥",0,0,0,195],"94":["合肥",0,0,0,391],"95":["芜湖",0,0,0,166],"96":["六安",117,299,40,0]}/*end-school-quick*/;
@@ -62,26 +76,43 @@ body{margin:0;background:#f3f6fb;color:#121f37;font:14px/1.55 system-ui,sans-ser
     const params=new URLSearchParams(location.search),type=params.get('category');
     const track=['','gaozhong','zhongzhi','zhuanxiang','duikou'].indexOf(type);
     if(!input.dataset.edited&&params.has('kw'))input.value=params.get('kw');
-    function quickSearch(){
-     const q=input.value.trim(),results=panel.querySelector('div');results.textContent='';
-     const hits=Object.keys(names).filter(id=>{const a=info[id];return (track>0?a[track]:a.slice(1).some(Boolean))&&(names[id].includes(q)||a[0].includes(q))});
-     panel.querySelector('p').textContent=(hits.length?'校名和城市速查 · '+hits.length+' 条'+(hits.length>5?'，先显示前 5 条':''):'暂未匹配校名或城市')+'。专业和筛选条件加载中。';
-     for(const id of hits.slice(0,5)){
+    const notice=panel.querySelector('p'),results=panel.querySelector('div'),more=panel.querySelector('button'),retry=panel.querySelector('a');
+    let hits=[],limit=5,failed=false;
+    function status(){
+     const count=hits.length;
+     notice.textContent=(count?'校名和城市速查 · '+count+' 条'+(count>limit?'，已显示 '+limit+' 条':''):'暂未匹配校名或城市')+(failed?'。完整数据加载失败，可继续速查。':'。专业和筛选条件加载中。');
+     more.hidden=count<=limit;
+    }
+    function append(start){
+     const block=document.createDocumentFragment();
+     for(const id of hits.slice(start,limit)){
       const [city,g,z,s,b]=info[id],a=document.createElement('a'),sub=document.createElement('small');
       a.href='college-detail.html?id='+id+(track>0?'&category='+type:'');a.textContent=names[id];
-      sub.textContent=city+' · 2026 '+(track>0?['','普高','中职','专项','对口本科'][track]+' '+info[id][track]:(b?'对口本科 ':'分类考试合计 ')+(g+z+s+b))+' 人';
-      a.appendChild(sub);results.appendChild(a);
+      sub.textContent=(id==='21'&&schoolAliasId(input.value)===21?'原安徽商贸、安徽机电合计 · ':'')+city+' · 2026 '+(track>0?['','普高','中职','专项','对口本科'][track]+' '+info[id][track]:(b?'对口本科 ':'分类考试合计 ')+(g+z+s+b))+' 人';
+      a.appendChild(sub);block.appendChild(a);
      }
+     results.appendChild(block);status();
     }
+    function quickSearch(){
+     const q=input.value.trim(),alias=schoolAliasId(q);limit=5;results.textContent='';
+     hits=Object.keys(names).filter(id=>{const a=info[id];return (track>0?a[track]:a.slice(1).some(Boolean))&&(isAliasMatch(+id,alias)||names[id].split(' · ')[0].includes(q)||a[0].includes(q))});
+     if(alias)hits.sort((a,b)=>Number(+b===alias)-Number(+a===alias));
+     if(q)params.set('kw',q);else params.delete('kw');
+     retry.href=location.pathname+(params.toString()?'?'+params:'');
+     append(0);
+    }
+    more.addEventListener('click',()=>{const start=limit;limit+=10;append(start);if(more.hidden)results.children[start]?.focus({preventScroll:true})});
     input.addEventListener('input',quickSearch);quickSearch();
+    const timer=setTimeout(()=>{retry.hidden=false},5500);
     window.addEventListener('DOMContentLoaded',()=>{
-     if(!document.querySelector('.query-wait')){input.removeEventListener('input',quickSearch);panel.remove()}
-     else {const text=panel.querySelector('p');const fallback=()=>{text.textContent=text.textContent.replace('专业和筛选条件加载中。','完整数据加载失败，可继续速查。')};fallback();input.addEventListener('input',fallback)}
+      clearTimeout(timer);
+      if(!document.querySelector('.query-wait')){input.removeEventListener('input',quickSearch);panel.remove()}
+      else {failed=true;retry.hidden=false;status()}
     },{once:true});
     })();
     </script>
-    <link rel="stylesheet" href="css/academic.css?v=20261228b">
-    <link rel="stylesheet" href="css/schools.css?v=20261228b">
+    <link rel="stylesheet" href="css/academic.css?v=20261228c">
+    <link rel="stylesheet" href="css/schools.css?v=20261228c">
     <script>
       document.getElementById("early-school").remove();
 

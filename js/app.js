@@ -571,6 +571,7 @@ function applyFilters(category, kw) {
   const channel=['gaozhong','zhongzhi','zhuanxiang','duikou'].indexOf(category);
   if(channel>=0)list=list.filter(c=>channel===3?c.isDuikouBenke:!c.isDuikouBenke&&[c.plan2026Gaozhong,c.plan2026Zhongzhi,c.plan2026Zhuanxiang][channel]>0);
   listState.matches=new Map();
+  const alias=kw&&typeof schoolAliasId==='function'?schoolAliasId(kw):0;
   if(kw){
     list=list.filter(c=>{
       const matches=[];
@@ -583,7 +584,7 @@ function applyFilters(category, kw) {
         });
       }
       if(matches.length)listState.matches.set(c.id,matches);
-      return matches.length||c.name.includes(kw)||(c.city||'').includes(kw);
+      return (alias&&isAliasMatch(c.id,alias))||matches.length||c.name.includes(kw)||(c.city||'').includes(kw);
     });
   }
   listState.category=category;
@@ -610,6 +611,7 @@ function applyFilters(category, kw) {
   if (interview === 'yes') list = list.filter(c => c.interview && c.interview.hasInterview);
   if (interview === 'no') list = list.filter(c => c.interview?.hasInterview === false);
 
+  if(alias)list.sort((a,b)=>Number(b.id===alias)-Number(a.id===alias));
   document.getElementById('result-count').textContent = '共 ' + list.length + ' 条记录';
   listState.filtered = list;
   listState.page = 1;
@@ -632,6 +634,7 @@ function renderCollegeListItems(reset) {
   const curCat=listState.category;
   const chosen=new Set(getCompareList());
   const cards = slice.map(c => {
+    const aliasLabel=c.id===21&&typeof schoolAliasId==='function'&&schoolAliasId(document.getElementById('college-search')?.value||'')===21?'原安徽商贸、安徽机电合计 · ':'';
     const hit=listState.matches.get(c.id)||[];
     const matchLabel=hit.slice(0,2).map(m=>majorText(m.name)+' '+m.n+' 人').join(' · ')+(hit.length>2?' 等 '+hit.length+' 个专业':'');
     let planText = '';
@@ -664,7 +667,7 @@ function renderCollegeListItems(reset) {
         ${c.hot ? '<span class="tag tag-hot">热门</span>' : ''}
       </div>
       <div class="meta-row">
-        <span>${c.city} · ${matchLabel?'全校 ':''}${planText.replace(/([0-9]+) 人/,'<b>$1</b> 人')}${c._track === 'fenlei' ? '（高职专科）' : (c.isUndergraduate ? '（对口本科）' : '')}</span>
+        <span>${aliasLabel}${c.city} · ${matchLabel?'全校 ':''}${planText.replace(/([0-9]+) 人/,'<b>$1</b> 人')}${c._track === 'fenlei' ? '（高职专科）' : (c.isUndergraduate ? '（对口本科）' : '')}</span>
       </div>
       ${matchLabel?'<div class="seat-hit">'+matchLabel+'</div>':''}
     </a><button type="button" data-pick="${c.id}" aria-label="对比${majorText(c.name)} · ${c.isDuikouBenke?'对口本科':'分类考试'}" aria-pressed="${chosen.has(c.id)}">${chosen.has(c.id)?'已选':'＋对比'}</button></div>
@@ -2542,7 +2545,7 @@ function goBackSmart() {
  * @param {object} c 院校对象（COLLEGES 中的对口本科条目）
  */
 function schoolFeeSource(c){
-  return c.feeSourceUrl ? '<div class="note" id="fee-evidence"><a target="_blank" rel="noopener" href="'+majorText(c.feeSourceUrl)+'">校方收费标准 ↗</a>'+(c.feeCampusUrl?' · <a href="'+majorText(c.feeCampusUrl)+'" target="_blank" rel="noopener">南陵校区 ↗</a>':'')+' · 核对日期 '+majorText(c.feeChecked)+'<br>'+majorText(c.feePolicyNote)+'</div>' : '';
+  return c.feeSourceUrl ? '<div class="note" id="fee-evidence"><a target="_blank" rel="noopener" href="'+majorText(c.feeSourceUrl)+'">'+(c.id===33?'校方高考简章（参考）':'校方收费标准')+' ↗</a>'+(c.feeCampusUrl?' · <a href="'+majorText(c.feeCampusUrl)+'" target="_blank" rel="noopener">南陵校区 ↗</a>':'')+' · 核对日期 '+majorText(c.feeChecked)+'<br>'+majorText(c.feePolicyNote)+'</div>' : '';
 }
 function renderDuikouBenkePlanPanel(c) {
   const panel = document.getElementById('panel-plan');
