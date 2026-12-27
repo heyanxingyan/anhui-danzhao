@@ -187,3 +187,6 @@ body[data-page=major-detail] .study-actions{margin:14px}
 #plan .file-choice:focus-within{outline:2px solid var(--primary);outline-offset:2px}
 #plan .wish:focus-visible{outline:2px solid var(--primary)}
 #plan .wish :is(button,input,select){scroll-margin-block:120px}
+
+#student-home .study-choices>a{display:grid;place-items:center;min-height:44px;font-size:13px;font-weight:600}
+@media(max-width:360px){#student-home .study-choices>a{font-size:12px}}

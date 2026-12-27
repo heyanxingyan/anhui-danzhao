@@ -81,7 +81,7 @@ const TAB_ITEMS = [
 
 function renderTabbar(activeKey) {
   const bar = document.querySelector('.tabbar');
-  if (!bar) return;
+  if (!bar || (activeKey === 'index' && bar.dataset.staticNav === 'index')) return;
   if (['score-trend','probability','recommend','archive'].includes(document.body.dataset.page)) activeKey = 'score';
   bar.innerHTML = TAB_ITEMS.map(item => `
     <a href="${item.href}" class="tabbar-item ${item.key === activeKey ? 'active' : ''}">
@@ -368,7 +368,7 @@ function renderIndex() {
 
   // 板块入口（三大板块各有独立页面；中职起点内含中职专科/对口本科子标签；专项计划内含三个子类别）
   const catEl = document.getElementById('category-grid');
-  if (catEl) {
+  if (catEl && catEl.dataset?.staticNav !== 'index') {
     catEl.innerHTML = Object.values(CATEGORIES).map(c => {
       const hrefMap = { gaozhong: 'gaozhong.html', zhongzhi: 'zhongzhi.html', zhuanxiang: 'zhuanxiang.html' };
       const href = hrefMap[c.key] || `college-list.html?category=${c.key}`;
@@ -383,7 +383,7 @@ function renderIndex() {
 
   // 热门院校（横向滚动）
   const hotEl = document.getElementById('hot-colleges');
-  if (hotEl) {
+  if (hotEl && hotEl.dataset?.staticNav !== 'index') {
     const hot = COLLEGES.filter(c => c.hot && !c.stoppedEnrollment).slice(0, 6);
     hotEl.innerHTML = hot.map(c => `
       <a href="college-detail.html?id=${c.id}" class="college-chip">

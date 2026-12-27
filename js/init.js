@@ -66,6 +66,12 @@ if(typeof document!=='undefined'&&document.currentScript&&typeof window.addEvent
   });
 }
 
+// Shared with tools/home-shell.cjs for the static first view.
+function desktopNavigation(section){
+  const route=[['index','首页'],['college-list','院校库'],['major-search','专业库'],['score-trend','录取分数'],['timeline','报考日历'],['guide','报考指南'],['favorites','我的备考']];
+  return '<nav aria-label="主要导航"><a href="index.html" class="wordmark"><svg aria-hidden="true" viewBox="0 0 32 32" fill="none"><path d="M2 25 13 5.5a2.1 2.1 0 0 1 3.7.1l3.6 7-4.2 3.8-2.1-4.3L7 25Z" fill="white"/><path d="m11 25 11.6-12.5L30 25h-6l-2.7-5.1-5 5.1Z" fill="#9eeeff"/><path d="M24 1.8c.8 3.2 1.6 4 4.8 4.8-3.2.8-4 1.6-4.8 4.8-.8-3.2-1.6-4-4.8-4.8C22.4 5.8 23.2 5 24 1.8Z" fill="white"/></svg>安徽单招信息查询</a>'+route.map(([key,label])=>'<a href="'+key+'.html" '+(section===key?'aria-current="page"':'')+'>'+label+'</a>').join('')+'</nav>';
+}
+
 // 桌面导航与键盘操作。保留移动端各页原有入口。
 document.addEventListener('DOMContentLoaded', () => {
   const page=document.querySelector('.page');
@@ -73,9 +79,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const section=document.body.dataset.page;
   const header=document.createElement('header');
   header.className='desktop-head';
-  const route=[['index','首页'],['college-list','院校库'],['major-search','专业库'],['score-trend','录取分数'],['timeline','报考日历'],['guide','报考指南'],['favorites','我的备考']];
-  header.innerHTML='<nav aria-label="主要导航"><a href="index.html" class="wordmark"><svg aria-hidden="true" viewBox="0 0 32 32" fill="none"><path d="M2 25 13 5.5a2.1 2.1 0 0 1 3.7.1l3.6 7-4.2 3.8-2.1-4.3L7 25Z" fill="white"/><path d="m11 25 11.6-12.5L30 25h-6l-2.7-5.1-5 5.1Z" fill="#9eeeff"/><path d="M24 1.8c.8 3.2 1.6 4 4.8 4.8-3.2.8-4 1.6-4.8 4.8-.8-3.2-1.6-4-4.8-4.8C22.4 5.8 23.2 5 24 1.8Z" fill="white"/></svg>安徽单招信息查询</a>'+route.map(([key,label])=>'<a href="'+key+'.html" '+(section===key?'aria-current="page"':'')+'>'+label+'</a>').join('')+'</nav>';
-  page.before(header);
+  if(!document.querySelector('header.desktop-head')){
+    header.innerHTML=desktopNavigation(section);
+    page.before(header);
+  }
   document.querySelectorAll('input[placeholder]').forEach(el=>{
     if(!el.hasAttribute('aria-label'))el.setAttribute('aria-label',el.placeholder);
   });
@@ -90,18 +97,27 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
 /* 手机触摸时立即给出反馈，返回历史页后清除。 */
-if(typeof window!=='undefined'&&window.addEventListener){
+function bindNavigationFeedback(){
+  if(window.homeNavigationBound)return;
+  window.homeNavigationBound=true;
   let timer;
   const clearNav=()=>{clearTimeout(timer);document.documentElement.classList.remove('loading-next')};
+  function start(){
+    clearTimeout(timer);
+    timer=setTimeout(()=>{document.documentElement.classList.add('loading-next');timer=setTimeout(clearNav,12000)},120);
+  }
+  document.addEventListener('submit',e=>{
+    if(!e.defaultPrevented&&e.target.matches('form[role="search"]'))start();
+  });
   document.addEventListener('click',e=>{
     const a=e.target.closest('a[href]');
     if(!a||e.defaultPrevented||e.ctrlKey||e.metaKey||e.shiftKey||a.target||a.download||a.origin!==location.origin||a.pathname===location.pathname&&a.search===location.search)return;
-    clearTimeout(timer);
-    timer=setTimeout(()=>{document.documentElement.classList.add('loading-next');timer=setTimeout(clearNav,12000)},120);
+    start();
   });
-  window.addEventListener('pageshow',clearNav);
+  window.addEventListener('pageshow',e=>{if(e.persisted)clearNav()});
   window.addEventListener('pagehide',clearNav);
 }
+if(typeof window!=='undefined'&&window.addEventListener)bindNavigationFeedback();
 
 if(typeof navigator!=='undefined'&&(navigator.connection?.saveData||navigator.hardwareConcurrency<=4||navigator.deviceMemory<=2)){
   document.documentElement?.classList?.add('quiet');
