@@ -17,18 +17,20 @@
         if(firstView)warm(page,id);
         const hint=navigator.connection;
         if(hint?.saveData||/2g|3g/.test(hint?.effectiveType||''))return;
-        const queue=page==='index'?['college-list','major-search','score-trend']:page==='college-list'?['college-detail']:[];
+        const queue=page==='index'?['college-list','major-search','score-trend']:page==='college-list'?['college-detail']:page==='score-trend'?['probability']:page==='major-search'?['favorites']:[];
         queue.forEach((key,i)=>setTimeout(()=>{if(!document.hidden)warm(key)},350+i*1350));
         let last='';
-        document.addEventListener('pointerover',e=>{
-          if(e.pointerType!=='mouse')return;
+        const hintPage=e=>{
+          if(e.type==='pointerover'&&e.pointerType!=='mouse')return;
           const a=e.target.closest('a[href]');
           if(!a||a.origin!==location.origin)return;
           const name=a.pathname.split('/').pop().replace(/\.html$/,'');
-          if(name!==last&&['index','college-list','major-search','college-detail','score-trend','timeline','about','favorites','major-detail','ranking'].includes(name)){
+          if(name!==last&&['index','college-list','major-search','college-detail','score-trend','timeline','about','favorites','major-detail','ranking','probability'].includes(name)){
             last=name;warm(name);
           }
-        },{passive:true});
+        };
+        document.addEventListener('pointerover',hintPage,{passive:true});
+        document.addEventListener('pointerdown',hintPage,{passive:true});
       }).catch(()=>{});
     });
   }
@@ -47,7 +49,7 @@
 // If the static host drops a deferred dependency, keep a recovery path visible.
 if(typeof document!=='undefined'&&document.currentScript&&typeof window.addEventListener==='function'){
   const notice=()=>{
-    if(document.getElementById('asset-retry'))return;
+    if(document.getElementById('asset-retry')||document.getElementById('profile-loading')||document.getElementById('grade-loading')&&typeof COLLEGES==='undefined')return;
     const slot=document.querySelector('.page');if(!slot)return;
     const box=document.createElement('p');box.id='asset-retry';box.className='major-info';box.setAttribute('role','alert');
     box.innerHTML='部分资料加载失败，请检查网络。 <button type="button">重新加载</button>　<a href="index.html">回首页</a>';
@@ -56,7 +58,7 @@ if(typeof document!=='undefined'&&document.currentScript&&typeof window.addEvent
   };
   window.addEventListener('error',e=>{if(e.target?.matches?.('script[defer][src]'))notice()},true);
   document.addEventListener('DOMContentLoaded',()=>{
-    if(document.querySelector('script[src^="js/app"]')&&typeof renderIndex!=='function')notice();
+    if(document.querySelector('script[src^="js/app"]')&&typeof renderIndex!=='function'&&typeof renderFavorites!=='function')notice();
     if(document.querySelector('script[defer][src^="js/data"]')&&typeof COLLEGES==='undefined')notice();
     const status=document.getElementById('detail-loading');
     if(status&&window.schoolDataReady){

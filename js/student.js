@@ -160,9 +160,19 @@
     const cityList=[...new Set(COLLEGES.map(c=>c.city).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'zh-CN'));
     const form=q('study-profile');
     for(const name of cityList)form.elements.city.add(new Option(name,name));
+    function restore(input,value){
+      if(!input.dataset.pendingEdit)input.value=value;
+    }
+    function saved(panel){
+      for(const el of panel.elements)delete el.dataset.pendingEdit;
+    }
+    for(const panel of [form,q('cost-form')])panel.addEventListener('input',e=>{
+      e.target.dataset.pendingEdit='1';
+      if(panel.id==='cost-form')budget();
+    });
     function refresh(){
       const s=state(),rows=list('rows');
-      for(const key of ['city','interest','budget','nature','track','preferredExam'])form.elements[key].value=s[key];
+      for(const key of ['city','interest','budget','nature','track','preferredExam'])restore(form.elements[key],s[key]);
       q('plan-selector').innerHTML=[s.active,...s.schemes.map(p=>p.name)].map((label,i)=>'<option value="'+i+'">'+esc(label)+'</option>').join('');
       q('plan-remove').disabled=!s.schemes.length;
       q('remember-history').checked=s.remember;
@@ -173,7 +183,7 @@
       q('personal-track').textContent=(tracks[s.track]||'选择报考通道')+' ›';
       q('personal-count').textContent=rows.length+' 项志愿 · '+list('favs').length+' 个院校收藏';
       q('recent-compare').innerHTML=list('compare').length?'<a href="compare.html">正在对比　'+list('compare').map(schoolLabel).join('、')+' ›</a>':'<a href="compare.html">选择院校对比 ›</a>';
-      for(const k of ['living','housing','months'])q('cost-'+k).value=s[k];
+      for(const k of ['living','housing','months'])restore(q('cost-'+k),s[k]);
       schedule();matches();budget();
     }
     function schedule(){
@@ -207,6 +217,7 @@
       document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),10000);
     };
     function budget(){
+      if(q('cost-form').querySelector('[data-pending-edit]')){q('cost-output').textContent='费用已修改，请计算并保存。';return}
       const s=state(),rows=list('rows'),fixed=Number(s.housing)+Number(s.living)*s.months;
       q('cost-output').innerHTML=s.living===''||s.housing===''?'<p>填入生活费和住宿费后计算。没有该项支出请填 0。</p>':
         '<b>不含学费约 '+fixed.toLocaleString('zh-CN')+' 元/学年</b>'+rows.map(w=>{
@@ -249,9 +260,9 @@
     form.onsubmit=e=>{
       e.preventDefault();const patch=Object.fromEntries(new FormData(form));
       patch.interest=patch.interest.trim();
-      if(update(patch)){refresh();q('matches').open=true;location.hash='matches';q('matches').scrollIntoView({block:'start'});notify('选校偏好已保存在本机')}
+      if(update(patch)){saved(form);refresh();q('matches').open=true;location.hash='matches';q('matches').scrollIntoView({block:'start'});notify('选校偏好已保存在本机')}
     };
-    q('forget-preferences').onclick=()=>{if(update({city:'',interest:'',budget:'',track:'',nature:'',preferredExam:''}))refresh()};
+    q('forget-preferences').onclick=()=>{if(update({city:'',interest:'',budget:'',track:'',nature:'',preferredExam:''})){saved(form);refresh()}};
     q('plan-selector').onchange=e=>switchPlan('select',Number(e.target.value)-1);
     pane.addEventListener('click',e=>{
       const btn=e.target.closest('button');if(!btn)return;
@@ -276,7 +287,7 @@
       }catch{notify('备份无效或院校资料已变更，本机档案未改动')}
     };
     q('cost-form').onsubmit=e=>{
-      e.preventDefault();const patch=Object.fromEntries(new FormData(e.target));patch.months=Number(patch.months);if(update(patch))budget()
+      e.preventDefault();const patch=Object.fromEntries(new FormData(e.target));patch.months=Number(patch.months);if(update(patch)){saved(e.target);budget()}
     };
     q('report-print').onclick=()=>{
       document.body.classList.add('printing-matches');
@@ -297,6 +308,7 @@
     window.addEventListener('pageshow',e=>{if(e.persisted){renderFavorites();refresh()}});
     window.addEventListener('study-rows',()=>{schedule();budget();counts()});
     refresh();
+    window.studyReady?.();
   }
 })();
 

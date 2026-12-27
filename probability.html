@@ -5,29 +5,32 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>成绩折算与专业分数 - 安徽单招信息查询</title>
-  <link rel="stylesheet" href="css/style.css?v=20261227b">
+  <link rel="preload" as="script" href="js/data-grade.js?v=20261227c">
+  <link rel="stylesheet" href="css/style.css?v=20261227c">
   
-  <script src="js/init.js?v=20261227b" defer></script>
+  <script src="js/init.js?v=20261227c" defer></script>
 </head>
 <body data-page="probability">
   <div class="page">
     <div class="navbar">
+      <button type="button" class="back-btn" aria-label="返回上一页" onclick="history.length>1?history.back():location.href='index.html'">‹</button>
       <div class="title">成绩折算与专业分数</div>
     </div>
 
     <div class="prob-container">
       <!-- 学生类型选择 -->
       <div class="prob-type-tabs">
-        <div class="prob-type-tab active" data-type="gaozhong" onclick="switchProbType('gaozhong')">普高生</div>
-        <div class="prob-type-tab" data-type="zhongzhi" onclick="switchProbType('zhongzhi')">中职生</div>
+        <button type="button" class="prob-type-tab active" data-type="gaozhong" aria-pressed="true">普高生</button>
+        <button type="button" class="prob-type-tab" data-type="zhongzhi" aria-pressed="false">中职生</button>
       </div>
       <div style="font-size:11.5px;color:#8c8c8c;line-height:1.7;margin:-2px 2px 10px">
         文化分和校考分初始值为示例。按2026年普通计划计分规则折算，专业分数仅供对照，不预测录取结果。对口本科请查阅对口本科专栏。
       </div>
 
+      <div role="status" class="major-info" id="grade-loading">正在加载折算规则，可先输入文化分和学校名。</div>
       <!-- 文化分输入 -->
       <div class="prob-card">
-        <div class="prob-label">📝 统考文化分（满分300）</div>
+        <label class="prob-label" for="prob-culture">统考文化分（满分 300）</label>
         <div class="prob-input-row">
           <input type="number" class="prob-input" id="prob-culture" step="0.01" min="0" max="300" value="200" placeholder="输入你的文化分数">
           <span class="prob-unit">分</span>
@@ -36,7 +39,7 @@
 
       <!-- 学校选择（可搜索） -->
       <div class="prob-card">
-        <div class="prob-label">🏫 选择学校</div>
+        <label class="prob-label" for="school-search">选择学校</label>
         <div class="search-select" id="school-select">
           <input type="text" class="search-select-input" id="school-search" placeholder="输入学校名搜索，如：芜湖职业" autocomplete="off">
           <div class="search-select-dropdown" id="school-dropdown"></div>
@@ -45,7 +48,7 @@
 
       <!-- 专业选择（可搜索） -->
       <div class="prob-card" id="prob-major-card" style="display:none">
-        <div class="prob-label">📚 选择专业</div>
+        <label class="prob-label" for="major-search">选择专业</label>
         <div class="search-select" id="major-select">
           <input type="text" class="search-select-input" id="major-search" placeholder="输入专业名搜索，如：计算机" autocomplete="off">
           <div class="search-select-dropdown" id="major-dropdown"></div>
@@ -54,7 +57,7 @@
 
       <!-- 校考分数滑动条 -->
       <div class="prob-card" id="prob-exam-card" style="display:none">
-        <div class="prob-label">🎯 校考分数 <span id="prob-exam-type" style="font-size:12px;color:#888;font-weight:normal"></span></div>
+        <div class="prob-label">校考分数 <span id="prob-exam-type" style="font-size:12px;color:#888;font-weight:normal"></span></div>
         <div class="grade-input"><label for="prob-exam-exact">校考成绩</label><input class="prob-input" type="number" inputmode="decimal" min="0" step="0.01" max="300" value="200" id="prob-exam-exact"></div>
         <div id="prob-extra-box" hidden><div class="grade-input"><label id="prob-extra-label" for="prob-extra"></label><input class="prob-input" type="number" inputmode="decimal" min="0" step="0.01" id="prob-extra"></div></div>
         <p id="grade-helper" role="status"></p>
@@ -103,11 +106,27 @@
     <div class="tabbar"></div>
   </div>
 
-  <script src="js/data-probability.js?v=20261227b" defer></script>
-  <script src="js/score-formula.js?v=20261227b" defer></script>
-  <script src="js/app.js?v=20261227b" defer></script>
+  <script src="js/data-grade.js?v=20261227c" defer></script>
+  <script src="js/app-home.js?v=20261227c" defer></script>
   <script>
-    let currentProbType = 'gaozhong';
+    const query=new URLSearchParams(location.search);
+    let currentProbType = query.get('type')==='zz'?'zhongzhi':'gaozhong';
+    let gradeReady=false, manualType=false, manualSchool=false;
+    const schoolInput=document.getElementById('school-search');
+    const buttons=document.querySelectorAll('.prob-type-tab');
+    function reflectType(){
+      buttons.forEach(btn=>{
+        const on=btn.dataset.type===currentProbType;
+        btn.classList.toggle('active',on);
+        btn.setAttribute('aria-pressed',String(on));
+      });
+    }
+    reflectType();
+    buttons.forEach(btn=>btn.addEventListener('click',()=>{
+      if(!gradeReady)manualType=true;
+      if(btn.dataset.type!==currentProbType)switchProbType(btn.dataset.type);
+    }));
+    schoolInput.addEventListener('input',()=>{if(!gradeReady)manualSchool=true});
     let schoolList = [];
     let majorList = [];
     let selectedSchoolId = null;
@@ -169,8 +188,10 @@
 
     function switchProbType(type) {
       currentProbType = type;
-      document.querySelectorAll('.prob-type-tab').forEach(t => t.classList.remove('active'));
-      document.querySelector(`[data-type="${type}"]`).classList.add('active');
+      reflectType();
+      if(!gradeReady)return;
+      field('school-dropdown').classList.remove('open');
+      field('major-dropdown').classList.remove('open');
       // 重新加载学校列表
       loadProbSchools();
       document.getElementById('prob-major-card').style.display = 'none';
@@ -827,30 +848,29 @@
       return `${parts.join(' + ')}，折算百分制${note}`;
     }
 
-    // 初始化
-    //
-    // ⚠️ 必须等 DOMContentLoaded 之后再跑，不能在脚本解析时直接调用。
-    //    本文件的外部脚本（data-probability.js / score-formula.js / app.js）都带 defer，
-    //    defer 脚本是在**文档解析完成之后、DOMContentLoaded 之前**按顺序执行的；
-    //    而本内联脚本没有 defer、解析到就立刻执行。若在这里直接调 loadProbSchools()，
-    //    它会读 COLLEGES —— 此刻 data.js 还没跑，直接抛 ReferenceError，
-    //    于是**本块后面的所有代码（含下面搜索框的事件绑定）全部不再执行**，
-    //    表现就是「录取概率页的学校搜索用不了」（输入框没反应、下拉不出结果）。
-    //    放进 DOMContentLoaded 回调即安全：defer 脚本保证在此事件前执行完毕。
+    // Wait for the deferred index before calculating. Preserve changes made during loading.
     document.addEventListener('DOMContentLoaded', () => {
+    if(typeof renderTabbar==='function'){renderTabbar('score');renderFooter()}
+    const waiting=field('grade-loading');
+    if(typeof COLLEGES==='undefined'||typeof SCORE_FORMULA==='undefined'){
+      waiting.innerHTML='折算规则加载失败。<a href="">重新加载</a>';
+      return;
+    }
+    gradeReady=true;
+    waiting.remove();
     loadProbSchools();
     field('prob-culture').addEventListener('input',calcProb);
     field('prob-exam-exact').addEventListener('input',calcProb);
     field('prob-extra').addEventListener('input',calcProb);
-    const query=new URLSearchParams(location.search);
-    if(query.get('type')==='zz')switchProbType('zhongzhi');
-    const initial=schoolList.find(c=>c.id===Number(query.get('school')));
+    const initial=!manualType&&!manualSchool&&schoolList.find(c=>c.id===Number(query.get('school')));
     if(initial){
       selectedSchoolId=String(initial.id);field('school-search').value=initial.name;onProbSchoolChange();
       const major=majorList.find(m=>m.name===query.get('major'));
       if(major)chosenMajor(major.name);
     }
 
+    if(manualSchool)renderSchoolDropdown(schoolInput.value.trim());
+    if(document.activeElement===schoolInput)field('school-dropdown').classList.add('open');
     // 搜索框事件
     document.getElementById('school-search').addEventListener('focus', () => {
       document.getElementById('school-dropdown').classList.add('open');

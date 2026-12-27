@@ -3354,3 +3354,7 @@ html:not(.badges-ready) .page .seal{visibility:hidden;background-image:none!impo
 .page .sc-unlisted-link{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 15px;color:var(--text);font-size:14px;border-bottom:1px solid var(--border)}
 .sc-unlisted-link small{display:block;color:var(--text-light);font-size:12px;line-height:1.6;margin-top:4px}
 .sc-unlisted-link:active{opacity:.76}
+
+.prob-container button.prob-type-tab{border:0;font-family:inherit;min-height:44px;touch-action:manipulation;color:var(--text)}
+.prob-container button.prob-type-tab.active{color:white}
+.prob-container label.prob-label{display:block}

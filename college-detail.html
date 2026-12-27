@@ -5,10 +5,10 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>院校详情 - 安徽单招信息查询</title>
-  <link rel="stylesheet" href="css/style.css?v=20261227b">
-  <script src="js/init.js?v=20261227b" defer></script>
-<link rel="stylesheet" href="css/schools.css?v=20261227b">
-  <link rel="stylesheet" href="css/study.css?v=20261227b">
+  <link rel="stylesheet" href="css/style.css?v=20261227c">
+  <script src="js/init.js?v=20261227c" defer></script>
+<link rel="stylesheet" href="css/schools.css?v=20261227c">
+  <link rel="stylesheet" href="css/study.css?v=20261227c">
   <script>
   // Resolve one of the prebuilt same-origin data files while CSS and UI code load.
   window.schoolDataReady=(()=>{
@@ -17,7 +17,7 @@
     const slot=Number.isSafeInteger(route)&&route>0?route%12:0;
     const load=name=>new Promise(resolve=>{
       const tag=document.createElement('script');
-      tag.src='js/'+name+'.js?v=20261227b';
+      tag.src='js/'+name+'.js?v=20261227c';
       tag.fetchPriority='high';
       tag.onload=()=>resolve(true);
       tag.onerror=()=>resolve(false);
@@ -62,8 +62,8 @@
     <div class="tabbar"></div>
   </div>
 
-  <script src="js/special-policy.js?v=20261227b" defer></script>
-  <script src="js/app.js?v=20261227b" defer></script>
-  <script src="js/student.js?v=20261227b" defer></script>
+  <script src="js/special-policy.js?v=20261227c" defer></script>
+  <script src="js/app.js?v=20261227c" defer></script>
+  <script src="js/student.js?v=20261227c" defer></script>
 </body>
 </html>
