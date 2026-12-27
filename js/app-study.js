@@ -127,7 +127,10 @@ function toast(msg) {
 }
 function getFavs(){return savedIds('anhui_danzhao_favs')}
 function getCompareList(){return savedIds('anhui_danzhao_compare').slice(0,4)}
+function waivedTuition(m) {return m?.fee===0&&m.feeSource2026==='章程免学费'}
+function budgetTuition(m) {return waivedTuition(m)?0:m?.fee>0?m.fee:Infinity}
 function annualFee(m) {
+  if(waivedTuition(m))return m.plan2026RuralDoctor?'定向免学费':'免学费';
   if (!(m.fee > 0)) return '金额待核';
   return (/283号文|^参考$/.test(m.feeSource2026) ? '参考 ' : '') + m.fee + ' 元/年';
 }
@@ -139,6 +142,7 @@ function majorNotice(m) {
   return /男生慎报|色弱|色盲|身高|视力|身体|疤痕|体检|听力|健康状况|须|慎报|不招|仅限|只限|证书|资格|只接受|限报|面试|限男|限女/.test(m.note || '');
 }
 function majorExam(c,m,track) {
+  if(regularInterview(c,m))return describeRegularExam(c,m,track);
   if(c.id===9)return interviewForTrack(c,m,track)?(track?'中职订单班有面试':'仅中职订单班有面试'):'该通道未列面试';
   if([36,39].includes(c.id)&&['gz','zz'].includes(track))return track==='zz'?'中职有面试':'普高无面试';
   if(c.id===40&&m.name==='音乐表演')return track==='gz'?'普高无面试':track==='zz'?'中职有面试':'普高无面试，中职有面试';
@@ -168,7 +172,7 @@ function majorGroups(filters={}) {
     if(exam==='yes' && scope!=='regular')continue;
     for(const m of c.majors||[]){
       if(exam==='none' && scope==='regular' && interviewForTrack(c,m,track)!==false)continue;
-      if(exam==='yes' && interviewForTrack(c,m,track)===false)continue;
+      if(exam==='yes' && (interviewForTrack(c,m,track)===false || (track==='zx'&&regularInterview(c,m)&&(![19,30].includes(c.id)||!m.plan2026RetiredMilitary))))continue;
       const count=majorTrack(c,m,track);
       if(filters.form){
         const text=examHintsFor(m,track)+' '+(m.examSubjects||'');
@@ -177,7 +181,7 @@ function majorGroups(filters={}) {
       }
       if(exam==='none' && !track && scope==='veteran' && !(m.plan2026Gaozhong||m.plan2026Zhongzhi))continue;
       if(!count || cat && m.category!==cat)continue;
-      if(fee && (!(m.fee>0)||m.fee>Number(fee)))continue;
+      if(fee && budgetTuition(m)>Number(fee))continue;
       if(term && ![m.name,m.code,m.categoryText,getMajorCategoryName(m.category),c.name].some(v=>String(v||'').toLowerCase().includes(term)))continue;
       const key=m.name+'|'+(m.code||'');
       if(!map.has(key))map.set(key,{name:m.name,code:m.code||'',category:m.category,schools:[],total:0});
@@ -188,8 +192,8 @@ function majorGroups(filters={}) {
   }
   const rows=[...map.values()];
   for(const g of rows) {
-    g.schools.sort((a,b)=>sort==='fee'?(a.m.fee||Infinity)-(b.m.fee||Infinity):b.count-a.count);
-    g.low=Math.min(...g.schools.map(t=>t.m.fee||Infinity));
+    g.schools.sort((a,b)=>sort==='fee'?budgetTuition(a.m)-budgetTuition(b.m):b.count-a.count);
+    g.low=Math.min(...g.schools.map(t=>budgetTuition(t.m)));
   }
   return rows.sort((a,b)=>Number(b.name===term)-Number(a.name===term)||(sort==='fee'?a.low-b.low:sort==='plan'?b.total-a.total:b.schools.length-a.schools.length)||schoolNameOrder.compare(a.name,b.name));
 }
@@ -221,11 +225,35 @@ function savedIds(key){
     return Array.isArray(ids)?[...new Set(ids.filter(id=>typeof id==='number'||typeof id==='string').map(Number).filter(id=>Number.isSafeInteger(id)&&id>0))]:[];
   }catch{return []}
 }
+function regularInterview(c,m){
+  switch(c.id){
+    case 9:return m.name==='现代物流管理'?'zz':'no';
+    case 13:return m.name==='健身指导与管理'?'zz':'no';
+    case 19:return ['空中乘务','社会体育','休闲体育'].includes(m.name)?'both':'no';
+    case 30:return m.name==='电子竞技运动与管理'?'both':'no';
+    case 33:return ['艺术设计','视觉传达设计','数字媒体艺术设计','服装与服饰设计','环境艺术设计','书画艺术','动漫设计','人物形象设计','影视编导'].includes(m.name)?'no':'both';
+    case 36:case 39:case 49:return 'zz';
+    case 57:return ['环境艺术设计','艺术设计','学前教育'].includes(m.name)?'zz':'no';
+    case 64:return ['护理','康复治疗技术'].includes(m.name)?'zz':'no';
+    case 69:return 'gz';
+  }
+}
 function interviewForTrack(c,m,track){
-  if(c.id===9)return m.name==='现代物流管理'&&(!track||track==='zz');
-  if([36,39].includes(c.id)&&['gz','zz'].includes(track))return track==='zz';
+  const rule=regularInterview(c,m);
+  if(rule){
+    if(track==='zx')return undefined;
+    if(rule==='no')return false;
+    if(track)return rule==='both'||track===rule;
+    return rule==='both'||majorTrack(c,m,rule)>0;
+  }
   if(c.id===40 && m.name==='音乐表演')return !track||track==='zz';
   return m.interview2026;
+}
+function describeRegularExam(c,m,track){
+  const rule=regularInterview(c,m);
+  if(track==='zx')return '专项按具体类别核对';
+  if(!interviewForTrack(c,m,track))return track==='gz'?'普高无面试':track==='zz'?'中职无面试':'普通报考无面试';
+  return rule==='both'?'普通报考有面试':rule==='zz'?'中职有面试':'普高有面试';
 }
 function examHintsFor(m,track){
   if(track==='zx')return '';
@@ -367,7 +395,7 @@ const PlanReview = (() => {
         const pair=find(w);
         const time=stamp(w.from)&&stamp(w.to)&&w.from<w.to?dateLabel(w):'未排期';
         return '<article><h2>'+(i+1)+'. '+esc(pair?.c.name||'院校待核')+' · '+esc(w.name)+'</h2><p>'+
-          (labels[selected(pair,w)]||'通道待选')+'　'+(pair?.m.fee>0?'参考学费 '+pair.m.fee+' 元/年':'学费待核')+
+          (labels[selected(pair,w)]||'通道待选')+'　'+(waivedTuition(pair?.m)?annualFee(pair.m)+'（限条件）':pair?.m.fee>0?'参考学费 '+pair.m.fee+' 元/年':'学费待核')+
           '</p><p>校考　'+time+'</p>'+(alerts[i]?'<p>'+alerts[i]+'</p>':'')+'</article>';
       }).join('')+'<footer>安徽单招信息查询 · 个人清单，不代表正式填报结果</footer>';
     document.getElementById('plan-report')?.remove();
@@ -777,7 +805,7 @@ document.addEventListener('DOMContentLoaded',()=>{renderFavorites();renderFooter
       q('cost-output').innerHTML=s.living===''||s.housing===''?'<p>填入生活费和住宿费后计算。没有该项支出请填 0。</p>':
         '<b>不含学费约 '+fixed.toLocaleString('zh-CN')+' 元/学年</b>'+rows.map(w=>{
           const m=school(w.id)?.majors?.find(m=>eqMajor({name:m.name,code:m.code||''},w));
-          return '<p>'+schoolLabel(w.id)+' · '+esc(w.name)+'<br>'+(Number.isFinite(m?.fee)&&m.fee>0?'计入参考学费后约 '+(fixed+m.fee).toLocaleString('zh-CN')+' 元':'学费待核，暂不估算合计')+'</p>'
+          return '<p>'+schoolLabel(w.id)+' · '+esc(w.name)+'<br>'+(waivedTuition(m)?'符合免学费条件时约 '+fixed.toLocaleString('zh-CN')+' 元':Number.isFinite(m?.fee)&&m.fee>0?'计入参考学费后约 '+(fixed+m.fee).toLocaleString('zh-CN')+' 元':'学费待核，暂不估算合计')+'</p>'
         }).join('')
     }
     function reason(s,c,m,count){
@@ -803,11 +831,11 @@ document.addEventListener('DOMContentLoaded',()=>{renderFavorites();renderFooter
       const terms=[track,s.city,s.nature,s.interest,s.budget?'学费上限 '+s.budget+' 元':'',s.preferredExam==='none'?'普通报考无面试':s.preferredExam==='yes'?'有面试安排':''].filter(Boolean);
       if(!filters.length){host.innerHTML='<p>选择报考通道或想读的专业，查看匹配理由。</p><a href="#profile">设置选校偏好 ›</a>';return}
       const groups=majorGroups(opts);
-      const records=groups.flatMap(g=>g.schools).sort((a,b)=>Number(b.m.name===s.interest)-Number(a.m.name===s.interest)||b.count-a.count||(a.m.fee||Infinity)-(b.m.fee||Infinity)||a.c.id-b.c.id);
+      const records=groups.flatMap(g=>g.schools).sort((a,b)=>Number(b.m.name===s.interest)-Number(a.m.name===s.interest)||b.count-a.count||budgetTuition(a.m)-budgetTuition(b.m)||a.c.id-b.c.id);
       const seen=new Set(),picks=records.filter(({c})=>!seen.has(c.id)&&seen.add(c.id)).slice(0,6);
       host.innerHTML='<p>'+esc(terms.join(' · '))+'</p>'+
         (groups.length?'<b>'+groups.length+' 个专业 · '+seen.size+' 条院校记录</b>':'<p>没有匹配项，请放宽条件或换个关键词。不会自动放宽你的要求。</p>')+
-        picks.map(({m,c,count})=>'<article><a href="college-detail.html?id='+c.id+'">'+schoolLabel(c.id)+' ›</a><p>'+esc(c.city)+' · '+esc(c.nature)+' · '+(c.isDuikouBenke?'对口本科':'分类考试')+'</p><a href="'+majorLink({name:m.name,code:m.code||''})+'">'+esc(m.name)+' ›</a><p>'+(track||'该专业合计')+' '+count+' 人 · '+(m.fee>0?'参考学费 '+m.fee+' 元/年':'学费待核')+'</p>'+(s.track==='zx'?specialBreakdown(m):'')+reason(s,c,m,count)+wishButton(c,m,s.track)+'</article>').join('')+
+        picks.map(({m,c,count})=>'<article><a href="college-detail.html?id='+c.id+'">'+schoolLabel(c.id)+' ›</a><p>'+esc(c.city)+' · '+esc(c.nature)+' · '+(c.isDuikouBenke?'对口本科':'分类考试')+'</p><a href="'+majorLink({name:m.name,code:m.code||''})+'">'+esc(m.name)+' ›</a><p>'+(track||'该专业合计')+' '+count+' 人 · '+(waivedTuition(m)?annualFee(m)+'（限条件）':m.fee>0?'参考学费 '+m.fee+' 元/年':'学费待核')+'</p>'+(s.track==='zx'?specialBreakdown(m):'')+reason(s,c,m,count)+wishButton(c,m,s.track)+'</article>').join('')+
         '<a href="'+esc(url)+'">查看全部匹配与报考限制 ›</a>';
     }
     function switchPlan(kind,index){

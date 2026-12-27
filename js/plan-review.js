@@ -133,7 +133,7 @@ const PlanReview = (() => {
         const pair=find(w);
         const time=stamp(w.from)&&stamp(w.to)&&w.from<w.to?dateLabel(w):'未排期';
         return '<article><h2>'+(i+1)+'. '+esc(pair?.c.name||'院校待核')+' · '+esc(w.name)+'</h2><p>'+
-          (labels[selected(pair,w)]||'通道待选')+'　'+(pair?.m.fee>0?'参考学费 '+pair.m.fee+' 元/年':'学费待核')+
+          (labels[selected(pair,w)]||'通道待选')+'　'+(waivedTuition(pair?.m)?annualFee(pair.m)+'（限条件）':pair?.m.fee>0?'参考学费 '+pair.m.fee+' 元/年':'学费待核')+
           '</p><p>校考　'+time+'</p>'+(alerts[i]?'<p>'+alerts[i]+'</p>':'')+'</article>';
       }).join('')+'<footer>安徽单招信息查询 · 个人清单，不代表正式填报结果</footer>';
     document.getElementById('plan-report')?.remove();

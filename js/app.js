@@ -850,10 +850,11 @@ function renderCollegeDetail() {
   const majorTableHeader = `<tr><th>专业名称</th><th>专业代码</th>${showCols.map(col => `<th>${col.label}</th>`).join('')}<th>学费(元/年)</th></tr>`;
 
   const conditionTag = m => {
-    const label = c.id===40&&m.note ? (m.interview2026?'中职面试':'看要求') : m.interview2026 ? '需面试' : c.id===8 && m.name==='助产' ? '只招女生' : c.id===34 && m.note?.includes('限报') ? '限报' : c.id===68 && m.note?.includes('不宜报考') ? '慎报' : '';
+    const mode=regularInterview(c,m);
+    const label = mode ? (interviewForTrack(c,m,'') ? (mode==='zz'?'中职面试':mode==='gz'?'普高面试':'需面试') : '') : c.id===40&&m.note ? (m.interview2026?'中职面试':'看要求') : m.interview2026 ? '需面试' : c.id===8 && m.name==='助产' ? '只招女生' : c.id===34 && m.note?.includes('限报') ? '限报' : c.id===68 && m.note?.includes('不宜报考') ? '慎报' : '';
     return label ? '<span class="plan-tag">'+label+'</span>' : '';
   };
-  const conditions = {
+  const conditions = c.id===6 ? '临床医学仅限与该校签订委托培养协议的县区考生填报。29 人均为乡村医生定向委托培养，章程列为免费。' : c.majors?.some(m=>regularInterview(c,m)) ? c.interview.content : {
     8:'本表各专业均不招色弱、色盲考生，助产专业只招女生。',
     34:'城市轨道交通供配电技术、现代通信技术这两个专业，色盲、色弱考生限报。章程建议男生填报，女生慎报。普通报考无面试，退役军人专项另设面试。',
     37:'标注「需面试」的是类别二定向委培专业。只可选择一个专业组，线下结构化面试占总成绩的 40%，录取后须签订三方协议。太湖职业技术学校的机电一体化技术属于普通类，无面试。',
@@ -1151,7 +1152,11 @@ function renderCollegeDetail() {
 function majorText(v) {
   return String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
+// An explicit waiver is distinct from a missing fee. Only the former passes a budget filter.
+function waivedTuition(m) {return m?.fee===0&&m.feeSource2026==='章程免学费'}
+function budgetTuition(m) {return waivedTuition(m)?0:m?.fee>0?m.fee:Infinity}
 function annualFee(m) {
+  if(waivedTuition(m))return m.plan2026RuralDoctor?'定向免学费':'免学费';
   if (!(m.fee > 0)) return '金额待核';
   return (/283号文|^参考$/.test(m.feeSource2026) ? '参考 ' : '') + m.fee + ' 元/年';
 }
@@ -1167,13 +1172,38 @@ function examHintsFor(m,track){
 function majorNotice(m) {
   return /男生慎报|色弱|色盲|身高|视力|身体|疤痕|体检|听力|健康状况|须|慎报|不招|仅限|只限|证书|资格|只接受|限报|面试|限男|限女/.test(m.note || '');
 }
+function regularInterview(c,m){
+  switch(c.id){
+    case 9:return m.name==='现代物流管理'?'zz':'no';
+    case 13:return m.name==='健身指导与管理'?'zz':'no';
+    case 19:return ['空中乘务','社会体育','休闲体育'].includes(m.name)?'both':'no';
+    case 30:return m.name==='电子竞技运动与管理'?'both':'no';
+    case 33:return ['艺术设计','视觉传达设计','数字媒体艺术设计','服装与服饰设计','环境艺术设计','书画艺术','动漫设计','人物形象设计','影视编导'].includes(m.name)?'no':'both';
+    case 36:case 39:case 49:return 'zz';
+    case 57:return ['环境艺术设计','艺术设计','学前教育'].includes(m.name)?'zz':'no';
+    case 64:return ['护理','康复治疗技术'].includes(m.name)?'zz':'no';
+    case 69:return 'gz';
+  }
+}
 function interviewForTrack(c,m,track){
-  if(c.id===9)return m.name==='现代物流管理'&&(!track||track==='zz');
-  if([36,39].includes(c.id)&&['gz','zz'].includes(track))return track==='zz';
+  const rule=regularInterview(c,m);
+  if(rule){
+    if(track==='zx')return undefined;
+    if(rule==='no')return false;
+    if(track)return rule==='both'||track===rule;
+    return rule==='both'||majorTrack(c,m,rule)>0;
+  }
   if(c.id===40 && m.name==='音乐表演')return !track||track==='zz';
   return m.interview2026;
 }
+function describeRegularExam(c,m,track){
+  const rule=regularInterview(c,m);
+  if(track==='zx')return '专项按具体类别核对';
+  if(!interviewForTrack(c,m,track))return track==='gz'?'普高无面试':track==='zz'?'中职无面试':'普通报考无面试';
+  return rule==='both'?'普通报考有面试':rule==='zz'?'中职有面试':'普高有面试';
+}
 function majorExam(c,m,track) {
+  if(regularInterview(c,m))return describeRegularExam(c,m,track);
   if(c.id===9)return interviewForTrack(c,m,track)?(track?'中职订单班有面试':'仅中职订单班有面试'):'该通道未列面试';
   if([36,39].includes(c.id)&&['gz','zz'].includes(track))return track==='zz'?'中职有面试':'普高无面试';
   if(c.id===40&&m.name==='音乐表演')return track==='gz'?'普高无面试':track==='zz'?'中职有面试':'普高无面试，中职有面试';
@@ -1198,7 +1228,7 @@ function offerHTML(c,m,track) {
     <div class="offer-title"><a href="college-detail.html?id=${c.id}">${x(c.name)} ›</a><span>${x(c.city)} · ${x(c.nature)}</span></div>
     <div class="offer-numbers"><b>${annualFee(m)}</b><span>${tracks.filter(t=>t[1]>0).map(t=>t[0]+' '+t[1]+' 人').join(' · ')}</span></div>
     ${(!track||track==="zx")?specialBreakdown(m):""}
-    <p class="offer-exam"><strong>${majorExam(c,m,track)}</strong>　${m.interview2026===undefined && !(c.id===9&&!interviewForTrack(c,m,track)) ? x(info.content) : ''}</p>
+    <p class="offer-exam"><strong>${majorExam(c,m,track)}</strong>　${m.interview2026===undefined && !(c.id===9&&track!=='zx'&&!interviewForTrack(c,m,track)) ? x(info.content) : ''}</p>
     ${warning ? `<p class="offer-warn"><b>报考注意</b>　${x(m.note)}</p>` : ''}
     ${m.categoryText ? `<p>招生类别　${x(m.categoryText)}</p>` : ''}
     ${examHintsFor(m,track)?`<p>考纲提及　${x(examHintsFor(m,track))}</p>`:""}
@@ -1208,7 +1238,7 @@ function offerHTML(c,m,track) {
       ${source(info.source,c.id===21?'原安徽机电章程':'2026 章程')}
       ${source(info.extra,c.id===21?'原安徽商贸章程':'学校说明')}
       ${m.planSource!==info.source?source(m.planSource,'计划原文'):''}
-      ${source(/^https?:/.test(m.feeSource2026)?m.feeSource2026:c.feeSourceUrl,'学费来源')}
+      ${source(waivedTuition(m)?info.source:/^https?:/.test(m.feeSource2026)?m.feeSource2026:c.feeSourceUrl,'学费来源')}
       ${!c.isDuikouBenke?[['gz','普高',m.plan2026Gaozhong],['zz','中职',m.plan2026Zhongzhi]].filter(([k,l,v])=>v>0&&(!track||track===k)).map(([k,l])=>'<a href="probability.html?school='+c.id+'&amp;type='+k+'&amp;major='+encodeURIComponent(m.name)+'">'+l+'折算 ›</a>').join(''):''}
       ${typeof wishButton==="function"?wishButton(c,m,track):""}
       <button type="button" data-compare-id="${c.id}" aria-pressed="${inList}">${inList?'已加入对比':'＋ 对比院校'}</button>
@@ -1244,7 +1274,7 @@ function majorGroups(filters={}) {
     if(exam==='yes' && scope!=='regular')continue;
     for(const m of c.majors||[]){
       if(exam==='none' && scope==='regular' && interviewForTrack(c,m,track)!==false)continue;
-      if(exam==='yes' && interviewForTrack(c,m,track)===false)continue;
+      if(exam==='yes' && (interviewForTrack(c,m,track)===false || (track==='zx'&&regularInterview(c,m)&&(![19,30].includes(c.id)||!m.plan2026RetiredMilitary))))continue;
       const count=majorTrack(c,m,track);
       if(filters.form){
         const text=examHintsFor(m,track)+' '+(m.examSubjects||'');
@@ -1253,7 +1283,7 @@ function majorGroups(filters={}) {
       }
       if(exam==='none' && !track && scope==='veteran' && !(m.plan2026Gaozhong||m.plan2026Zhongzhi))continue;
       if(!count || cat && m.category!==cat)continue;
-      if(fee && (!(m.fee>0)||m.fee>Number(fee)))continue;
+      if(fee && budgetTuition(m)>Number(fee))continue;
       if(term && ![m.name,m.code,m.categoryText,getMajorCategoryName(m.category),c.name].some(v=>String(v||'').toLowerCase().includes(term)))continue;
       const key=m.name+'|'+(m.code||'');
       if(!map.has(key))map.set(key,{name:m.name,code:m.code||'',category:m.category,schools:[],total:0});
@@ -1264,8 +1294,8 @@ function majorGroups(filters={}) {
   }
   const rows=[...map.values()];
   for(const g of rows) {
-    g.schools.sort((a,b)=>sort==='fee'?(a.m.fee||Infinity)-(b.m.fee||Infinity):b.count-a.count);
-    g.low=Math.min(...g.schools.map(t=>t.m.fee||Infinity));
+    g.schools.sort((a,b)=>sort==='fee'?budgetTuition(a.m)-budgetTuition(b.m):b.count-a.count);
+    g.low=Math.min(...g.schools.map(t=>budgetTuition(t.m)));
   }
   return rows.sort((a,b)=>Number(b.name===term)-Number(a.name===term)||(sort==='fee'?a.low-b.low:sort==='plan'?b.total-a.total:b.schools.length-a.schools.length)||schoolNameOrder.compare(a.name,b.name));
 }
@@ -1300,7 +1330,7 @@ function renderMajorSearch() {
       const warn=g.schools.filter(t=>majorNotice(t.m)).length;
       const url='major-detail.html?name='+encodeURIComponent(g.name)+'&code='+encodeURIComponent(g.code);
       return `<article class="major-item"><div class="top"><div><a class="m-name" href="${url}">${majorText(g.name)} ›</a><div class="m-code">${g.code||'代码待核'} · ${majorText(getMajorCategoryName(g.category))}</div></div></div>
-        <div class="major-metrics"><b>${g.total} 人</b><span>${Number.isFinite(g.low)?'参考学费 '+g.low+' 元/年起':'学费待核'}</span></div>
+        <div class="major-metrics"><b>${g.total} 人</b><span>${g.low===0?'含免学费计划，限条件':Number.isFinite(g.low)?'参考学费 '+g.low+' 元/年起':'学费待核'}</span></div>
         ${warn?`<p class="notice-count">${warn} 条报考提醒</p>`:''}
         <button type="button" class="schools-toggle" data-row="${shown+i}" aria-expanded="false">查看 ${g.schools.length} 条院校计划 ▾</button>
         <div class="schools-list"></div></article>`;
@@ -2531,7 +2561,7 @@ function renderDuikouBenkePlanPanel(c) {
       <td>${esc(m.name)}</td>
       <td style="font-size:12px">${esc(key2name[m.category] || m.categoryText || '—')}</td>
       <td style="text-align:right;font-weight:600">${m.plan2026 != null ? esc(m.plan2026) : '—'}</td>
-      <td style="text-align:right">${m.fee ? annualFee(m) : (m.tuitionText ? esc(m.tuitionText) : '—')}</td>
+      <td style="text-align:right">${m.fee||waivedTuition(m) ? annualFee(m) : (m.tuitionText ? esc(m.tuitionText) : '—')}</td>
       <td style="font-size:12px;color:#666">${esc(String(m.examSubjects || '').slice(0, 120))}${String(m.examSubjects || '').length > 120 ? '…' : ''}</td>
     </tr>`).join('');
 

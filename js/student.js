@@ -241,7 +241,7 @@
       q('cost-output').innerHTML=s.living===''||s.housing===''?'<p>填入生活费和住宿费后计算。没有该项支出请填 0。</p>':
         '<b>不含学费约 '+fixed.toLocaleString('zh-CN')+' 元/学年</b>'+rows.map(w=>{
           const m=school(w.id)?.majors?.find(m=>eqMajor({name:m.name,code:m.code||''},w));
-          return '<p>'+schoolLabel(w.id)+' · '+esc(w.name)+'<br>'+(Number.isFinite(m?.fee)&&m.fee>0?'计入参考学费后约 '+(fixed+m.fee).toLocaleString('zh-CN')+' 元':'学费待核，暂不估算合计')+'</p>'
+          return '<p>'+schoolLabel(w.id)+' · '+esc(w.name)+'<br>'+(waivedTuition(m)?'符合免学费条件时约 '+fixed.toLocaleString('zh-CN')+' 元':Number.isFinite(m?.fee)&&m.fee>0?'计入参考学费后约 '+(fixed+m.fee).toLocaleString('zh-CN')+' 元':'学费待核，暂不估算合计')+'</p>'
         }).join('')
     }
     function reason(s,c,m,count){
@@ -267,11 +267,11 @@
       const terms=[track,s.city,s.nature,s.interest,s.budget?'学费上限 '+s.budget+' 元':'',s.preferredExam==='none'?'普通报考无面试':s.preferredExam==='yes'?'有面试安排':''].filter(Boolean);
       if(!filters.length){host.innerHTML='<p>选择报考通道或想读的专业，查看匹配理由。</p><a href="#profile">设置选校偏好 ›</a>';return}
       const groups=majorGroups(opts);
-      const records=groups.flatMap(g=>g.schools).sort((a,b)=>Number(b.m.name===s.interest)-Number(a.m.name===s.interest)||b.count-a.count||(a.m.fee||Infinity)-(b.m.fee||Infinity)||a.c.id-b.c.id);
+      const records=groups.flatMap(g=>g.schools).sort((a,b)=>Number(b.m.name===s.interest)-Number(a.m.name===s.interest)||b.count-a.count||budgetTuition(a.m)-budgetTuition(b.m)||a.c.id-b.c.id);
       const seen=new Set(),picks=records.filter(({c})=>!seen.has(c.id)&&seen.add(c.id)).slice(0,6);
       host.innerHTML='<p>'+esc(terms.join(' · '))+'</p>'+
         (groups.length?'<b>'+groups.length+' 个专业 · '+seen.size+' 条院校记录</b>':'<p>没有匹配项，请放宽条件或换个关键词。不会自动放宽你的要求。</p>')+
-        picks.map(({m,c,count})=>'<article><a href="college-detail.html?id='+c.id+'">'+schoolLabel(c.id)+' ›</a><p>'+esc(c.city)+' · '+esc(c.nature)+' · '+(c.isDuikouBenke?'对口本科':'分类考试')+'</p><a href="'+majorLink({name:m.name,code:m.code||''})+'">'+esc(m.name)+' ›</a><p>'+(track||'该专业合计')+' '+count+' 人 · '+(m.fee>0?'参考学费 '+m.fee+' 元/年':'学费待核')+'</p>'+(s.track==='zx'?specialBreakdown(m):'')+reason(s,c,m,count)+wishButton(c,m,s.track)+'</article>').join('')+
+        picks.map(({m,c,count})=>'<article><a href="college-detail.html?id='+c.id+'">'+schoolLabel(c.id)+' ›</a><p>'+esc(c.city)+' · '+esc(c.nature)+' · '+(c.isDuikouBenke?'对口本科':'分类考试')+'</p><a href="'+majorLink({name:m.name,code:m.code||''})+'">'+esc(m.name)+' ›</a><p>'+(track||'该专业合计')+' '+count+' 人 · '+(waivedTuition(m)?annualFee(m)+'（限条件）':m.fee>0?'参考学费 '+m.fee+' 元/年':'学费待核')+'</p>'+(s.track==='zx'?specialBreakdown(m):'')+reason(s,c,m,count)+wishButton(c,m,s.track)+'</article>').join('')+
         '<a href="'+esc(url)+'">查看全部匹配与报考限制 ›</a>';
     }
     function switchPlan(kind,index){

@@ -571,10 +571,11 @@ function renderCollegeDetail() {
   const majorTableHeader = `<tr><th>专业名称</th><th>专业代码</th>${showCols.map(col => `<th>${col.label}</th>`).join('')}<th>学费(元/年)</th></tr>`;
 
   const conditionTag = m => {
-    const label = c.id===40&&m.note ? (m.interview2026?'中职面试':'看要求') : m.interview2026 ? '需面试' : c.id===8 && m.name==='助产' ? '只招女生' : c.id===34 && m.note?.includes('限报') ? '限报' : c.id===68 && m.note?.includes('不宜报考') ? '慎报' : '';
+    const mode=regularInterview(c,m);
+    const label = mode ? (interviewForTrack(c,m,'') ? (mode==='zz'?'中职面试':mode==='gz'?'普高面试':'需面试') : '') : c.id===40&&m.note ? (m.interview2026?'中职面试':'看要求') : m.interview2026 ? '需面试' : c.id===8 && m.name==='助产' ? '只招女生' : c.id===34 && m.note?.includes('限报') ? '限报' : c.id===68 && m.note?.includes('不宜报考') ? '慎报' : '';
     return label ? '<span class="plan-tag">'+label+'</span>' : '';
   };
-  const conditions = {
+  const conditions = c.id===6 ? '临床医学仅限与该校签订委托培养协议的县区考生填报。29 人均为乡村医生定向委托培养，章程列为免费。' : c.majors?.some(m=>regularInterview(c,m)) ? c.interview.content : {
     8:'本表各专业均不招色弱、色盲考生，助产专业只招女生。',
     34:'城市轨道交通供配电技术、现代通信技术这两个专业，色盲、色弱考生限报。章程建议男生填报，女生慎报。普通报考无面试，退役军人专项另设面试。',
     37:'标注「需面试」的是类别二定向委培专业。只可选择一个专业组，线下结构化面试占总成绩的 40%，录取后须签订三方协议。太湖职业技术学校的机电一体化技术属于普通类，无面试。',
@@ -1084,8 +1085,33 @@ function majorText(v) {
   return String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 function annualFee(m) {
+  if(waivedTuition(m))return m.plan2026RuralDoctor?'定向免学费':'免学费';
   if (!(m.fee > 0)) return '金额待核';
   return (/283号文|^参考$/.test(m.feeSource2026) ? '参考 ' : '') + m.fee + ' 元/年';
+}
+function regularInterview(c,m){
+  switch(c.id){
+    case 9:return m.name==='现代物流管理'?'zz':'no';
+    case 13:return m.name==='健身指导与管理'?'zz':'no';
+    case 19:return ['空中乘务','社会体育','休闲体育'].includes(m.name)?'both':'no';
+    case 30:return m.name==='电子竞技运动与管理'?'both':'no';
+    case 33:return ['艺术设计','视觉传达设计','数字媒体艺术设计','服装与服饰设计','环境艺术设计','书画艺术','动漫设计','人物形象设计','影视编导'].includes(m.name)?'no':'both';
+    case 36:case 39:case 49:return 'zz';
+    case 57:return ['环境艺术设计','艺术设计','学前教育'].includes(m.name)?'zz':'no';
+    case 64:return ['护理','康复治疗技术'].includes(m.name)?'zz':'no';
+    case 69:return 'gz';
+  }
+}
+function interviewForTrack(c,m,track){
+  const rule=regularInterview(c,m);
+  if(rule){
+    if(track==='zx')return undefined;
+    if(rule==='no')return false;
+    if(track)return rule==='both'||track===rule;
+    return rule==='both'||majorTrack(c,m,rule)>0;
+  }
+  if(c.id===40 && m.name==='音乐表演')return !track||track==='zz';
+  return m.interview2026;
 }
 function score2026State(c) {
   if (c.minScore2026 != null || c.minScore2026Zhongzhi != null || (Array.isArray(c.majorScores2026) && c.majorScores2026.length)) return 'official';
@@ -1328,7 +1354,7 @@ function renderDuikouBenkePlanPanel(c) {
       <td>${esc(m.name)}</td>
       <td style="font-size:12px">${esc(key2name[m.category] || m.categoryText || '—')}</td>
       <td style="text-align:right;font-weight:600">${m.plan2026 != null ? esc(m.plan2026) : '—'}</td>
-      <td style="text-align:right">${m.fee ? annualFee(m) : (m.tuitionText ? esc(m.tuitionText) : '—')}</td>
+      <td style="text-align:right">${m.fee||waivedTuition(m) ? annualFee(m) : (m.tuitionText ? esc(m.tuitionText) : '—')}</td>
       <td style="font-size:12px;color:#666">${esc(String(m.examSubjects || '').slice(0, 120))}${String(m.examSubjects || '').length > 120 ? '…' : ''}</td>
     </tr>`).join('');
 
@@ -1471,6 +1497,11 @@ function writeIds(key,ids){
   catch{toast('浏览器未能保存，请检查本地存储权限或剩余空间');return false}
 }
 function getFavs(){return savedIds('anhui_danzhao_favs')}
+function waivedTuition(m) {return m?.fee===0&&m.feeSource2026==='章程免学费'}
+function majorTrack(c,m,track) {
+  if (c.isDuikouBenke) return !track || track==='bk' ? m.plan2026 : 0;
+  return ({gz:m.plan2026Gaozhong,zz:m.plan2026Zhongzhi,zx:m.plan2026Zhuanxiang,bk:0})[track || 'all'] ?? (track ? 0 : m.plan2026);
+}
 function score2026Sources(c) {
   const a = Array.isArray(c.scoreSources2026) ? c.scoreSources2026 : [];
   return a.filter(u => typeof u === 'string' && /^https?:\/\//.test(u));
