@@ -14,7 +14,7 @@
   function detail(){
     const box=q('major-detail-body');if(!box)return;
     const params=new URLSearchParams(location.search);
-    const matches=majorGroups().filter(g=>g.name===params.get('name')&&(!params.has('code')||g.code===params.get('code')));
+    const matches=majorGroups().filter(g=>g.name===params.get('name')&&(!params.has('code')||g.code===params.get('code')||(params.get('code')===''&&g.name==='电子商务'&&['120801','330701'].includes(g.code))));
     if(matches.length!==1)return;
     const g=matches[0],f=facts(g);
     const panel=document.createElement('details');
@@ -35,9 +35,9 @@
     const pane=q('major-compare');if(!pane)return;
     const pool=majorGroups(),search=q('major-find'),choices=q('major-pick'),track=q('compare-track');
     const state=()=>{try{return JSON.parse(localStorage.getItem('anhui_danzhao_student_v1'))?.majors||[]}catch{return []}};
-    const saved=()=>{const s=state();return Array.isArray(s)?s.map(window.currentMajor).map(a=>a&&pool.find(g=>same(a,g))).filter(Boolean):[]};
+    const saved=()=>{const s=state();return Array.isArray(s)?window.currentSavedMajors(s).map(a=>a&&pool.find(g=>same(a,g))).filter(Boolean):[]};
     const params=new URLSearchParams(location.search);
-    const target=pool.find(g=>g.name===params.get('major')&&g.code===params.get('code'));
+    const targets=pool.filter(g=>g.name===params.get('major')&&(g.code===params.get('code')||(params.get('code')===''&&g.name==='电子商务'&&['120801','330701'].includes(g.code))));
     let picks=[],ready=false;
     const label=g=>g.name+' · '+(g.code||'代码待核');
     function choicesList(){
@@ -51,7 +51,7 @@
     }
     function refresh(){
       if(!ready){
-        picks=[...new Set([target,...saved()].filter(Boolean))].slice(0,3);ready=true
+        picks=[...new Set([...targets,...saved()].filter(Boolean))].slice(0,3);ready=true
       }
       const data=picks.map(g=>{
         const rows=g.schools.map(t=>({...t,count:majorTrack(t.c,t.m,track.value)})).filter(t=>t.count>0);

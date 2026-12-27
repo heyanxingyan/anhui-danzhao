@@ -3372,3 +3372,5 @@ body[data-page="college-detail"] .tab-switch[hidden]{display:none}
 .score-hint{font-size:13px;color:var(--text-secondary,inherit)}
 #rec-body .rec-title{font-size:15px;line-height:1.6;padding:10px 14px;white-space:normal}
 #rec-body .score-method{overflow-wrap:anywhere}
+
+@media(prefers-color-scheme:dark){.page .offer details summary,body .offer summary{color:#98c9ff}}

@@ -412,11 +412,30 @@ if(typeof COLLEGES!=='undefined'){
   const key='anhui_danzhao_wishes_v2',x=v=>String(v??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
   // Older drafts used a misleading qualifier for the 39 + 58 order-training seats.
   const oldLabel='机电一体化技术（高职专业学院）',newLabel='机电一体化技术（市域产教联合体定向委培）';
-  window.currentMajor=m=>m?.name===oldLabel&&m.code==='460301'&&(m.id===undefined||m.id===37)?{...m,name:newLabel}:m;
-  if(document.body?.dataset?.page==='major-detail'){
-    const query=new URLSearchParams(location.search);
-    if(query.get('name')===oldLabel&&(!query.has('code')||query.get('code')==='460301')){
-      query.set('name',newLabel);history.replaceState(history.state,'',location.pathname+'?'+query+location.hash);
+  // 目录代码与报考时使用的院校代号分开。仅对已有名称和旧码的组合做兼容。
+  const legacyCodes=new Map([["图书档案管理|590602","550407"],["现代教育技术|570115","570115K"],["早期教育|570101","570101K"],["金融科技应用|530207","530202"],["特殊教育|570105K","570114K"],["现代殡葬技术与管理|590306","590305"],["智慧城市管理技术|440602","440202"],["安全智能监测技术|420902","420904"],["地质灾害调查与防治|420204","420207"],["矿山智能开采技术|420501","420601"],["矿物加工技术|420504","420602"],["摄影摄像技术|560209","560212"],["影视照明技术与艺术|550214","560209"],["录音技术与艺术|550213","560211"],["移动互联应用技术|510213","510106"],["智能交通技术|600202","500207"],["邮政快递运营管理|600702","500701"],["航海技术|600301","500301"],["航海技术（高职专业学院·铜陵理工学校）|600301","500301"],["轮机工程技术|600303","500303"],["港口机械与智能控制|600308","500306"],["智能工程机械运用技术|600206","500203"],["知识产权管理|","590208"],["社区矫正|580408","580505"],["民事执行|","580502"],["司法警务|580404","580504K"],["心理咨询|","520804"],["司法鉴定技术|","580603"],["行政管理|","590206"],["司法信息技术|580405","580602K"],["安全防范技术|580411","580701"],["党务工作|590101","590102"],["包装艺术设计|550115","550121"],["绿色食品生产技术|410117","410115"],["绿色食品生产技术（天长工业学校）|410117","410115"],["林业信息技术应用|410207","410211"],["现代竹木产品设计与制造|410213","410214"],["生态保护技术|410203","420803"],["森林草原防火技术|410212","420907"],["资产评估与管理|530602","530102"],["商务管理|530606","530603"],["电力系统自动化技术|430101","430105"],["水利水电工程智能管理|450104","450204"],["水土保持技术|450105","450401"],["智慧水利技术|450207","450202"],["水利水电工程技术|450202","450203"],["民族传统体育|570305","570304"],["体育艺术表演|570315","570316"],["职业健康安全技术|420801","420908"],["卫生检验与检疫技术|520602","520508"],["卫生信息管理|520701","520702"],["印刷媒体技术|480301","480302"],["国际邮轮乘务管理|500102","500304"],["音乐剧表演|550206","550208"],["电信服务与管理|510307","510309"],["新能源装备技术|460202","460204"],["测绘地理信息技术|420301","420303"],["铁道工程技术|","500101"],["纺织品设计|","480406"],["纺织品检验与贸易|","480411"],["数字时尚设计|","550128"],["公益慈善事业管理|","590106"],["会展策划与管理|540107","540112"],["微电子技术|510401","510402"],["金属智能加工技术|430501","430502"],["交通运营管理|500111","500209"],["数字图文信息处理技术|510210","560101"],["食品生物技术|490101","470101"],["制冷与空调技术|460201","460205"],["氢能技术应用|430108","430304"],["光电显示技术|510209","510110"],["计量测试与应用技术|460106","460311"],["质量管理与认证|460107","590207"],["储能材料技术|430602","430504"],["化工自动化技术|470207","470211"],["药膳与食疗|520411","520418"],["口腔卫生保健|520804","520807"],["现代工业清洗技术|470212","470214"],["现代农业装备应用技术|410112","410113"],["统计与会计核算|530304","530402"],["高分子材料智能制造技术|430603","430602"],["复合材料智能制造技术|430604","430603"],["港口物流管理|530803","530806"],["机械装备制造技术|460116","460118"],["智能机电技术|460307","460302"],["美容美体艺术|550108","550111"],["飞机电子设备维修|500403","500410"],["市场营销|","120202"],["旅游管理|","120901K"],["音乐学|","130202"],["体育教育|","040201"],["保险学|","020303"],["劳动与社会保障|","120403"],["金属材料工程|","080405"],["材料成型及控制工程|","080203"],["烹饪与营养教育|","082708T"],["酒店管理|","120902"],["会展经济与管理|","120903"],["学前教育|","040106"],["社会体育指导与管理|","040203"],["音乐表演|","130201"],["文化产业管理|","120210"],["社会工作|","030302"],["园林|","090502"],["动物医学|","090401"],["化学工程与工艺|","081301"],["服装与服饰设计|","130505"],["农业资源与环境|","090201"],["园艺|","090102"],["植物保护|","090103"],["动植物检疫|","090403T"],["生物科学|","071001"],["表演|","130301"],["机械设计制造及其自动化|","080202"],["光电信息科学与工程|","080705"],["电子信息工程|","080701"],["建筑电气与智能化|","081004"],["学前教育（师范）|","040106"],["物流管理|","120601"],["应用化学|","070302"],["土木工程|","081001"],["工程管理|","120103"],["自动化|","080801"],["财务管理|","120204"],["网络工程|","080903"],["工程造价|","120105"],["电气工程与智能控制|","080604T"],["车辆工程|","080207"],["互联网金融|","020309T"],["旅游管理与服务教育|","120904T"],["播音与主持艺术|","130309"],["产品设计|","130504"],["轨道交通信号与控制|","080802T"],["计算机科学与技术|","080901"],["智能科学与技术|","080907T"],["护理学|","101101K"],["会计学|","120203K"],["环境设计|","130503"],["舞蹈表演|","130204"],["智能制造工程技术|","260102"],["电气工程及自动化|","260302"],["新能源汽车工程技术|","260702"],["集成电路工程技术|","310401"],["全媒体电商运营|","330703"],["智能建造工程|","240302"],["食品质量与安全|","290102"]]);
+  const splitCode=m=>m?.name==='电子商务'&&m.code==='';
+  window.currentMajor=m=>{
+    if(m?.name===oldLabel&&m.code==='460301'&&(m.id===undefined||m.id===37))return {...m,name:newLabel};
+    if(typeof m?.name!=='string'||typeof m.code!=='string')return m;
+    if(splitCode(m))return m.id===undefined?m:{...m,code:m.id===95?'330701':'120801'};
+    const next=legacyCodes.get(m.name+'|'+m.code);
+    return next?{...m,code:next}:m;
+  };
+  // 旧收藏可能同时含有同名的两个历史代码。保留首选顺序，合并重复项。
+  window.currentSavedMajors=list=>{
+    const seen=new Set();
+    return list.flatMap(m=>splitCode(m)?[{...m,code:'120801'},{...m,code:'330701'}]:[window.currentMajor(m)]).filter(m=>{
+      const token=JSON.stringify([m?.name,m?.code]);
+      if(seen.has(token))return false;
+      seen.add(token);return true;
+    });
+  };
+  if(['major-detail','favorites'].includes(document.body?.dataset?.page)){
+    const q=new URLSearchParams(location.search),param=document.body.dataset.page==='major-detail'?'name':'major';
+    const before={name:q.get(param),code:q.get('code')??(q.get(param)===oldLabel?'460301':null)},now=window.currentMajor(before);
+    if(now.name!==before.name||now.code!==before.code){
+      q.set(param,now.name);q.set('code',now.code);history.replaceState(history.state,'',location.pathname+'?'+q+location.hash);
     }
   }
   const read=()=>{try{const a=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(a)?a.map(window.currentMajor).filter(r=>r&&typeof r.name==='string'):[]}catch{return []}};
@@ -575,6 +594,7 @@ document.addEventListener('DOMContentLoaded',()=>{renderFavorites();renderFooter
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const ids=()=>new Set(COLLEGES.map(c=>c.id));
   const get=(k,def)=>{try{return JSON.parse(localStorage.getItem(storeKeys[k])||'null')??def}catch{return def}};
+  const savedMajors=a=>window.currentSavedMajors?window.currentSavedMajors(a):a;
   const current=m=>window.currentMajor?window.currentMajor(m):m;
   const list=k=>{
     if(k==='favs'&&typeof getFavs==='function')return getFavs();
@@ -586,7 +606,7 @@ document.addEventListener('DOMContentLoaded',()=>{renderFavorites();renderFooter
     const s={...base(),...get('state',{})};
     for(const k of ['recent','majors','checked','schemes'])if(!Array.isArray(s[k]))s[k]=[];
     s.compareHistory=s.remember&&Array.isArray(s.compareHistory)?s.compareHistory.filter(g=>Array.isArray(g)&&g.length>=2&&g.length<=4&&g.every(id=>Number.isInteger(id)&&school(id))).slice(0,5):[];
-    s.majors=s.majors.map(current).filter(m=>typeof m?.name==='string'&&typeof m.code==='string');
+    s.majors=savedMajors(s.majors).filter(m=>typeof m?.name==='string'&&typeof m.code==='string');
     s.schemes=s.schemes.filter(p=>typeof p?.name==='string'&&Array.isArray(p.rows)).map(p=>({...p,rows:p.rows.map(current)}));
     for(const k of ['city','interest','budget','nature','track','preferredExam','active','living','housing'])if(typeof s[k]!=='string')s[k]=base()[k];
     return s;
@@ -632,7 +652,7 @@ document.addEventListener('DOMContentLoaded',()=>{renderFavorites();renderFooter
   function bindMajor(){
     const box=document.querySelector('#major-detail-body');
     const params=new URLSearchParams(location.search);
-    const matches=majorGroups().filter(g=>g.name===params.get('name')&&(!params.has('code')||g.code===params.get('code')));
+    const matches=majorGroups().filter(g=>g.name===params.get('name')&&(!params.has('code')||g.code===params.get('code')||(params.get('code')===''&&g.name==='电子商务'&&['120801','330701'].includes(g.code))));
     const group=matches.length===1?matches[0]:null;
     if(!box||!group)return;
     const m={name:group.name,code:group.code};
@@ -721,8 +741,8 @@ document.addEventListener('DOMContentLoaded',()=>{renderFavorites();renderFooter
     }
     ok(Array.isArray(p.checked)&&p.checked.every(n=>Number.isInteger(n)&&n>=0&&n<checklist.length));s.checked=[...new Set(p.checked)];
     const pool=new Set(majorGroups().map(m=>JSON.stringify([m.name,m.code])));
-    ok(Array.isArray(p.majors)&&p.majors.length<=pool.size);
-    s.majors=p.majors.map(current).map(m=>{ok(pool.has(JSON.stringify([m.name,m.code])));return {name:m.name,code:m.code}});
+    ok(Array.isArray(p.majors)&&p.majors.length<=3000);
+    s.majors=savedMajors(p.majors).map(m=>{ok(pool.has(JSON.stringify([m.name,m.code])));return {name:m.name,code:m.code}});
     ok(Array.isArray(p.schemes)&&p.schemes.length<12);
     const names=new Set([s.active]);
     s.schemes=p.schemes.map(plan=>{const name=label(plan.name);ok(!names.has(name));names.add(name);return {name,rows:cleanRows(plan.rows)}});
@@ -946,7 +966,7 @@ const STUDY_FIELDS={"410103":["现代农业技术","农作物生产技术、园�
   function detail(){
     const box=q('major-detail-body');if(!box)return;
     const params=new URLSearchParams(location.search);
-    const matches=majorGroups().filter(g=>g.name===params.get('name')&&(!params.has('code')||g.code===params.get('code')));
+    const matches=majorGroups().filter(g=>g.name===params.get('name')&&(!params.has('code')||g.code===params.get('code')||(params.get('code')===''&&g.name==='电子商务'&&['120801','330701'].includes(g.code))));
     if(matches.length!==1)return;
     const g=matches[0],f=facts(g);
     const panel=document.createElement('details');
@@ -967,9 +987,9 @@ const STUDY_FIELDS={"410103":["现代农业技术","农作物生产技术、园�
     const pane=q('major-compare');if(!pane)return;
     const pool=majorGroups(),search=q('major-find'),choices=q('major-pick'),track=q('compare-track');
     const state=()=>{try{return JSON.parse(localStorage.getItem('anhui_danzhao_student_v1'))?.majors||[]}catch{return []}};
-    const saved=()=>{const s=state();return Array.isArray(s)?s.map(window.currentMajor).map(a=>a&&pool.find(g=>same(a,g))).filter(Boolean):[]};
+    const saved=()=>{const s=state();return Array.isArray(s)?window.currentSavedMajors(s).map(a=>a&&pool.find(g=>same(a,g))).filter(Boolean):[]};
     const params=new URLSearchParams(location.search);
-    const target=pool.find(g=>g.name===params.get('major')&&g.code===params.get('code'));
+    const targets=pool.filter(g=>g.name===params.get('major')&&(g.code===params.get('code')||(params.get('code')===''&&g.name==='电子商务'&&['120801','330701'].includes(g.code))));
     let picks=[],ready=false;
     const label=g=>g.name+' · '+(g.code||'代码待核');
     function choicesList(){
@@ -983,7 +1003,7 @@ const STUDY_FIELDS={"410103":["现代农业技术","农作物生产技术、园�
     }
     function refresh(){
       if(!ready){
-        picks=[...new Set([target,...saved()].filter(Boolean))].slice(0,3);ready=true
+        picks=[...new Set([...targets,...saved()].filter(Boolean))].slice(0,3);ready=true
       }
       const data=picks.map(g=>{
         const rows=g.schools.map(t=>({...t,count:majorTrack(t.c,t.m,track.value)})).filter(t=>t.count>0);

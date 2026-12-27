@@ -1387,10 +1387,10 @@ function renderMajorDetail(){
   renderNavbar('专业详情',true);
   renderTabbar('major');
   const name=getQuery('name'),code=getQuery('code'),root=document.getElementById('major-detail-body');
-  const matches=majorGroups().filter(g=>g.name===name && (code===null||g.code===code));
+  const matches=majorGroups().filter(g=>g.name===name && (code===null||g.code===code||(code===''&&name==='电子商务'&&['120801','330701'].includes(g.code))));
   if(!matches.length){root.innerHTML='<div class=empty>未找到该专业</div>';return;}
   document.title=name+' - 安徽单招';
-  root.innerHTML=`<div class="major-info"><b>2026 全部院校计划</b> · 按计划人数排序　<a href="major-search.html?kw=${encodeURIComponent(name)}">筛选院校</a>　<a href="compare.html">院校对比</a><p>参考金额含政策基准，最终收费和报考条件以各校章程为准。面试提示按院校汇总。</p></div>`+matches.map(g=>`<h2 class="section-title">${majorText(g.name)} · ${g.code||'代码待核'}</h2><div class="offer-grid">${g.schools.map(t=>offerHTML(t.c,t.m,'')).join('')}</div>`).join('');
+  root.innerHTML=`<div class="major-info"><b>2026 全部院校计划</b> · 按计划人数排序　<a href="major-search.html?kw=${encodeURIComponent(name)}">筛选院校</a>　<a href="compare.html">院校对比</a><p>专业代码为目录代码，填报时请使用当年系统中的代号。参考金额含政策基准，实收以校方公示为准。面试提示按院校汇总。</p></div>`+matches.map(g=>`<h2 class="section-title">${majorText(g.name)} · ${g.code||'代码待核'}</h2><div class="offer-grid">${g.schools.map(t=>offerHTML(t.c,t.m,'')).join('')}</div>`).join('');
   bindOffers(root);
 }
 
@@ -2545,7 +2545,7 @@ function goBackSmart() {
  * @param {object} c 院校对象（COLLEGES 中的对口本科条目）
  */
 function schoolFeeSource(c){
-  return c.feeSourceUrl ? '<div class="note" id="fee-evidence"><a target="_blank" rel="noopener" href="'+majorText(c.feeSourceUrl)+'">'+(c.id===33?'校方高考简章（参考）':'校方收费标准')+' ↗</a>'+(c.feeCampusUrl?' · <a href="'+majorText(c.feeCampusUrl)+'" target="_blank" rel="noopener">南陵校区 ↗</a>':'')+' · 核对日期 '+majorText(c.feeChecked)+'<br>'+majorText(c.feePolicyNote)+'</div>' : '';
+  return c.feeSourceUrl ? '<div class="note" id="fee-evidence"><a target="_blank" rel="noopener" href="'+majorText(c.feeSourceUrl)+'">'+(c.id===33?'校方高考简章（参考）':c.id===96?'普高章程（未列金额）':c.feeSourceUrl==='https://www.ja.gov.cn/public/6597931/26556341.html'?'省级收费政策（参考）':'校方收费标准')+' ↗</a>'+([35,94].includes(c.id)?' · <a href="https://www.ja.gov.cn/public/6597931/26556341.html" target="_blank" rel="noopener">省级分类依据 ↗</a>':'')+(c.feeCampusUrl?' · <a href="'+majorText(c.feeCampusUrl)+'" target="_blank" rel="noopener">南陵校区 ↗</a>':'')+' · 核对日期 '+majorText(c.feeChecked)+'<br>'+majorText(c.feePolicyNote)+'</div>' : '';
 }
 function renderDuikouBenkePlanPanel(c) {
   const panel = document.getElementById('panel-plan');
@@ -2565,12 +2565,12 @@ function renderDuikouBenkePlanPanel(c) {
       <td style="font-size:12px">${esc(key2name[m.category] || m.categoryText || '—')}</td>
       <td style="text-align:right;font-weight:600">${m.plan2026 != null ? esc(m.plan2026) : '—'}</td>
       <td style="text-align:right">${m.fee||waivedTuition(m) ? annualFee(m) : (m.tuitionText ? esc(m.tuitionText) : '—')}</td>
-      <td style="font-size:12px;color:#666">${esc(String(m.examSubjects || '').slice(0, 120))}${String(m.examSubjects || '').length > 120 ? '…' : ''}</td>
+      <td class="bk-subject">${esc(m.examSubjects || '请查招生章程')}</td>
     </tr>`).join('');
 
   panel.innerHTML = `
     <div class="about-section" style="margin:8px 12px">
-      <h3>📋 招生计划（2026年）</h3>
+      <h3>招生计划（2026年）</h3>
       <p style="font-size:16px;font-weight:600;color:var(--primary)">对口本科 ${planTotal} 人 · ${majors.length} 个专业</p>
       ${bkExam.scoreFormula || c.scoreComposition
         ? `<div style="font-size:12.5px;color:#595959;line-height:1.7;margin-top:6px">${esc(String(bkExam.scoreFormula || c.scoreComposition).slice(0, 300))}</div>`
@@ -2578,10 +2578,10 @@ function renderDuikouBenkePlanPanel(c) {
     </div>
 
     <div class="about-section" style="margin:8px 12px">
-      <h3>📚 招生专业（2026年）</h3>
+      <h3>招生专业（2026年）</h3>
     </div>
-    <div class="table-wrap" style="margin:0 12px">
-      <table>
+    <div class="table-wrap bk-plan" style="margin:0 12px">
+      <table aria-label="2026 年对口本科招生专业">
         <thead><tr>
           <th>专业名称</th><th>所属大类</th><th style="text-align:right">计划</th>
           <th style="text-align:right">学费(元/年)</th><th>职业技能测试</th>

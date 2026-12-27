@@ -117,3 +117,33 @@
 .seal.s46{display:block;background-image:url(../campus/seals.webp);background-position:88.88888888888889% 85.71428571428571%;background-color:white}.brand46{--has-badge:1;--tone:180 28 32}
 .seal.s61{display:block;background-image:url(../campus/seals.webp);background-position:100% 85.71428571428571%;background-color:white}.brand61{--has-badge:1;--tone:23 80 161}
 .seal.s65{display:block;background-image:url(../campus/seals.webp);background-position:0% 100%;background-color:white}.brand65{--has-badge:1;--tone:23 80 161}
+/* 对口本科长科目在窄屏按专业阅读，宽屏沿用表头。 */
+#panel-plan .bk-plan .bk-subject{font-size:13px;line-height:1.7;overflow-wrap:anywhere;color:inherit}
+@media(min-width:761px){
+ #panel-plan .bk-plan th:first-child{width:20%}
+ #panel-plan .bk-plan th:nth-child(2){width:16%}
+ #panel-plan .bk-plan th:nth-child(4){width:15%}
+ #panel-plan .bk-plan th:last-child{width:41%}
+}
+@media(max-width:760px){
+ #panel-plan .bk-plan{border:none;background:none;box-shadow:none;overflow:visible}
+ #panel-plan .bk-plan table,#panel-plan .bk-plan tbody{display:block;min-width:0;width:100%;background:none}
+ #panel-plan .bk-plan thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ #panel-plan .bk-plan tbody tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);gap:5px 10px;margin-bottom:12px;padding:14px 15px;background:#fff;border:1px solid #dbe3ef;border-radius:16px}
+ #panel-plan .bk-plan tbody td{display:block;grid-column:1/-1;background:none;padding:0;border:none;min-width:0;width:auto;text-align:left;white-space:normal;word-break:normal;overflow-wrap:anywhere;line-height:1.55}
+ #panel-plan .bk-plan tbody td:first-child{font-weight:650;font-size:17px}
+ #panel-plan .bk-plan tbody td:nth-child(2){font-size:13px!important;color:#48607c}
+ #panel-plan .bk-plan tbody td:nth-child(3){grid-column:1;text-align:left!important;font-size:15px;color:#1058c3}
+ #panel-plan .bk-plan tbody td:nth-child(3)::before{content:'计划 '}
+ #panel-plan .bk-plan tbody td:nth-child(3)::after{content:' 人'}
+ #panel-plan .bk-plan tbody td:nth-child(4){grid-column:2;font-size:14px;font-weight:600;max-width:155px}
+ #panel-plan .bk-plan tbody td.bk-subject{margin-top:5px;padding-top:10px;border-top:1px solid #dbe3ef;line-height:1.7;font-size:14px}
+ #panel-plan .bk-plan tbody td.bk-subject::before{content:'职业技能测试';display:block;font-weight:600;margin-bottom:4px}
+}
+@media(max-width:760px) and (prefers-color-scheme:dark){
+ #panel-plan .bk-plan tbody tr{background:#142238;border-color:#334761}
+ #panel-plan .bk-plan tbody td:nth-child(2){color:#b7c8df}
+ #panel-plan .bk-plan tbody td:nth-child(3){color:#91c6ff}
+ #panel-plan .bk-plan tbody td.bk-subject{border-color:#334761}
+}
+

@@ -11,6 +11,7 @@
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const ids=()=>new Set(COLLEGES.map(c=>c.id));
   const get=(k,def)=>{try{return JSON.parse(localStorage.getItem(storeKeys[k])||'null')??def}catch{return def}};
+  const savedMajors=a=>window.currentSavedMajors?window.currentSavedMajors(a):a;
   const current=m=>window.currentMajor?window.currentMajor(m):m;
   const list=k=>{
     if(k==='favs'&&typeof getFavs==='function')return getFavs();
@@ -22,7 +23,7 @@
     const s={...base(),...get('state',{})};
     for(const k of ['recent','majors','checked','schemes'])if(!Array.isArray(s[k]))s[k]=[];
     s.compareHistory=s.remember&&Array.isArray(s.compareHistory)?s.compareHistory.filter(g=>Array.isArray(g)&&g.length>=2&&g.length<=4&&g.every(id=>Number.isInteger(id)&&school(id))).slice(0,5):[];
-    s.majors=s.majors.map(current).filter(m=>typeof m?.name==='string'&&typeof m.code==='string');
+    s.majors=savedMajors(s.majors).filter(m=>typeof m?.name==='string'&&typeof m.code==='string');
     s.schemes=s.schemes.filter(p=>typeof p?.name==='string'&&Array.isArray(p.rows)).map(p=>({...p,rows:p.rows.map(current)}));
     for(const k of ['city','interest','budget','nature','track','preferredExam','active','living','housing'])if(typeof s[k]!=='string')s[k]=base()[k];
     return s;
@@ -68,7 +69,7 @@
   function bindMajor(){
     const box=document.querySelector('#major-detail-body');
     const params=new URLSearchParams(location.search);
-    const matches=majorGroups().filter(g=>g.name===params.get('name')&&(!params.has('code')||g.code===params.get('code')));
+    const matches=majorGroups().filter(g=>g.name===params.get('name')&&(!params.has('code')||g.code===params.get('code')||(params.get('code')===''&&g.name==='电子商务'&&['120801','330701'].includes(g.code))));
     const group=matches.length===1?matches[0]:null;
     if(!box||!group)return;
     const m={name:group.name,code:group.code};
@@ -157,8 +158,8 @@
     }
     ok(Array.isArray(p.checked)&&p.checked.every(n=>Number.isInteger(n)&&n>=0&&n<checklist.length));s.checked=[...new Set(p.checked)];
     const pool=new Set(majorGroups().map(m=>JSON.stringify([m.name,m.code])));
-    ok(Array.isArray(p.majors)&&p.majors.length<=pool.size);
-    s.majors=p.majors.map(current).map(m=>{ok(pool.has(JSON.stringify([m.name,m.code])));return {name:m.name,code:m.code}});
+    ok(Array.isArray(p.majors)&&p.majors.length<=3000);
+    s.majors=savedMajors(p.majors).map(m=>{ok(pool.has(JSON.stringify([m.name,m.code])));return {name:m.name,code:m.code}});
     ok(Array.isArray(p.schemes)&&p.schemes.length<12);
     const names=new Set([s.active]);
     s.schemes=p.schemes.map(plan=>{const name=label(plan.name);ok(!names.has(name));names.add(name);return {name,rows:cleanRows(plan.rows)}});
