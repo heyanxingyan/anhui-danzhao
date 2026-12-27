@@ -692,7 +692,7 @@ function renderCollegeDetail() {
       </table>
     </div>
     ${planNote}
-    ${c.feeSourceUrl ? '<div class="note" id="fee-evidence"><a target="_blank" rel="noopener" href="'+majorText(c.feeSourceUrl)+'">校方收费标准 ↗</a> · 核对日期 '+majorText(c.feeChecked)+'<br>'+majorText(c.feePolicyNote)+'</div>' : ''}
+    ${schoolFeeSource(c)}
     <div style="padding:8px 12px;font-size:12px;color:var(--text-light)">2026 年计划供参考。招生名额、学费及培养地点请以当年公布的招生章程为准。</div>
   `;
 
@@ -1308,6 +1308,9 @@ function renderSpecialPolicyPanel(c, kind) {
       <div class="note" style="margin-top:10px">以上为该专项的政策说明；各院校具体测试科目、分值以院校当年招生章程为准。</div>
     </div>`;
 }
+function schoolFeeSource(c){
+  return c.feeSourceUrl ? '<div class="note" id="fee-evidence"><a target="_blank" rel="noopener" href="'+majorText(c.feeSourceUrl)+'">校方收费标准 ↗</a>'+(c.feeCampusUrl?' · <a href="'+majorText(c.feeCampusUrl)+'" target="_blank" rel="noopener">南陵校区 ↗</a>':'')+' · 核对日期 '+majorText(c.feeChecked)+'<br>'+majorText(c.feePolicyNote)+'</div>' : '';
+}
 function renderDuikouBenkePlanPanel(c) {
   const panel = document.getElementById('panel-plan');
   if (!panel) return;
@@ -1350,6 +1353,7 @@ function renderDuikouBenkePlanPanel(c) {
         <tbody>${majorRows || '<tr><td colspan="5" style="text-align:center;color:#999">暂无数据</td></tr>'}</tbody>
       </table>
     </div>
+    ${schoolFeeSource(c)}
     <div style="padding:8px 12px;font-size:12px;color:var(--text-light)">注：数据来源为该校 2026 年面向中职毕业生对口招生章程，最终招生专业及计划以安徽省教育厅下达为准。</div>
   `;
 }
@@ -1589,7 +1593,7 @@ document.addEventListener('DOMContentLoaded', () => {
     window.schoolDataReady.then(ok=>{
       const status=document.getElementById('detail-loading');
       if(!ok||typeof COLLEGES==='undefined'||typeof EXAM_GROUPS==='undefined'){
-        status.innerHTML='院校资料暂时无法加载。请检查网络后重试。 <a href="">重新加载</a> · <a href="college-list.html">返回院校库</a>';
+        (document.getElementById('detail-progress')||status).innerHTML='院校资料暂时无法加载。请检查网络后重试。 <a href="">重新加载</a> · <a href="college-list.html">返回院校库</a>';
         document.querySelector('.tab-switch')?.setAttribute('hidden','');
         return;
       }

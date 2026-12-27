@@ -139,6 +139,8 @@ function majorNotice(m) {
   return /男生慎报|色弱|色盲|身高|视力|身体|疤痕|体检|听力|健康状况|须|慎报|不招|仅限|只限|证书|资格|只接受|限报|面试|限男|限女/.test(m.note || '');
 }
 function majorExam(c,m,track) {
+  if(c.id===9)return interviewForTrack(c,m,track)?(track?'中职订单班有面试':'仅中职订单班有面试'):'该通道未列面试';
+  if([36,39].includes(c.id)&&['gz','zz'].includes(track))return track==='zz'?'中职有面试':'普高无面试';
   if(c.id===40&&m.name==='音乐表演')return track==='gz'?'普高无面试':track==='zz'?'中职有面试':'普高无面试，中职有面试';
   const info=c.interview;
   if (!info?.scope) return '要求待核';
@@ -219,14 +221,16 @@ function savedIds(key){
     return Array.isArray(ids)?[...new Set(ids.filter(id=>typeof id==='number'||typeof id==='string').map(Number).filter(id=>Number.isSafeInteger(id)&&id>0))]:[];
   }catch{return []}
 }
+function interviewForTrack(c,m,track){
+  if(c.id===9)return m.name==='现代物流管理'&&(!track||track==='zz');
+  if([36,39].includes(c.id)&&['gz','zz'].includes(track))return track==='zz';
+  if(c.id===40 && m.name==='音乐表演')return !track||track==='zz';
+  return m.interview2026;
+}
 function examHintsFor(m,track){
   if(track==='zx')return '';
   const hints=(m.examHints||[]).filter(h=>track==='gz'?h.startsWith('普高'):track==='zz'?h.startsWith('中职'):true);
   return hints.join(' · ');
-}
-function interviewForTrack(c,m,track){
-  if(c.id===40 && m.name==='音乐表演')return !track||track==='zz';
-  return m.interview2026;
 }
 /* 2027 年省级志愿规则。分专业通道由 2026 年有计划的类别生成，不能用于审核资格。 */
 const PlanReview = (() => {

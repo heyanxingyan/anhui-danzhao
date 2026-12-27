@@ -14,7 +14,7 @@
     const slot=Number.isSafeInteger(route)&&route>0?route%12:0;
     const load=name=>new Promise(resolve=>{
       const tag=document.createElement('script');
-      tag.src='js/'+name+'.js?v=20261227h';
+      tag.src='js/'+name+'.js?v=20261228a';
       tag.fetchPriority='high';
       tag.onload=()=>resolve(true);
       tag.onerror=()=>resolve(false);
@@ -22,14 +22,14 @@
     });
     // Provide an escape even when a deferred script is still blocking DOMContentLoaded.
     setTimeout(()=>{
-      const msg=document.getElementById('detail-loading');
+      const msg=document.getElementById('detail-progress');
       if(msg&&!msg.querySelector('a'))msg.innerHTML='网络较慢，仍在读取院校资料。 <a href="">重新加载</a> · <a href="college-list.html">返回院校库</a>';
     },5500);
     return load('detail-'+slot).then(ok=>ok?true:Promise.all([load('data'),load('exam-groups')]).then(results=>results.every(Boolean)));
   })();
   </script>
-  <script src="js/init.js?v=20261227h" defer></script>
-  <script src="js/app-schools.js?v=20261227h" defer></script>
+  <script src="js/init.js?v=20261228a" defer></script>
+  <script src="js/app-schools.js?v=20261228a" defer></script>
 <style id="early-school">
 *{box-sizing:border-box}
 body{margin:0;background:#f3f6fb;color:#121f37;font:14px/1.55 system-ui,sans-serif}
@@ -43,13 +43,18 @@ body{margin:0;background:#f3f6fb;color:#121f37;font:14px/1.55 system-ui,sans-ser
 .early-card{margin:16px 12px;border-radius:18px;padding:22px;line-height:1.65;overflow-wrap:anywhere}
 .early-card b{display:block;font-size:20px;margin:0 0 6px}
 .early-card a{color:inherit}
-.early-card:after{content:"";display:block;background:currentColor;height:11px;margin:26px 0 42px;opacity:.085;width:74%;border-radius:10px;box-shadow:0 26px currentColor}
+
 @media(prefers-color-scheme:dark){body{background:#0a1222;color:#edf4ff}.navbar,.search-bar,.early-card{background:#152135}.navbar .back-btn{background:#1c3654;color:#98ccff}}
 @media(min-width:900px){.page{max-width:1120px;padding-top:77px;margin:auto}.navbar{justify-content:start;padding-left:60px;font-size:24px;position:relative}.search-bar{height:56px;margin-top:12px}body[data-page=college-detail] .page{max-width:940px;padding-inline:12px}}
 </style>
-  <link rel="preload" as="style" href="css/academic.css?v=20261227h">
-  <link rel="preload" as="style" href="css/schools.css?v=20261227h">
-  <link rel="preload" as="style" href="css/study.css?v=20261227h">
+  <link rel="preload" as="style" href="css/academic.css?v=20261228a">
+  <link rel="preload" as="style" href="css/schools.css?v=20261228a">
+  <link rel="preload" as="style" href="css/study.css?v=20261228a">
+<style>
+#detail-loading.early-card{display:block;margin:16px 12px;padding:22px;border-radius:22px;background:linear-gradient(128deg,#101f40,#143967);color:#f6faff;line-height:1.6;font-size:14px;overflow-wrap:anywhere}
+#detail-loading b{display:block;text-wrap:balance;font-size:20px;line-height:1.45;margin:0 0 8px}#detail-loading a{color:inherit}
+#quick-seats{font-size:26px;font-weight:650;font-variant-numeric:tabular-nums;margin:15px 0 6px}#detail-progress{display:block;border-top:1px solid #ffffff30;margin-top:16px;padding-top:12px;font-size:13px;color:#bfdcff}
+</style>
 </head>
 <body data-page="college-detail">
   <div class="page">
@@ -58,7 +63,7 @@ body{margin:0;background:#f3f6fb;color:#121f37;font:14px/1.55 system-ui,sans-ser
       <div class="title">院校详情</div>
     </div>
 
-    <p id="detail-loading" class="major-info early-card" role="status">正在读取院校资料…</p>
+    <div id="detail-loading" class="early-card" role="status"><span id="detail-progress">正在读取院校资料…</span></div>
     <script>
     (()=>{
       const names=/*school-names*/{"1":"宿州学院","2":"合肥幼儿师范高等专科学校","3":"马鞍山师范高等专科学校","4":"阜阳幼儿师范高等专科学校","5":"桐城师范高等专科学校","6":"安徽第二医学院","7":"安徽中医药高等专科学校","8":"安庆医药高等专科学校","9":"安徽财贸职业学院","10":"安徽城市管理职业学院","11":"安徽电气工程职业技术学院","12":"安徽电子信息职业技术学院","13":"安徽工贸职业技术学院","14":"安徽工商职业学院","15":"安徽工业经济职业技术学院","16":"安徽工业职业技术学院","17":"安徽广播影视职业技术学院","18":"安徽国防科技职业学院","19":"安徽国际商务职业学院","20":"安徽黄梅戏艺术职业学院","21":"安徽应用技术职业大学","22":"安徽交通职业技术学院","23":"安徽警官职业学院","24":"安徽粮食工程职业学院","25":"安徽林业职业技术学院","26":"安徽汽车职业技术学院","28":"安徽审计职业学院","29":"安徽水利水电职业技术学院","30":"安徽体育运动职业技术学院","31":"安徽卫生健康职业学院","32":"安徽新闻出版职业技术学院","33":"安徽艺术职业学院","34":"安徽邮电职业技术学院","35":"安徽职业技术大学 · 分类考试","36":"安徽中澳科技职业学院","37":"安庆职业技术学院","38":"亳州职业技术学院","39":"池州职业技术学院","40":"滁州城市职业学院","41":"滁州职业技术学院","42":"阜阳职业技术学院","43":"合肥通用职业技术学院","44":"合肥职业技术学院","45":"淮北职业技术学院","46":"淮南联合大学","47":"淮南职业技术学院","48":"黄山职业技术学院","49":"徽商职业学院","50":"六安职业技术学院","51":"马鞍山职业技术学院","52":"铜陵职业技术学院","53":"皖北卫生职业学院","54":"皖西卫生职业学院","55":"芜湖职业技术大学 · 分类考试","56":"宿州职业技术学院","57":"宣城职业技术学院","58":"安徽扬子职业技术学院","59":"万博科技职业学院","60":"安徽冶金科技职业学院","61":"安徽矿业职业技术学院","62":"合肥财经职业学院","63":"合肥共达职业技术学院","64":"合肥经济技术职业学院","65":"合肥科技职业学院","66":"合肥信息技术职业学院","67":"安徽绿海商务职业学院","68":"蚌埠城市轨道交通职业学院","69":"蚌埠经济技术职业学院","70":"合肥滨湖职业技术学院","71":"阜阳科技职业学院","72":"宿州航空职业学院","73":"芜湖航空职业学院","74":"芜湖医药健康职业学院","75":"安徽艺术学院","76":"滁州学院","77":"铜陵学院","78":"黄山学院","79":"巢湖学院","80":"淮南师范学院","81":"皖西学院","82":"合肥师范学院","83":"安徽科技工程大学","84":"安庆师范大学","85":"池州学院","86":"蚌埠学院","87":"合肥城市学院","88":"淮北理工学院","89":"合肥经济学院","90":"安徽外国语学院","91":"安徽文达信息工程学院","92":"安徽三联学院","93":"安徽新华学院","94":"安徽职业技术大学 · 对口本科","95":"芜湖职业技术大学 · 对口本科","96":"六安应用科技职业学院"}/*end-school-names*/;
@@ -67,16 +72,25 @@ body{margin:0;background:#f3f6fb;color:#121f37;font:14px/1.55 system-ui,sans-ser
       if(label){
         const title=document.createElement('b');
         title.textContent=label;
-        document.getElementById('detail-loading').prepend(title);
+        const progress=document.getElementById('detail-progress');
+        const info=/*school-quick*/{"1":["宿州",0,0,0,215,"公办",4600,8000],"2":["合肥",180,184,31,0,"公办",4300,7000],"3":["马鞍山",614,780,206,0,"公办",4300,7000],"4":["阜阳",276,1013,111,0,"公办",3870,6300],"5":["安庆",553,829,118,0,"公办",4300,7000],"6":["合肥",196,236,74,0,"公办",4900,4900],"7":["芜湖",678,0,102,0,"公办",4300,4900],"8":["安庆",878,371,153,0,"公办",4900,4900],"9":["合肥",1166,2246,358,0,"公办",4300,7000],"10":["合肥",2613,1942,445,0,"公办",4300,6300],"11":["合肥",0,0,0,0,"公办",0,0],"12":["蚌埠",948,845,207,0,"公办",4300,7000],"13":["淮南",715,1915,370,0,"公办",3870,6300],"14":["合肥",855,2641,354,0,"公办",4300,7000],"15":["合肥",1042,1299,309,0,"公办",4300,7000],"16":["铜陵",608,1326,166,0,"公办",4300,7000],"17":["合肥",573,789,138,0,"公办",4300,7000],"18":["六安",668,1804,228,0,"公办",4300,4900],"19":["合肥",1436,1724,340,0,"公办",4300,7000],"20":["安庆",83,193,24,0,"公办",4300,7000],"21":["芜湖",2789,2733,528,0,"公办",4300,7000],"22":["合肥",1666,679,255,0,"公办",4300,4900],"23":["合肥",1296,762,242,0,"公办",4300,7000],"24":["合肥",704,1457,239,0,"公办",4300,7000],"25":["合肥",515,763,207,0,"公办",3870,6300],"26":["合肥",552,551,121,0,"公办",4300,4900],"28":["合肥",1257,1758,285,0,"公办",4300,7000],"29":["合肥",1245,1110,245,0,"公办",4300,4900],"30":["合肥",301,692,107,0,"公办",4300,7000],"31":["池州",805,971,174,0,"公办",4300,4900],"32":["合肥",602,920,185,0,"公办",4300,7000],"33":["合肥",254,629,97,0,"公办",4300,7000],"34":["合肥",285,400,70,0,"公办",4300,4900],"35":["合肥",1745,959,296,0,"公办",4300,7000],"36":["合肥",1026,1727,247,0,"公办",4300,7000],"37":["安庆",1129,1722,299,0,"公办",4300,7000],"38":["亳州",703,1026,271,0,"公办",4300,4900],"39":["池州",569,1612,219,0,"公办",4300,4900],"40":["滁州",1184,1918,348,0,"公办",4300,7000],"41":["滁州",1779,1507,314,0,"公办",4300,7000],"42":["阜阳",938,1761,301,0,"公办",4300,7000],"43":["合肥",896,896,208,0,"公办",3870,4410],"44":["合肥",937,928,185,0,"公办",4300,7000],"45":["淮北",903,1801,296,0,"公办",4300,7000],"46":["淮南",1123,2333,329,0,"公办",4300,7000],"47":["淮南",1398,2006,346,0,"公办",4300,7000],"48":["黄山",544,819,162,0,"公办",4300,7000],"49":["合肥",890,349,161,0,"公办",4300,4900],"50":["六安",1162,1742,336,0,"公办",4300,7000],"51":["马鞍山",748,992,160,0,"公办",4300,7000],"52":["铜陵",756,1133,211,0,"公办",4300,7000],"53":["宿州",467,1066,267,0,"公办",4410,4410],"54":["六安",548,359,248,0,"公办",4300,4900],"55":["芜湖",1142,1161,197,0,"公办",4300,7000],"56":["宿州",607,1486,207,0,"公办",4300,4900],"57":["宣城",834,1403,255,0,"公办",4300,7000],"58":["芜湖",1090,3271,0,0,"民办",11500,15200],"59":["淮南",322,645,0,0,"民办",11800,12800],"60":["马鞍山",110,387,53,0,"公办",6000,6500],"61":["淮北",344,589,0,0,"民办",6800,9800],"62":["合肥",773,3054,0,0,"民办",11500,15600],"63":["合肥",346,1006,0,0,"民办",7800,9800],"64":["合肥",550,1880,0,0,"民办",8800,12800],"65":["合肥",1044,2290,20,0,"民办",8500,13500],"66":["合肥",1194,2216,0,0,"民办",10800,12800],"67":["合肥",483,1394,0,0,"民办",9395,16800],"68":["蚌埠",273,897,0,0,"民办",11800,14500],"69":["蚌埠",345,691,0,0,"民办",7800,11800],"70":["合肥",646,1291,0,0,"民办",7600,14800],"71":["阜阳",98,765,0,0,"民办",9000,12000],"72":["宿州",618,1312,0,0,"民办",12900,15900],"73":["芜湖",400,600,0,0,"民办",12800,14800],"74":["芜湖",235,765,0,0,"民办",11200,11200],"75":["合肥",0,0,0,59,"公办",8000,8000],"76":["滁州",0,0,0,215,"公办",4600,8000],"77":["铜陵",0,0,0,195,"公办",4600,4900],"78":["黄山",0,0,0,312,"公办",4600,5290],"79":["合肥",0,0,0,293,"公办",4900,8000],"80":["淮南",0,0,0,195,"公办",4600,4900],"81":["六安",0,0,0,195,"公办",4600,5390],"82":["合肥",0,0,0,165,"公办",4600,8000],"83":["滁州",0,0,0,430,"公办",4900,4900],"84":["安庆",0,0,0,40,"公办",8000,8000],"85":["池州",0,0,0,195,"公办",4600,5060],"86":["蚌埠",0,0,0,30,"公办",8000,8000],"87":["合肥",0,0,0,187,"民办",22700,22700],"88":["淮北",0,0,0,644,"民办",22800,23800],"89":["合肥",0,0,0,644,"民办",21800,21800],"90":["合肥",0,0,0,234,"民办",25800,25800],"91":["合肥",0,0,0,644,"民办",23600,26800],"92":["合肥",0,0,0,537,"民办",23800,26800],"93":["合肥",0,0,0,195,"民办",26000,29000],"94":["合肥",0,0,0,391,"公办",0,0],"95":["芜湖",0,0,0,166,"公办",4730,5390],"96":["六安",117,299,40,0,"公办",0,0]}/*end-school-quick*/;
+        const [city,g,z,s,b,nature,low,high]=info[id];
+        const add=(text,key)=>{const row=document.createElement('div');row.textContent=text;if(key)row.id=key;progress.before(row)};
+        progress.before(title);add(city+' · '+nature+' · 2026 年历史计划');
+        const total=g+z+s+b;
+        add(total?(b?'对口本科 ':'分类考试合计 ')+total+' 人':'本年度无招生计划','quick-seats');
+        if(total&&!b)add('普高 '+g+'　中职 '+z+'　专项 '+s);
+        if(total)add(low?'已列学费参考　'+low+(high!==low?'–'+high:'')+' 元/年':'专业学费待核');
+        progress.textContent='正在读取专业计划和录取规则…';
       }
     })();
     </script>
-    <link rel="stylesheet" href="css/academic.css?v=20261227h">
-    <link rel="stylesheet" href="css/schools.css?v=20261227h">
-    <link rel="stylesheet" href="css/study.css?v=20261227h">
+    <link rel="stylesheet" href="css/academic.css?v=20261228a">
+    <link rel="stylesheet" href="css/schools.css?v=20261228a">
+    <link rel="stylesheet" href="css/study.css?v=20261228a">
     <script>
       document.getElementById("early-school").remove();
-      document.querySelector(".early-card:not(#detail-loading)")?.remove();
+
     </script>
     <!-- 院校头部 -->
     <div class="detail-header" id="detail-head" style="position:relative"></div>

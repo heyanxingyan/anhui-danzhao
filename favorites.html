@@ -6,11 +6,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>我的备考 - 安徽单招信息查询</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiIgZmlsbD0ibm9uZSI+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iOCIgZmlsbD0iIzIzNTRlZSIvPjxwYXRoIGQ9Ik0yIDI1IDEzIDUuNWEyLjEgMi4xIDAgMCAxIDMuNy4xbDMuNiA3LTQuMiAzLjgtMi4xLTQuM0w3IDI1WiIgZmlsbD0id2hpdGUiLz48cGF0aCBkPSJtMTEgMjUgMTEuNi0xMi41TDMwIDI1aC02bC0yLjctNS4xLTUgNS4xWiIgZmlsbD0iIzllZWVmZiIvPjxwYXRoIGQ9Ik0yNCAxLjhjLjggMy4yIDEuNiA0IDQuOCA0LjgtMy4yLjgtNCAxLjYtNC44IDQuOC0uOC0zLjItMS42LTQtNC44LTQuOEMyMi40IDUuOCAyMy4yIDUgMjQgMS44WiIgZmlsbD0id2hpdGUiLz48L3N2Zz4=">
-  <link rel="preload" as="script" href="js/data-major-search.js?v=20261227h">
-  <link rel="preload" as="script" href="js/app-study.js?v=20261227h">
-  <link rel="preload" as="style" href="css/academic.css?v=20261227h">
-  <script src="js/init.js?v=20261227h" defer></script>
-  <link rel="preload" as="style" href="css/study.css?v=20261227h">
+  <link rel="preload" as="script" href="js/data-major-search.js?v=20261228a">
+  <link rel="preload" as="script" href="js/app-study.js?v=20261228a">
+  <link rel="preload" as="style" href="css/academic.css?v=20261228a">
+  <script src="js/init.js?v=20261228a" defer></script>
+  <link rel="preload" as="style" href="css/study.css?v=20261228a">
 <style id="early-personal">
 *{box-sizing:border-box}
 body{margin:0;background:#f3f6fb;color:#121f37;font:14px/1.55 system-ui,sans-serif}
@@ -75,20 +75,23 @@ body{margin:0;background:#f3f6fb;color:#121f37;font:14px/1.55 system-ui,sans-ser
         const title=document.createElement('strong');
         title.textContent='本机记录 · '+rows.length+' 项志愿 · '+favs.length+' 个院校收藏';
         box.appendChild(title);
-        const add=(id,text)=>{
+        const more=document.createElement('details'),summary=document.createElement('summary');
+        summary.style.cssText='padding:10px 0;cursor:pointer';more.appendChild(summary);
+        let count=0;const add=(id,text)=>{
           const a=document.createElement('a');
           a.style.cssText='display:block;padding:10px 0;color:inherit;text-decoration:underline;text-underline-offset:3px';
           a.href='college-detail.html?id='+id;
           a.textContent=text+' ›';
-          box.appendChild(a);
+          (++count<=5?box:more).appendChild(a);
         };
-        rows.slice(0,3).forEach(r=>add(r.id,names[r.id]+' · '+r.name.slice(0,70)));
-        favs.filter(id=>!rows.slice(0,3).some(r=>r.id===id)).slice(0,3).forEach(id=>add(id,names[id]));
+        rows.slice(0,100).forEach(r=>add(r.id,names[r.id]+' · '+r.name.slice(0,70)));
+        favs.filter(id=>!rows.slice(0,100).some(r=>r.id===id)).forEach(id=>add(id,names[id]));
+        if(count>5){summary.textContent='展开其余 '+(count-5)+' 项记录';box.appendChild(more)}
         box.hidden=false;
       })();
     </script>
-    <link rel="stylesheet" href="css/academic.css?v=20261227h">
-    <link rel="stylesheet" href="css/study.css?v=20261227h">
+    <link rel="stylesheet" href="css/academic.css?v=20261228a">
+    <link rel="stylesheet" href="css/study.css?v=20261228a">
     <script>
       document.getElementById('early-personal').remove();
       document.getElementById('local-status').textContent='正在加载备考工具，选校偏好可先填写。';
@@ -175,8 +178,8 @@ body{margin:0;background:#f3f6fb;color:#121f37;font:14px/1.55 system-ui,sans-ser
     <div class="tabbar"></div>
   </div>
 
-  <script src="js/data-major-search.js?v=20261227h" defer></script>
-  <script src="js/app-study.js?v=20261227h" defer></script>
+  <script src="js/data-major-search.js?v=20261228a" defer></script>
+  <script src="js/app-study.js?v=20261228a" defer></script>
 </body>
 </html>
 

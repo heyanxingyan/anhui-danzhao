@@ -188,7 +188,7 @@ document.addEventListener('DOMContentLoaded', () => {
     window.schoolDataReady.then(ok=>{
       const status=document.getElementById('detail-loading');
       if(!ok||typeof COLLEGES==='undefined'||typeof EXAM_GROUPS==='undefined'){
-        status.innerHTML='院校资料暂时无法加载。请检查网络后重试。 <a href="">重新加载</a> · <a href="college-list.html">返回院校库</a>';
+        (document.getElementById('detail-progress')||status).innerHTML='院校资料暂时无法加载。请检查网络后重试。 <a href="">重新加载</a> · <a href="college-list.html">返回院校库</a>';
         document.querySelector('.tab-switch')?.setAttribute('hidden','');
         return;
       }
@@ -971,7 +971,7 @@ function renderCollegeDetail() {
       </table>
     </div>
     ${planNote}
-    ${c.feeSourceUrl ? '<div class="note" id="fee-evidence"><a target="_blank" rel="noopener" href="'+majorText(c.feeSourceUrl)+'">校方收费标准 ↗</a> · 核对日期 '+majorText(c.feeChecked)+'<br>'+majorText(c.feePolicyNote)+'</div>' : ''}
+    ${schoolFeeSource(c)}
     <div style="padding:8px 12px;font-size:12px;color:var(--text-light)">2026 年计划供参考。招生名额、学费及培养地点请以当年公布的招生章程为准。</div>
   `;
 
@@ -1168,10 +1168,14 @@ function majorNotice(m) {
   return /男生慎报|色弱|色盲|身高|视力|身体|疤痕|体检|听力|健康状况|须|慎报|不招|仅限|只限|证书|资格|只接受|限报|面试|限男|限女/.test(m.note || '');
 }
 function interviewForTrack(c,m,track){
+  if(c.id===9)return m.name==='现代物流管理'&&(!track||track==='zz');
+  if([36,39].includes(c.id)&&['gz','zz'].includes(track))return track==='zz';
   if(c.id===40 && m.name==='音乐表演')return !track||track==='zz';
   return m.interview2026;
 }
 function majorExam(c,m,track) {
+  if(c.id===9)return interviewForTrack(c,m,track)?(track?'中职订单班有面试':'仅中职订单班有面试'):'该通道未列面试';
+  if([36,39].includes(c.id)&&['gz','zz'].includes(track))return track==='zz'?'中职有面试':'普高无面试';
   if(c.id===40&&m.name==='音乐表演')return track==='gz'?'普高无面试':track==='zz'?'中职有面试':'普高无面试，中职有面试';
   const info=c.interview;
   if (!info?.scope) return '要求待核';
@@ -1194,7 +1198,7 @@ function offerHTML(c,m,track) {
     <div class="offer-title"><a href="college-detail.html?id=${c.id}">${x(c.name)} ›</a><span>${x(c.city)} · ${x(c.nature)}</span></div>
     <div class="offer-numbers"><b>${annualFee(m)}</b><span>${tracks.filter(t=>t[1]>0).map(t=>t[0]+' '+t[1]+' 人').join(' · ')}</span></div>
     ${(!track||track==="zx")?specialBreakdown(m):""}
-    <p class="offer-exam"><strong>${majorExam(c,m,track)}</strong>　${m.interview2026===undefined ? x(info.content) : ''}</p>
+    <p class="offer-exam"><strong>${majorExam(c,m,track)}</strong>　${m.interview2026===undefined && !(c.id===9&&!interviewForTrack(c,m,track)) ? x(info.content) : ''}</p>
     ${warning ? `<p class="offer-warn"><b>报考注意</b>　${x(m.note)}</p>` : ''}
     ${m.categoryText ? `<p>招生类别　${x(m.categoryText)}</p>` : ''}
     ${examHintsFor(m,track)?`<p>考纲提及　${x(examHintsFor(m,track))}</p>`:""}
@@ -1204,7 +1208,7 @@ function offerHTML(c,m,track) {
       ${source(info.source,c.id===21?'原安徽机电章程':'2026 章程')}
       ${source(info.extra,c.id===21?'原安徽商贸章程':'学校说明')}
       ${m.planSource!==info.source?source(m.planSource,'计划原文'):''}
-      ${source(c.feeSourceUrl||m.feeSource2026,'学费来源')}
+      ${source(/^https?:/.test(m.feeSource2026)?m.feeSource2026:c.feeSourceUrl,'学费来源')}
       ${!c.isDuikouBenke?[['gz','普高',m.plan2026Gaozhong],['zz','中职',m.plan2026Zhongzhi]].filter(([k,l,v])=>v>0&&(!track||track===k)).map(([k,l])=>'<a href="probability.html?school='+c.id+'&amp;type='+k+'&amp;major='+encodeURIComponent(m.name)+'">'+l+'折算 ›</a>').join(''):''}
       ${typeof wishButton==="function"?wishButton(c,m,track):""}
       <button type="button" data-compare-id="${c.id}" aria-pressed="${inList}">${inList?'已加入对比':'＋ 对比院校'}</button>
@@ -2507,6 +2511,9 @@ function goBackSmart() {
  *
  * @param {object} c 院校对象（COLLEGES 中的对口本科条目）
  */
+function schoolFeeSource(c){
+  return c.feeSourceUrl ? '<div class="note" id="fee-evidence"><a target="_blank" rel="noopener" href="'+majorText(c.feeSourceUrl)+'">校方收费标准 ↗</a>'+(c.feeCampusUrl?' · <a href="'+majorText(c.feeCampusUrl)+'" target="_blank" rel="noopener">南陵校区 ↗</a>':'')+' · 核对日期 '+majorText(c.feeChecked)+'<br>'+majorText(c.feePolicyNote)+'</div>' : '';
+}
 function renderDuikouBenkePlanPanel(c) {
   const panel = document.getElementById('panel-plan');
   if (!panel) return;
@@ -2549,6 +2556,7 @@ function renderDuikouBenkePlanPanel(c) {
         <tbody>${majorRows || '<tr><td colspan="5" style="text-align:center;color:#999">暂无数据</td></tr>'}</tbody>
       </table>
     </div>
+    ${schoolFeeSource(c)}
     <div style="padding:8px 12px;font-size:12px;color:var(--text-light)">注：数据来源为该校 2026 年面向中职毕业生对口招生章程，最终招生专业及计划以安徽省教育厅下达为准。</div>
   `;
 }
