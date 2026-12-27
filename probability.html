@@ -5,9 +5,9 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>成绩折算与专业分数 - 安徽单招信息查询</title>
-  <link rel="stylesheet" href="css/style.css?v=20261226j">
+  <link rel="stylesheet" href="css/style.css?v=20261227a">
   
-  <script src="js/init.js?v=20261226j" defer></script>
+  <script src="js/init.js?v=20261227a" defer></script>
 </head>
 <body data-page="probability">
   <div class="page">
@@ -22,7 +22,7 @@
         <div class="prob-type-tab" data-type="zhongzhi" onclick="switchProbType('zhongzhi')">中职生</div>
       </div>
       <div style="font-size:11.5px;color:#8c8c8c;line-height:1.7;margin:-2px 2px 10px">
-        按2026年分类考试计分规则折算，专业分数仅供对照，不预测录取结果。对口本科请查阅对口本科专栏。
+        文化分和校考分初始值为示例。按2026年普通计划计分规则折算，专业分数仅供对照，不预测录取结果。对口本科请查阅对口本科专栏。
       </div>
 
       <!-- 文化分输入 -->
@@ -55,8 +55,10 @@
       <!-- 校考分数滑动条 -->
       <div class="prob-card" id="prob-exam-card" style="display:none">
         <div class="prob-label">🎯 校考分数 <span id="prob-exam-type" style="font-size:12px;color:#888;font-weight:normal"></span></div>
-        <div class="prob-slider-value"><span id="prob-exam-value">200</span> 分</div>
-        <input type="range" class="prob-slider" id="prob-exam-slider" min="0" max="300" value="200" oninput="onProbExamInput()">
+        <div class="grade-input"><label for="prob-exam-exact">校考成绩</label><input class="prob-input" type="number" inputmode="decimal" min="0" step="0.01" max="300" value="200" id="prob-exam-exact"></div>
+        <div id="prob-extra-box" hidden><div class="grade-input"><label id="prob-extra-label" for="prob-extra"></label><input class="prob-input" type="number" inputmode="decimal" min="0" step="0.01" id="prob-extra"></div></div>
+        <p id="grade-helper" role="status"></p>
+        <input type="range" class="prob-slider" id="prob-exam-slider" step="0.01" aria-label="调整校考成绩" min="0" max="300" value="200" oninput="onProbExamInput()">
         <div style="display:flex;justify-content:space-between;font-size:12px;color:#999;margin-top:6px">
           <span>0</span>
           <span id="prob-exam-max">满分 300</span>
@@ -101,15 +103,69 @@
     <div class="tabbar"></div>
   </div>
 
-  <script src="js/data-probability.js?v=20261226j" defer></script>
-  <script src="js/score-formula.js?v=20261226j" defer></script>
-  <script src="js/app.js?v=20261226j" defer></script>
+  <script src="js/data-probability.js?v=20261227a" defer></script>
+  <script src="js/score-formula.js?v=20261227a" defer></script>
+  <script src="js/app.js?v=20261227a" defer></script>
   <script>
     let currentProbType = 'gaozhong';
     let schoolList = [];
     let majorList = [];
     let selectedSchoolId = null;
     let selectedMajorName = null;
+
+    const fromTrade=new Set(["全媒体广告策划与营销","网络直播与运营","电子商务（原安徽商贸职业技术学院）","市场营销","现代物流管理（原安徽商贸职业技术学院）","智能物流技术","跨境电子商务（原安徽商贸职业技术学院）","跨境电子商务（临泉专业学院）","国际经济与贸易","旅游管理（原安徽商贸职业技术学院）","人力资源管理","酒店管理与数字化运营","民宿管理与运营","大数据与会计（原安徽商贸职业技术学院）","大数据与会计（临泉专业学院）","会计信息管理","大数据与财务管理（原安徽商贸职业技术学院）","大数据与审计","财税大数据应用","金融服务与管理（原安徽商贸职业技术学院）","法律事务","网络新闻与传播","现代文秘","计算机网络技术（原安徽商贸职业技术学院）","计算机网络技术（安庆专业学院）","电子信息工程技术","电子信息工程技术（宁国专业学院）","大数据技术","计算机应用技术（原安徽商贸职业技术学院）","物联网应用技术（原安徽商贸职业技术学院）","移动互联应用技术","产品艺术设计","建筑装饰工程技术","数字媒体技术（原安徽商贸职业技术学院）"]);
+    const fromMechanical=new Set(["机电一体化技术","智能控制技术","工业机器人技术","电气自动化技术","应用电子技术","机械设计与制造","数控技术","机械制造及自动化","工业产品质量检测技术","智能制造装备技术","汽车制造与试验技术","新能源汽车技术","智能网联汽车技术","物联网应用技术（原安徽机电职业技术学院）","计算机应用技术（原安徽机电职业技术学院）","计算机网络技术（原安徽机电职业技术学院）","云计算技术应用","人工智能技术应用","工业互联网技术","智能焊接技术","增材制造技术","模具设计与制造","机电设备技术","飞机机电设备维修","数字媒体技术（原安徽机电职业技术学院）","动漫制作技术","广告艺术设计","大数据与财务管理（原安徽机电职业技术学院）","跨境电子商务（原安徽机电职业技术学院）","现代物流管理（原安徽机电职业技术学院）","旅游管理（原安徽机电职业技术学院）","金融服务与管理（原安徽机电职业技术学院）","大数据与会计（原安徽机电职业技术学院）","电子商务（原安徽机电职业技术学院）","网络营销与直播电商","数控技术（宁国专业学院）","工业机器人技术（宁国专业学院）","电子商务（宁国专业学院）","数控技术（蒙城专业学院）","机电一体化技术（蒙城专业学院）","机电一体化技术（滁州专业学院）","工业机器人技术（滁州专业学院）","人工智能技术应用（涡阳专业学院）","新能源汽车技术（涡阳专业学院）"]);
+    const anqingOrder=new Set(["机电一体化技术（市域产教联合体定向委培）","工业机器人技术","新能源汽车技术","分析检验技术","化工智能制造技术"]);
+    const trafficFour=new Set(['安全技术与管理','工业机器人技术','数字媒体技术','邮政快递运营管理','民航运输服务']);
+    const field=id=>document.getElementById(id);
+    function specialRule(){
+      if(!selectedMajorName)return null;
+      const school=Number(selectedSchoolId);
+      if(school===63){
+        const z=currentProbType==='zhongzhi';
+        return {max:300,name:z?'技术技能测试':'职业适应性测试',formula:z?'文化过线、专业能力测试达到 36 分后，按技术技能测试成绩录取':'文化过线后，按职业适应性测试成绩录取',score:(c,e)=>e};
+      }
+      if(school===37&&anqingOrder.has(selectedMajorName))return {
+        max:300,extra:'结构化面试',limit:100,name:'定向委培笔试',
+        formula:'文化 × 30% + 笔试 × 30% + 面试 × 40%',score:(c,e,x)=>c*.3+e*.3+x*.4
+      };
+      if(school===22){
+        if(currentProbType==='zhongzhi')return {max:300,extra:'技术技能测试',limit:300,name:'专业能力测试',formula:'文化 × 20% + 专业能力 × 20% + 技术技能 × 60%',score:(c,e,x)=>c*.2+e*.2+x*.6};
+        const four=trafficFour.has(selectedMajorName);
+        return {max:300,name:'职业适应性测试',formula:four?'普高类别四 · 文化 × 20% + 校考 × 80%':'普高类别一至三 · 文化 × 30% + 校考 × 70%',score:(c,e)=>four?c*.2+e*.8:c*.3+e*.7}
+      }
+      if(school===21){
+        const trade=fromTrade.has(selectedMajorName),mech=fromMechanical.has(selectedMajorName);
+        if(trade===mech)return {unknown:true,max:300,name:'请查原学校章程'};
+        return {max:trade?300:400,name:trade?'原安徽商贸校考':'原安徽机电校考',formula:(trade?'原安徽商贸 · 满分 600':'原安徽机电 · 满分 700')+'，文化 + 校考',score:(c,e)=>c+e}
+      }
+      return null
+    }
+    function setExamInputs(college){
+      const rule=specialRule(),max=rule?.max||getExamMax(college);
+      const slider=field('prob-exam-slider'),exact=field('prob-exam-exact');
+      slider.max=exact.max=max;
+      slider.value=Math.round(max*.67);
+      exact.value=slider.value;
+      field('prob-exam-max').textContent='满分 '+max;
+      const exam=currentProbType==='zhongzhi'?'职业技能考试':'职业适应性测试';
+      field('prob-exam-type').textContent='（'+(rule?.name||exam)+'，满分 '+max+'）';
+      field('prob-extra-box').hidden=!rule?.extra;
+      field('prob-extra').value='';
+      if(rule?.extra){
+        field('prob-extra').max=rule.limit;
+        field('prob-extra-label').textContent=rule.extra+'（满分 '+rule.limit+'）';
+      }
+      field('grade-helper').textContent=rule?.extra?'请补充第二项成绩后查看折算结果。':'请把示例分数改为自己的成绩。'
+    }
+    function chosenMajor(name){
+      const previous=specialRule();
+      selectedMajorName=name;
+      const rule=specialRule(),school=schoolList.find(c=>c.id===Number(selectedSchoolId));
+      if(previous?.name!==rule?.name||previous?.extra!==rule?.extra||previous?.max!==rule?.max)setExamInputs(school);
+      field('major-search').value=name;field('major-dropdown').classList.remove('open');calcProb()
+    }
+
 
     function switchProbType(type) {
       currentProbType = type;
@@ -197,22 +253,7 @@
       renderMajorDropdown('');
       document.getElementById('major-search').value = '';
 
-      // 设置校考满分
-      const examMax = getExamMax(college);
-      const slider = document.getElementById('prob-exam-slider');
-      slider.max = examMax;
-      slider.value = Math.floor(examMax * 0.67);
-      document.getElementById('prob-exam-value').textContent = slider.value;
-      document.getElementById('prob-exam-max').textContent = '满分 ' + examMax;
-      // 校考类型提示：满分随院校规则变化，不能写死
-      const examTypeLabel = document.getElementById('prob-exam-type');
-      const examName = currentProbType === 'zhongzhi' ? '职业技能考试' : '职业适应性测试';
-      const rawExamMax = ruleOf(college).examMax;
-      examTypeLabel.textContent =
-        rawExamMax && rawExamMax !== examMax
-          ? `（${examName}，章程满分 ${rawExamMax}，按合成分折算后本页满分 ${examMax}）`
-          : `（${examName}，满分 ${examMax}）`;
-
+      setExamInputs(college);
       majorCard.style.display = 'block';
       examCard.style.display = 'block';
       resultArea.style.display = 'none';
@@ -230,10 +271,7 @@
       ).join('');
       dropdown.querySelectorAll('.search-select-option').forEach(opt => {
         opt.onclick = () => {
-          selectedMajorName = opt.dataset.name;
-          document.getElementById('major-search').value = opt.dataset.name;
-          dropdown.classList.remove('open');
-          calcProb();
+          chosenMajor(opt.dataset.name);
         };
       });
     }
@@ -250,7 +288,7 @@
 
     function onProbExamInput() {
       const slider = document.getElementById('prob-exam-slider');
-      document.getElementById('prob-exam-value').textContent = slider.value;
+      field('prob-exam-exact').value = slider.value;
       calcProb();
     }
 
@@ -268,7 +306,16 @@
         culture = 300;
         cultureEl.value = 300;
       }
-      const examScore = Number(document.getElementById('prob-exam-slider').value) || 0;
+      field('prob-result-area').style.display='none';
+      const custom=specialRule(),exact=field('prob-exam-exact'),extra=field('prob-extra');
+      const invalid=el=>!el.value||!el.validity.valid;
+      if(invalid(exact)||custom?.extra&&invalid(extra)){
+        field('grade-helper').textContent=invalid(exact)?'请填写 0 到 '+exact.max+' 的校考成绩。':'请填写 0 到 '+extra.max+' 的'+custom.extra+'成绩。';
+        return
+      }
+      field('grade-helper').textContent='分数仅在本页计算。切换通道或考试类别后，请重新核对示例值。';
+      const examScore=Number(exact.value);
+      field('prob-exam-slider').value=exact.value;
 
       if (!selectedSchoolId || !selectedMajorName) return;
 
@@ -279,7 +326,7 @@
       if (!major) return;
 
       // 计算总分
-      const totalScore = calcTotalScore(college, culture, examScore);
+      const totalScore=custom ? custom.score?.(culture,examScore,Number(extra.value)) : calcTotalScore(college,culture,examScore);
       
       const z = currentProbType === 'zhongzhi';
       const ms = college.scorePending ? null : (z ? major.score2026Zhongzhi : major.score2026Gaozhong);
@@ -287,9 +334,9 @@
       const fmt = n => Number.isFinite(n) && n > 0 ? n + ' 分' : '待查证';
       const show = (id, value) => document.getElementById(id).textContent = value;
       const formula = ruleOf(college);
-      const total = Number.isFinite(totalScore) && formula?._risk === 'ok' && !(college.id === 63 && z) ? Number(totalScore.toFixed(2)) + ' 分' : '待核';
+      const total = Number.isFinite(totalScore) && (!!custom?.score || formula?._risk === 'ok') ? Number(totalScore.toFixed(2)) + ' 分' : '待核';
       show('prob-percent', total);
-      show('calc-parts','文化 '+culture+' / 300 · 校考 '+examScore+' / '+examMaxOf(college));
+      show('calc-parts','文化 '+culture+' / 300 · 校考 '+examScore+' / '+(custom?.max||examMaxOf(college))+(custom?.extra?' · '+custom.extra+' '+extra.value+' / '+custom.limit:''));
       show('prob-desc', college.name + ' · ' + major.name + (z ? '（中职）' : '（普高）'));
       show('pr-your-score', total);
       show('pr-est-line', fmt(pre));
@@ -297,8 +344,18 @@
       status.textContent = college.scoreScope || '';
       status.style.display = college.scoreScope ? 'block' : 'none';
       show('pr-120-line', fmt(ms?.dibu));
+      const warning=field('hard-fail-box');
+      const messages=[];
+      if(college.id===55){
+        const line=major.name.includes('高职专业学院')?({'电气自动化技术':134,'智能制造装备技术':130,'物联网应用技术':142}[major.name.split('（')[0]]||82):82;
+        if(culture<line)messages.push('文化成绩低于该专业 2026 年校考入围线 '+line+' 分。');
+        if(examScore<180)messages.push('校考成绩低于 2026 年校考合格线 180 分。');
+        if(major.name==='空中乘务')messages.push('空中乘务还需通过学校组织的民航体检。');
+      }
+      warning.textContent=messages.length?messages.join('')+' 折算分仅供参考。':'';
+      warning.style.display=messages.length?'block':'none';
       show('pr-plan', (z ? major.plan2026Zhongzhi : major.plan2026Gaozhong) + ' 人');
-      show('pr-calc-rule', total === '待核' ? '计分规则待核' : getCalcRuleText(college));
+      show('pr-calc-rule', total === '待核' ? '计分规则待核' : (custom?.formula||getCalcRuleText(college)));
       const a = document.createElement('a');
       a.href = 'college-detail.html?id=' + college.id;
       a.textContent = '查看院校与分数说明';
@@ -782,13 +839,25 @@
     //    放进 DOMContentLoaded 回调即安全：defer 脚本保证在此事件前执行完毕。
     document.addEventListener('DOMContentLoaded', () => {
     loadProbSchools();
-    document.getElementById('prob-culture').addEventListener('input', calcProb);
+    field('prob-culture').addEventListener('input',calcProb);
+    field('prob-exam-exact').addEventListener('input',calcProb);
+    field('prob-extra').addEventListener('input',calcProb);
+    const query=new URLSearchParams(location.search);
+    if(query.get('type')==='zz')switchProbType('zhongzhi');
+    const initial=schoolList.find(c=>c.id===Number(query.get('school')));
+    if(initial){
+      selectedSchoolId=String(initial.id);field('school-search').value=initial.name;onProbSchoolChange();
+      const major=majorList.find(m=>m.name===query.get('major'));
+      if(major)chosenMajor(major.name);
+    }
 
     // 搜索框事件
     document.getElementById('school-search').addEventListener('focus', () => {
       document.getElementById('school-dropdown').classList.add('open');
     });
     document.getElementById('school-search').addEventListener('input', (e) => {
+      selectedSchoolId=null;selectedMajorName=null;
+      for(const name of ['prob-major-card','prob-exam-card','prob-result-area'])field(name).style.display='none';
       renderSchoolDropdown(e.target.value.trim());
       document.getElementById('school-dropdown').classList.add('open');
     });
@@ -796,6 +865,8 @@
       document.getElementById('major-dropdown').classList.add('open');
     });
     document.getElementById('major-search').addEventListener('input', (e) => {
+      selectedMajorName=null;field('prob-result-area').style.display='none';
+      const school=schoolList.find(c=>c.id===Number(selectedSchoolId));if(school)setExamInputs(school);
       renderMajorDropdown(e.target.value.trim());
       document.getElementById('major-dropdown').classList.add('open');
     });

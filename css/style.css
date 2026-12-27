@@ -3206,11 +3206,12 @@ body,.page{background:var(--bg);color:var(--text);font-variant-numeric:tabular-n
 /* Appearance and interaction */
 .seal{background-size:1000% 800%}
 .page .navbar .title,.desktop-head nav a,.desktop-head nav .wordmark{color:var(--text)}
+#asset-retry button{border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin:6px 0;background:var(--surface);color:var(--primary);font:inherit;cursor:pointer}
 .page .navbar .title{transition:font-size .2s,opacity .2s}
 .page .navbar.compact .title{font-size:15px;max-width:calc(100% - 80px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .page .navbar.compact{box-shadow:0 4px 19px #0c234314}
 .page .navbar{position:sticky;top:0;z-index:22}
-@media(min-width:801px){.page .navbar{top:60px}}
+@media(min-width:900px){.desktop-head{position:sticky;top:0;z-index:28}.desktop-head+.page .navbar{top:61px}}
 @media(max-width:800px){.page .school-choice .college-card .head .name{font-size:15px}.page .college-card .tags .tag{font-size:11px}}
 .page .school-choice .college-card .head{display:block}
 .page .query-wait:after,#detail-head:empty:after{content:"";display:block;height:90px;margin:20px 0;background:linear-gradient(90deg,#a1b5ce21,#b7cae451,#a1b5ce21) 0 0/220% 100%;border-radius:12px;mask:linear-gradient(#000 0 0) left top/68% 20px,linear-gradient(#000 0 0) left 39px/92% 14px,linear-gradient(#000 0 0) left 68px/48% 14px;mask-repeat:no-repeat}
@@ -3298,13 +3299,58 @@ body .page .finder #score-search-input::placeholder{color:#586782}
 @media(prefers-reduced-motion:no-preference){html:not(.quiet) .page>:is(.filters,.major-controls,.about-section,.detail-header,.sc-wrap,.prep-card):nth-child(-n+4){animation:come-in .22s ease-out both}}
 
 body[data-page=college-list] .page>.search-bar{position:sticky;z-index:15;top:54px;background:var(--surface);box-shadow:0 5px 16px #1938660c}
-@media(min-width:801px){body[data-page=college-list] .page>.search-bar{top:116px}}
+@media(min-width:900px){body[data-page=college-list] .desktop-head+.page>.search-bar{top:116px}}
 @media(max-width:800px){#detail-head{min-height:235px;padding-top:68px}}
 #detail-head .name span{margin:3px 0 3px 6px!important}
 @media(prefers-color-scheme:dark){.page .finder .suggest span{color:#d0dcff}}
 
-html:not(.badges-ready) .page .seal{visibility:hidden}
+html:not(.badges-ready) .page .seal{visibility:hidden;background-image:none!important}
 #detail-head:before{opacity:0;transition:opacity .32s}
 .campus-ready #detail-head:before{opacity:1}
 #detail-head{background:radial-gradient(ellipse at 88% 125%,transparent 51%,#ffffff24 51.3%,transparent 52%),linear-gradient(15deg,#06132f 6%,rgb(var(--tone)))}
 @media(prefers-reduced-motion:reduce){#detail-head:before{transition:none}}
+
+/* 首页与主导航 */
+.page .navbar .brand-mark,.desktop-head nav .wordmark svg{background:linear-gradient(145deg,#2095ff,#2354ee 59%,#4339cd);border-radius:10px;box-shadow:inset 0 1px 1px #ffffff70}
+.page .navbar .brand-mark svg{width:26px;height:26px}
+.page .finder{background:radial-gradient(ellipse at 83% 116%,#5246ce,transparent 52%),radial-gradient(ellipse at 29% -32%,#056bd8,transparent 57%),linear-gradient(125deg,#050f2c,#101c49 72%,#0b1239)}
+.finder .orbit-card{backface-visibility:hidden;transition:transform .4s cubic-bezier(.22,.87,.24,1),opacity .25s}
+.finder .orbit-card:first-child{background:radial-gradient(ellipse at 100% 0,#299ce3,transparent 67%),linear-gradient(145deg,#406ceb,#163786 54%,#447bea)}
+.finder .orbit-card:nth-child(2){background:radial-gradient(ellipse at 100% 0,#c841bf,transparent 65%),linear-gradient(145deg,#7346db,#322174 57%,#8250e1)}
+.finder .orbit-card:nth-child(3){background:radial-gradient(ellipse at 100% 0,#0cb4a4,transparent 60%),linear-gradient(145deg,#1d90af,#093975 58%,#0996a7)}
+.finder .orbit-card:nth-child(4){background:radial-gradient(ellipse at 100% 0,#ff985e,transparent 60%),linear-gradient(145deg,#c1538a,#592871 58%,#be436f)}
+.finder .orbit-card:not([data-pos="0"]) :is(span,strong,i,small){opacity:0}
+.finder .orbit-card:after{background:linear-gradient(34deg,#031130bc,transparent 59%)}
+.finder .orbit-card:focus-visible,.finder .orbit-nav button:focus-visible{outline:3px solid white;outline-offset:3px}
+.finder .orbit-nav button,.finder a,.page .launch a,.page .tabbar-item,.page button{touch-action:manipulation}
+.page .finder .orbit-track.dragging .orbit-card{transition:none}
+@media(max-width:820px),(pointer:coarse){
+  .page .finder .sky{animation:none!important}
+  .page .orbit-card{transition-duration:.29s,.2s;box-shadow:inset 0 1px 1px #ffffff66,0 8px 12px #07153440}
+  .page .orbit-card:before{display:none}
+  .page .orbit-nav{min-height:44px}
+  .page .orbit-card[data-pos="0"]{transform:translateX(var(--drag,0px))}
+  .page .orbit-card[data-pos="-1"]{transform:translateX(-30%) scale(.81) rotate(-5deg)}
+  .page .orbit-card[data-pos="1"]{transform:translateX(30%) scale(.81) rotate(5deg)}
+  .page .orbit-card[data-pos="2"]{transform:scale(.69)}
+}
+@media(max-width:360px){
+  .page .finder p{font-size:12px}
+  .page .finder #score-search-input{font-size:16px}
+  .page .finder #score-search-input::placeholder{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){
+  .page .finder .sky,.page .finder .orbit-card:before{animation:none!important;transition:none!important}
+}
+.finder .orbit-card[data-pos="-1"] canvas{transform:scaleX(-1)}
+
+.page a.major-compare-link{margin:12px 14px;display:flex;justify-content:space-between;gap:8px;background:var(--surface);color:var(--text);border-radius:14px;padding:14px;font-size:14px;font-weight:600}.major-compare-link span{color:var(--primary);font-weight:400;font-size:13px}
+
+.grade-input{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0}
+.grade-input input.prob-input{max-width:42%;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:18px;min-height:46px;border-radius:12px;padding:6px}
+#grade-helper{font-size:13px;line-height:1.55;color:var(--text-secondary);margin:8px 0}
+#prob-culture[aria-invalid=true]{outline:2px solid var(--danger)}
+
+.page .sc-unlisted-link{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 15px;color:var(--text);font-size:14px;border-bottom:1px solid var(--border)}
+.sc-unlisted-link small{display:block;color:var(--text-light);font-size:12px;line-height:1.6;margin-top:4px}
+.sc-unlisted-link:active{opacity:.76}

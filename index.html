@@ -2,14 +2,15 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>安徽单招信息查询</title>
-    <link rel="preload" as="script" href="js/data-home.js?v=20261226j">
-  <link rel="preload" as="script" href="js/app-home.js?v=20261226j">
-  <script src="js/init.js?v=20261226j" defer></script>
-  <link rel="stylesheet" href="css/style.css?v=20261226j">
-<link rel="stylesheet" href="css/schools.css?v=20261226j">
+    <link rel="preload" as="script" href="js/data-home.js?v=20261227a">
+  <link rel="preload" as="script" href="js/app-home.js?v=20261227a">
+  <script src="js/init.js?v=20261227a" defer></script>
+  <link rel="stylesheet" href="css/style.css?v=20261227a">
+<link rel="stylesheet" href="css/schools.css?v=20261227a" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="css/study.css?v=20261227a">
 </head>
 <body data-page="index">
   <div class="page">
@@ -17,7 +18,7 @@
     <div class="navbar">
       <div class="brand">
         <span class="brand-mark">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 9 12 4 2 9l10 5z"/><path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/><path d="M22 9v5"/></svg>
+          <svg aria-hidden="true" viewBox="0 0 32 32" fill="none"><path d="M2 25 13 5.5a2.1 2.1 0 0 1 3.7.1l3.6 7-4.2 3.8-2.1-4.3L7 25Z" fill="white"/><path d="m11 25 11.6-12.5L30 25h-6l-2.7-5.1-5 5.1Z" fill="#9eeeff"/><path d="M24 1.8c.8 3.2 1.6 4 4.8 4.8-3.2.8-4 1.6-4.8 4.8-.8-3.2-1.6-4-4.8-4.8C22.4 5.8 23.2 5 24 1.8Z" fill="white"/></svg>
         </span>
         <div class="title">安徽单招信息查询</div>
       </div>
@@ -25,19 +26,19 @@
     </div>
 
     <section class="finder"><canvas class="sky" width="1200" height="440" aria-hidden="true"></canvas><div class="finder-copy"><div class="eyebrow">2027 安徽单招</div>
-<h1>查院校，<em>选专业</em></h1><p>查询 2026 年招生计划与录取分数</p><div class="search-bar">
+<h1>查院校，<em>选专业</em></h1><p>2026 招生计划与分数 · 2027 报考日历</p><form class="search-bar" role="search" action="college-list.html" method="get">
       <span class="icon">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
       </span>
-      <input aria-label="院校、专业或城市" id="score-search-input" type="search" placeholder="输入院校、专业或城市" enterkeyhint="search">
-      <button id="score-search-btn" type="button" style="flex:0 0 auto;border:none;background:var(--primary);color:#fff;font-size:13px;font-weight:600;padding:6px 14px;border-radius:14px;cursor:pointer">搜索</button>
-    </div>
+      <input aria-label="院校、专业或城市" id="score-search-input" name="kw" type="search" required maxlength="80" pattern=".*\S.*" title="请输入院校、专业或城市" placeholder="搜院校、专业或城市" enterkeyhint="search">
+      <button id="score-search-btn" type="submit" style="flex:0 0 auto;border:none;background:var(--primary);color:#fff;font-size:13px;font-weight:600;padding:6px 14px;border-radius:14px;cursor:pointer">搜索</button>
+    </form>
 
     
-<div class="suggest"><span>热门搜索</span><a href="major-search.html?kw=%E6%8A%A4%E7%90%86">护理</a><a href="major-search.html?kw=%E8%AE%A1%E7%AE%97%E6%9C%BA">计算机</a><a href="college-list.html?kw=%E5%90%88%E8%82%A5">合肥</a><a href="major-search.html?exam=none">无面试</a></div></div><section class="orbit" aria-label="快捷服务轮播"><div class="orbit-track"><a class="orbit-card" data-pos="0" href="ranking.html" draggable="false" ><canvas width="500" height="330" aria-hidden="true"></canvas><span>2026　/　01</span><strong>招生计划</strong><small>查看各校招生人数</small><i aria-hidden="true">↗</i></a><a class="orbit-card" data-pos="1" href="score-trend.html" draggable="false" tabindex="-1" aria-hidden="true"><canvas width="500" height="330" aria-hidden="true"></canvas><span>2026　/　02</span><strong>录取分数</strong><small>按院校和专业查分</small><i aria-hidden="true">↗</i></a><a class="orbit-card" data-pos="2" href="favorites.html#plan" draggable="false" tabindex="-1" aria-hidden="true"><canvas width="500" height="330" aria-hidden="true"></canvas><span>2027　/　03</span><strong>志愿清单</strong><small>管理意向与考试时间</small><i aria-hidden="true">↗</i></a><a class="orbit-card" data-pos="-1" href="timeline.html" draggable="false" tabindex="-1" aria-hidden="true"><canvas width="500" height="330" aria-hidden="true"></canvas><span>2027　/　04</span><strong>报考日历</strong><small>重要日期与倒计时</small><i aria-hidden="true">↗</i></a></div><div class="orbit-nav"><button aria-label="上一项" type="button">‹</button><span aria-live="polite" class="orbit-progress">01　/　04</span><button type="button" aria-label="下一项">›</button></div></section></section>
+<div class="suggest"><span>热门搜索</span><a href="major-search.html?kw=%E6%8A%A4%E7%90%86">护理</a><a href="major-search.html?kw=%E8%AE%A1%E7%AE%97%E6%9C%BA">计算机</a><a href="college-list.html?kw=%E5%90%88%E8%82%A5">合肥</a><a href="major-search.html?exam=none">无面试</a></div></div><section class="orbit" aria-roledescription="轮播" aria-label="快捷服务轮播"><div class="orbit-track"><a class="orbit-card" data-pos="0" href="ranking.html" draggable="false" ><canvas width="500" height="330" aria-hidden="true"></canvas><span>2026　/　01</span><strong>招生计划</strong><small>查看各校招生人数</small><i aria-hidden="true">↗</i></a><a class="orbit-card" data-pos="1" href="score-trend.html" draggable="false" tabindex="-1" aria-hidden="true"><canvas width="500" height="330" aria-hidden="true"></canvas><span>2026　/　02</span><strong>录取分数</strong><small>按院校和专业查分</small><i aria-hidden="true">↗</i></a><a class="orbit-card" data-pos="2" href="favorites.html#plan" draggable="false" tabindex="-1" aria-hidden="true"><canvas width="500" height="330" aria-hidden="true"></canvas><span>2027　/　03</span><strong>志愿清单</strong><small>管理意向与考试时间</small><i aria-hidden="true">↗</i></a><a class="orbit-card" data-pos="-1" href="timeline.html" draggable="false" tabindex="-1" aria-hidden="true"><canvas width="500" height="330" aria-hidden="true"></canvas><span>2027　/　04</span><strong>报考日历</strong><small>重要日期与倒计时</small><i aria-hidden="true">↗</i></a></div><div class="orbit-nav"><button aria-label="上一项" type="button">‹</button><span aria-live="polite" class="orbit-progress">01　/　04</span><button type="button" aria-label="下一项">›</button></div></section></section>
 <nav class="launch" aria-label="快捷查询"><a href="college-list.html"><svg viewBox="0 0 24 24"><path d="M3 20h18M5 17V9h14v8M3 9l9-6 9 6M9 9v8m6-8v8"/></svg><div><b>院校库</b><small>按地区和类型筛选</small></div></a><a href="major-search.html"><svg viewBox="0 0 24 24"><path d="M12 6Q6 3 3 5v14q3-2 9 1 6-3 9-1V5q-3-2-9 1v14"/></svg><div><b>专业库</b><small>按条件匹配专业</small></div></a><a href="score-trend.html"><svg viewBox="0 0 24 24"><path d="M4 3v17h17M8 15v-4m5 4V6m5 9V9"/></svg><div><b>录取分数</b><small>按学校与专业查询</small></div></a><a href="compare.html"><svg viewBox="0 0 24 24"><path d="M3 5h7v14H3zM14 5h7v14h-7zM6 9h1m10 0h1"/></svg><div><b>院校对比</b><small>并排比较招生信息</small></div></a></nav><a class="date-link" href="timeline.html"><b>报考日历</b><span data-next-event>1月19日开始报名 · 2月28日文化测试</span><span>›</span></a>
 <div class="briefs"><a href="timeline.html"><b>报考日历</b><span data-next-event></span></a><a href="favorites.html#plan"><b>志愿清单</b><span>管理意向院校与校考时间</span></a></div>
-<div class="pathways"><strong>按类别选校</strong><a href="major-search.html?track=gz">普高</a><a href="major-search.html?track=zz">中职</a><a href="major-search.html?track=bk">对口本科</a><a href="major-search.html?map=1">院校地图</a></div>
+<section class="study study-panel" id="student-home" aria-label="个性化选校"><a href="major-search.html">按条件选校 ›</a></section><div class="study-map"><a href="major-search.html?map=1">按城市找学校 · 安徽 16 市 ›</a><a href="favorites.html#budget">学年费用估算 ›</a></div>
 <div class="home-columns"><div class="main-tools"><div class="section-title"><span>报考政策</span></div>
 <div class="category-grid" id="category-grid"></div><!-- 实用工具快捷入口 -->
     <div class="section-title"><span>实用工具</span></div>
@@ -123,16 +124,20 @@
     <div class="tabbar"></div>
   </div>
 
-  <script src="js/data-home.js?v=20261226j" defer></script>
-  <script src="js/app-home.js?v=20261226j" defer></script>
+  <script src="js/data-home.js?v=20261227a" defer></script>
+  <script src="js/app-home.js?v=20261227a" defer></script>
 <script>(function setup(){
 const root=document.querySelector('.orbit'),track=root.querySelector('.orbit-track'),cards=[...track.children],buttons=root.querySelectorAll('button'),hero=root.closest('.finder');
 const mobile=matchMedia('(max-width: 820px), (pointer: coarse)').matches;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 const low=navigator.connection?.saveData||navigator.hardwareConcurrency<=4||navigator.deviceMemory<=2;
-let current=0,down=null,suppress=0;
+let current=0,down=null,suppress=0,paintFrame=0,dragX=0,lastSwipe=-Infinity,tapTimer=0;
+const painted=new Set();
+function draw(i){
+ if(!painted.has(i)){painted.add(i);art(cards[i].querySelector('canvas'),i)}
+}
 function show(index){
- current=(index+4)%4;
+ current=(index+4)%4;draw(current);
  cards.forEach((card,i)=>{
    const p=(i-current+5)%4-1;
    card.dataset.pos=p;
@@ -149,49 +154,98 @@ root.onkeydown=e=>{
  e.preventDefault();show(current+(e.key==='ArrowLeft'?-1:1));
  if(track.contains(e.target))cards[current].focus({preventScroll:true});
 };
-track.onpointerdown=e=>{if(e.isPrimary&&e.button===0){down=[e.clientX,e.clientY,performance.now()];suppress=0}};
-const clearDrag=()=>{track.classList.remove('dragging');track.style.removeProperty('--drag')};
+function cancelTap(){clearTimeout(tapTimer);tapTimer=0}
+window.addEventListener('pagehide',cancelTap);
+document.addEventListener('visibilitychange',cancelTap);
+document.addEventListener('pointerdown',cancelTap,{passive:true,capture:true});
+track.onpointerdown=e=>{
+ if(!e.isPrimary){down=null;clearDrag();return}
+ if(e.button===0){down=[e.clientX,e.clientY,performance.now(),e.target.closest('a'),window.scrollY,e.pointerId];suppress=0}
+};
+const clearDrag=()=>{cancelAnimationFrame(paintFrame);paintFrame=0;track.classList.remove('dragging');track.style.removeProperty('--drag')};
 track.addEventListener('pointermove',e=>{
- if(!down||low||reduce.matches||!e.isPrimary)return;
+ if(!down||!e.isPrimary)return;
+ if(Math.max(Math.abs(e.clientX-down[0]),Math.abs(e.clientY-down[1]))>8)down.moved=true;
+ if(low||reduce.matches)return;
  const dx=e.clientX-down[0];
  if(Math.abs(dx)<6||Math.abs(dx)<Math.abs(e.clientY-down[1]))return;
- track.classList.add('dragging');
- track.style.setProperty('--drag',Math.max(-52,Math.min(52,dx*.42))+'px');
+ dragX=Math.max(-52,Math.min(52,dx*.42));
+ if(!paintFrame)paintFrame=requestAnimationFrame(()=>{
+   paintFrame=0;track.classList.add('dragging');
+   track.style.setProperty('--drag',dragX+'px');
+ });
 });
-track.onpointercancel=()=>{down=null;clearDrag()};
+track.onpointercancel=()=>{cancelTap();down=null;clearDrag()};
 track.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){down=null;clearDrag()}});
 
 track.onpointerup=e=>{
- if(!down||!e.isPrimary)return;
- const dx=e.clientX-down[0],dy=e.clientY-down[1],dt=performance.now()-down[2];down=null;clearDrag();
- if(Math.abs(dx)>(dt<190?21:32)&&Math.abs(dx)>Math.abs(dy)){suppress=performance.now()+420;show(current+(dx<0?1:-1))}
+ if(!down||!e.isPrimary||e.pointerId!==down[5])return;
+ const tap=down,dx=e.clientX-tap[0],dy=e.clientY-tap[1],dt=performance.now()-tap[2];down=null;clearDrag();
+ if(Math.abs(dx)>(dt<190?21:32)&&Math.abs(dx)>Math.abs(dy)){
+   lastSwipe=performance.now();suppress=lastSwipe+420;show(current+(dx<0?1:-1));return;
+ }
+ if(tap.moved||Math.abs(dx)>8||Math.abs(dy)>8){suppress=performance.now()+350;return}
+ // Some touch browsers omit the first click after a fast fling. Only retry a separate, stationary tap.
+ const a=tap[3];
+ if(e.pointerType==='touch'&&dt<350&&tap[2]-lastSwipe<1200&&a===cards[current]&&e.target.closest('a')===a){
+   lastSwipe=-Infinity;
+   tapTimer=setTimeout(()=>{
+     if(document.hidden||down||window.scrollY!==tap[4]||a!==cards[current])return;
+     if(document.elementFromPoint(e.clientX,e.clientY)?.closest('a')===a)a.click();
+   },115);
+ }
 };
 track.onclick=e=>{
+ cancelTap();
  const a=e.target.closest('a');if(!a)return;
- if(performance.now()<suppress||a!==cards[current]){
+ if((e.detail!==0&&performance.now()<suppress)||a!==cards[current]){
    e.preventDefault();e.stopPropagation();
    if(performance.now()>=suppress)show(cards.indexOf(a));
  }
 };
 function art(canvas,i){
- const ctx=canvas.getContext('2d');if(!ctx)return;
- const colors=['146,207,255','202,166,255','130,253,223','255,189,153'];
- const n=low?26:54;
- ctx.globalCompositeOperation='lighter';
+ const ctx=canvas.getContext('2d');if(!ctx||!ctx.createRadialGradient)return;
+ const palette=[['#87c7ff','#ffffff','#60faff'],['#c4aeff','#fff3ff','#ff86d3'],['#48dcff','#f1fffc','#76ffc7'],['#ffb9d8','#fff4da','#ffc871']][i];
+ // Four stills, drawn once. Card motion is handled by CSS transforms.
+ const n=low?27:mobile?45:72,steps=low?76:124;
+ ctx.save();ctx.translate(344,117);ctx.scale(.84,.84);ctx.rotate([-.48,.42,-.66,.56][i]);
+ const glow=ctx.createRadialGradient(0,0,12,0,0,167);
+ glow.addColorStop(0,palette[0]+'40');glow.addColorStop(1,palette[2]+'00');
+ ctx.fillStyle=glow;ctx.fillRect(-175,-175,350,350);
+ const g=ctx.createLinearGradient(-135,-88,138,60);
+ g.addColorStop(0,palette[0]);g.addColorStop(.38,palette[2]);g.addColorStop(.62,palette[1]);g.addColorStop(1,palette[0]);
+ ctx.globalCompositeOperation='screen';ctx.strokeStyle=g;ctx.lineWidth=low?1.65:1.2;
+ const {PI,sin,cos}=Math;
  for(let j=0;j<n;j++){
-   const v=j/n;
+   const v=j/(n-1),a=(v-.5)*PI;
    ctx.beginPath();
-   for(let k=0;k<=144;k++){
-     const a=k*Math.PI/72,b=a*3+v*3+i,r=98+30*Math.cos(b)+v*18;
-     const x=327+r*Math.cos(a+i*.4)+32*Math.sin(v*4),y=132+r*.68*Math.sin(a+i*.4)+37*Math.sin(b+v);
-     if(k)ctx.lineTo(x,y);else ctx.moveTo(x,y);
+   for(let k=0;k<=steps;k++){
+     const t=k*2*PI/steps;
+     let x,y;
+     if(i===0){
+       const r=96+33*cos(3*t+a*.86)+14*sin(a);
+       x=(r+29)*cos(t)+17*sin(a);
+       y=r*.75*sin(t)+34*sin(2*t+a);
+     }else if(i===1){
+       x=115*cos(t)-42*sin(t*2+a);
+       y=76*sin(t)+39*cos(2*t-a);
+     }else if(i===2){
+       const r=93+28*sin(4*t+a);
+       x=r*cos(t)+46*cos(t-a);
+       y=r*sin(t)*.93+16*sin(a);
+     }else{
+       x=123*cos(t)+40*sin(a);
+       y=76*sin(t)*cos(a*.6)+43*cos(2*t+a);
+     }
+     if(k)ctx.lineTo(x,y);else ctx.moveTo(x,y)
    }
-   ctx.strokeStyle='rgba('+colors[i]+','+(.16+.45*v)+')';ctx.lineWidth=.95;ctx.stroke();
+   ctx.globalAlpha=.27+.5*Math.pow(cos(a*2),4);ctx.stroke()
  }
+ ctx.restore()
 }
 const sky=hero.querySelector('canvas.sky'),ctx=sky.getContext('2d');
 if(ctx){
- if(!low){
+ if(!low&&!mobile){
    const glow=ctx.createLinearGradient(0,0,1200,0);
    glow.addColorStop(0,'rgba(80,150,255,.22)');
    glow.addColorStop(.48,'rgba(73,193,255,.76)');
@@ -209,12 +263,14 @@ if(ctx){
    ctx.globalAlpha=1;
  }
  let seed=713;const random=()=>((seed=seed*16807%2147483647)/2147483647);
- for(let j=0;j<(low?180:780);j++){
+ for(let j=0;j<(low?90:mobile?220:530);j++){
   const t=random(),x=t*1200,y=j%4?190+80*Math.sin(t*10)+55*Math.sin(16*t)+Math.pow(random(),2)*140*(random()>.5?1:-1):random()*440;
   ctx.fillStyle='rgba(179,214,255,'+random()*.72+')';ctx.beginPath();ctx.arc(x,y,random()*1.45,0,Math.PI*2);ctx.fill();
  }
 }
-cards.forEach((card,i)=>art(card.querySelector('canvas'),i));
+show(0);
+const idle=window.requestIdleCallback?(f)=>window.requestIdleCallback(f,{timeout:450}):f=>setTimeout(f,40);
+idle(()=>{draw(1);idle(()=>{draw(3);idle(()=>draw(2))})});
 if(low)hero.classList.add('quiet');
 if(!mobile&&!low&&!reduce.matches){
  let frame=0;
@@ -229,5 +285,8 @@ if(!mobile&&!low&&!reduce.matches){
  track.onpointerleave=()=>{cancelAnimationFrame(frame);frame=0;track.style.removeProperty('--lean');track.style.removeProperty('--lift')};
 }
 })();</script>
+  <script src="js/student.js?v=20261227a" defer></script>
 </body>
 </html>
+
+

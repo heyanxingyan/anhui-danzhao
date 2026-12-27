@@ -218,14 +218,14 @@ function renderIndex() {
   // 分数查询搜索框（按钮点击 + 回车都触发）
   const scoreBtn = document.getElementById('score-search-btn');
   const scoreInput = document.getElementById('score-search-input');
-  if (scoreBtn && scoreInput) {
+  if (scoreBtn && scoreInput && !scoreInput.form) {
     const go = () => {
       const kw = scoreInput.value.trim();
       if (!kw) { toast('请输入院校名或专业名'); return; }
       location.href = `college-list.html?kw=${encodeURIComponent(kw)}`;
     };
     scoreBtn.addEventListener('click', go);
-    scoreInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
+    scoreInput.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) go(); });
   }
 }
 

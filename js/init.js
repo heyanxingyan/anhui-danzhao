@@ -9,20 +9,25 @@
   // 1) Service Worker
   if ('serviceWorker' in navigator) {
     window.addEventListener('DOMContentLoaded', function () {
+      const firstView=!navigator.serviceWorker.controller;
       navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).then(reg=>{
+        const page=location.pathname.split('/').pop().replace(/\.html$/,'')||'index';
+        const id=page==='college-detail'?new URLSearchParams(location.search).get('id'):null;
+        const warm=(key,school)=>reg.active?.postMessage({type:'warm',page:key,id:school});
+        if(firstView)warm(page,id);
         const hint=navigator.connection;
         if(hint?.saveData||/2g|3g/.test(hint?.effectiveType||''))return;
-        const page=document.body.dataset.page;
-        const queue=page==='index'?['lookup','index','score-trend']:page==='college-list'?['college-detail']:[page];
-        const warm=key=>reg.active?.postMessage({type:'warm',page:key});
-        queue.forEach((k,i)=>setTimeout(()=>{if(!document.hidden)warm(k)},100+i*1400));
+        const queue=page==='index'?['college-list','major-search','score-trend']:page==='college-list'?['college-detail']:[];
+        queue.forEach((key,i)=>setTimeout(()=>{if(!document.hidden)warm(key)},350+i*1350));
         let last='';
         document.addEventListener('pointerover',e=>{
           if(e.pointerType!=='mouse')return;
           const a=e.target.closest('a[href]');
           if(!a||a.origin!==location.origin)return;
           const name=a.pathname.split('/').pop().replace(/\.html$/,'');
-          if(name!==last){last=name;warm(name)}
+          if(name!==last&&['index','college-list','major-search','college-detail','score-trend','timeline','about','favorites','major-detail','ranking'].includes(name)){
+            last=name;warm(name);
+          }
         },{passive:true});
       }).catch(()=>{});
     });
@@ -39,6 +44,28 @@
   }
 })();
 
+// If the static host drops a deferred dependency, keep a recovery path visible.
+if(typeof document!=='undefined'&&document.currentScript&&typeof window.addEventListener==='function'){
+  const notice=()=>{
+    if(document.getElementById('asset-retry'))return;
+    const slot=document.querySelector('.page');if(!slot)return;
+    const box=document.createElement('p');box.id='asset-retry';box.className='major-info';box.setAttribute('role','alert');
+    box.innerHTML='部分资料加载失败，请检查网络。 <button type="button">重新加载</button>　<a href="index.html">回首页</a>';
+    box.querySelector('button').onclick=()=>location.reload();
+    const bar=slot.querySelector('.navbar');if(bar)bar.after(box);else slot.prepend(box);
+  };
+  window.addEventListener('error',e=>{if(e.target?.matches?.('script[defer][src]'))notice()},true);
+  document.addEventListener('DOMContentLoaded',()=>{
+    if(document.querySelector('script[src^="js/app"]')&&typeof renderIndex!=='function')notice();
+    if(document.querySelector('script[defer][src^="js/data"]')&&typeof COLLEGES==='undefined')notice();
+    const status=document.getElementById('detail-loading');
+    if(status&&window.schoolDataReady){
+      const t=setTimeout(()=>{if(status.isConnected)status.innerHTML='网络较慢，仍在读取资料。 <a href="">重新加载</a> · <a href="college-list.html">返回院校库</a>'},5500);
+      window.schoolDataReady.then(()=>clearTimeout(t));
+    }
+  });
+}
+
 // 桌面导航与键盘操作。保留移动端各页原有入口。
 document.addEventListener('DOMContentLoaded', () => {
   const page=document.querySelector('.page');
@@ -46,8 +73,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const section=document.body.dataset.page;
   const header=document.createElement('header');
   header.className='desktop-head';
-  const route=[['index','首页'],['college-list','院校库'],['major-search','专业库'],['score-trend','录取分数'],['timeline','报考日历'],['guide','报考指南'],['favorites','我的清单']];
-  header.innerHTML='<nav aria-label="主要导航"><a href="index.html" class="wordmark"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12 16 5l13 7-13 7zM8 15v7l8 4 8-4v-7M29 12v10"/></svg>安徽单招信息查询</a>'+route.map(([key,label])=>'<a href="'+key+'.html" '+(section===key?'aria-current="page"':'')+'>'+label+'</a>').join('')+'</nav>';
+  const route=[['index','首页'],['college-list','院校库'],['major-search','专业库'],['score-trend','录取分数'],['timeline','报考日历'],['guide','报考指南'],['favorites','我的备考']];
+  header.innerHTML='<nav aria-label="主要导航"><a href="index.html" class="wordmark"><svg aria-hidden="true" viewBox="0 0 32 32" fill="none"><path d="M2 25 13 5.5a2.1 2.1 0 0 1 3.7.1l3.6 7-4.2 3.8-2.1-4.3L7 25Z" fill="white"/><path d="m11 25 11.6-12.5L30 25h-6l-2.7-5.1-5 5.1Z" fill="#9eeeff"/><path d="M24 1.8c.8 3.2 1.6 4 4.8 4.8-3.2.8-4 1.6-4.8 4.8-.8-3.2-1.6-4-4.8-4.8C22.4 5.8 23.2 5 24 1.8Z" fill="white"/></svg>安徽单招信息查询</a>'+route.map(([key,label])=>'<a href="'+key+'.html" '+(section===key?'aria-current="page"':'')+'>'+label+'</a>').join('')+'</nav>';
   page.before(header);
   document.querySelectorAll('input[placeholder]').forEach(el=>{
     if(!el.hasAttribute('aria-label'))el.setAttribute('aria-label',el.placeholder);
@@ -79,7 +106,7 @@ if(typeof window!=='undefined'&&window.addEventListener){
 if(typeof navigator!=='undefined'&&(navigator.connection?.saveData||navigator.hardwareConcurrency<=4||navigator.deviceMemory<=2)){
   document.documentElement?.classList?.add('quiet');
 }
-if(typeof IntersectionObserver!=='undefined')window.addEventListener('DOMContentLoaded',()=>{
+if(typeof IntersectionObserver!=='undefined')window.addEventListener(window.schoolDataReady?'school-rendered':'DOMContentLoaded',()=>{
   const header=document.querySelector('.page .navbar');
   const title=header?.querySelector('.title');
   const school=document.getElementById('detail-head');
@@ -109,7 +136,15 @@ if(typeof Image==='function' && typeof document!=='undefined' && document.curren
   };
   const page=document.body.dataset.page;
   if(['index','college-detail','college-list'].includes(page)){
-    ready('campus/seals.webp','badges-ready');
+    const loadBadges=()=>ready('campus/seals.webp','badges-ready');
+    const hot=page==='index'&&document.querySelector('#hot-colleges');
+    if(hot&&typeof IntersectionObserver==='function'){
+      const observer=new IntersectionObserver(entries=>{
+        if(!entries.some(entry=>entry.isIntersecting))return;
+        observer.disconnect();loadBadges();
+      },{rootMargin:'180px 0px'});
+      observer.observe(hot);
+    }else loadBadges();
     if(page==='college-detail'){
       const id=Number(new URLSearchParams(location.search).get('id'));
       const key=id===94?35:id===95?55:id;

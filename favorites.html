@@ -4,17 +4,93 @@
   <meta charset="UTF-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>我的清单 - 安徽单招信息查询</title>
-  <link rel="stylesheet" href="css/style.css?v=20261226j">
-  <script src="js/init.js?v=20261226j" defer></script>
+  <title>我的备考 - 安徽单招信息查询</title>
+  <link rel="stylesheet" href="css/style.css?v=20261227a">
+  <script src="js/init.js?v=20261227a" defer></script>
+  <link rel="stylesheet" href="css/study.css?v=20261227a">
 </head>
 <body data-page="favorites">
   <div class="page">
     <div class="navbar">
       <button class="back-btn" onclick="typeof backOrHome==='function'?backOrHome():location.href='index.html'">‹</button>
-      <div class="title">我的清单</div>
+      <div class="title">我的备考</div>
     </div>
 
+    <div id="student-space" class="study">
+  <section class="study-lead">
+    <div class="study-row"><span>2027 · 报考通道</span><a href="#my-data">本机数据 ›</a></div>
+    <h1><a href="#profile" id="personal-track">我的档案</a></h1>
+    <p id="personal-count"></p>
+    <a id="personal-next" href="major-search.html"></a>
+    <nav><a href="#profile">选校偏好</a><a href="#matches">查看匹配</a><a href="#schemes">志愿方案</a><a href="#fav-body">院校收藏</a><a href="#major-compare">专业对比</a><a href="#schedule">校考日程</a><a href="#budget">费用估算</a><a href="#study-tasks">材料清单</a></nav>
+  </section>
+  <details class="study-panel" id="profile">
+    <summary>选校偏好</summary>
+    <p>以下均可选填，只在本机匹配。普高和中职高职分开看计划，对口本科还要核对中职专业。专项有单独的资格要求。</p>
+    <form id="study-profile"><div class="study-inputs">
+      <label>报考通道<select name="track"><option value="">不限通道</option><option value="gz">普高</option><option value="zz">中职高职</option><option value="bk">对口本科</option><option value="zx">专项计划</option></select></label>
+      <label>意向城市<select name="city"><option value="">全省</option></select></label>
+      <label>专业或大类<input type="search" name="interest" placeholder="例如 护理" maxlength="32"></label>
+      <label>每年学费上限（元）<input type="text" name="budget" placeholder="不限" inputmode="numeric" pattern="[0-9]{1,7}" maxlength="7"></label>
+      <label>办学性质<select name="nature"><option value="">不限</option><option>公办</option><option>民办</option></select></label>
+      <label>面试安排<select name="preferredExam"><option value="">不限</option><option value="none">普通报考无面试</option><option value="yes">院校有面试安排</option></select></label>
+    </div><div class="study-actions"><button type="submit" class="study-button">保存并查看匹配</button><button type="button" id="forget-preferences">重置偏好</button></div></form>
+  </details>
+  <details id="matches" class="study-panel">
+    <summary>选校报告 · 2026 年参考</summary>
+    <p>逐项匹配已选条件。专业全名相同的优先，再按对应通道计划数从多到少展示，每条院校记录展示一个专业，最多六条。计划数不代表录取概率。</p>
+    <p>学费包含政策参考值，设置上限后排除待核项。面试按院校汇总，专业限制、专项资格和 2027 年要求以当年章程为准。</p>
+    <div id="suggested"></div><p>数据来自本站整理的 2026 年招生计划与章程。请在<a href="about.html#sources">数据来源</a>中核对原文。</p><div class="study-actions"><button id="report-print" type="button">打印或存为 PDF</button><a href="#profile">修改条件</a></div>
+  </details>
+  <details class="study-panel" id="schedule"><summary>校考日程 · 北京时间</summary>
+    <p>按准考证在志愿清单中填写时间。重叠的项目可能属于同一场考试，需向学校确认。</p>
+    <div id="my-exams" class="study-links"></div>
+    <button id="calendar-save" type="button" class="study-button" disabled>导出手机日历文件</button>
+    <p>仅导出当前方案已排期的院校、专业和时间。下载后可用日历打开，导入第三方日历前请检查同步设置。修改时间不会自动更新已导出的文件。</p><a href="timeline.html">全省报考日历 ›</a>
+  </details>
+  <details class="study-panel" id="study-tasks"><summary>报考材料与进度　<span id="done-count"></span></summary>
+    <p>这份清单用于自查，勾选不会提交报名。专项、免试及特殊类别请另查当年材料要求。</p>
+    <div id="steps"></div><a href="guide.html">报考指南 ›</a>
+  </details>
+  <details class="study-panel" id="budget"><summary>学年费用估算</summary>
+    <form id="cost-form"><div class="study-inputs">
+      <label>每月生活费（元）<input id="cost-living" name="living" required inputmode="numeric" pattern="[0-9]{1,7}" maxlength="7"></label>
+      <label>每年住宿费（元）<input id="cost-housing" name="housing" required inputmode="numeric" pattern="[0-9]{1,7}" maxlength="7"></label>
+      <label>每年生活月数<input id="cost-months" type="number" name="months" min="1" max="12" required></label>
+      <button class="study-button">计算并保存</button>
+    </div></form>
+    <p>月生活费乘以月数，加住宿费，再按各志愿分别计入 2026 参考学费。不含其他杂费。</p>
+    <div id="cost-output" aria-live="polite"></div><a href="campus.html">查校园和住宿 ›</a>
+  </details>
+  <details id="major-compare" class="study-panel"><summary>专业对比 · 最多三个</summary>
+    <p>优先带入本机收藏，可临时添加其他专业。切换报考通道查看各专业的招生计划。</p>
+    <div class="study-inputs">
+      <label>搜索专业<input id="major-find" type="search" maxlength="40" placeholder="专业全名、关键词或代码"></label>
+      <label>选择专业<select id="major-pick"></select></label>
+      <button type="button" class="study-button" id="major-add">添加到对比</button>
+      <label>报考通道<select id="compare-track"><option value="">全部通道</option><option value="gz">普高</option><option value="zz">中职高职</option><option value="bk">对口本科</option><option value="zx">专项计划</option></select></label>
+    </div>
+    <p role="status" id="major-counter"></p>
+    <div id="major-comparison"></div>
+    <p>学校按校名去重。年学费取有参考值的院校范围，含政策参考价。课程和职业方向示例来自教育部高职专科专业教学标准。具体请查院校培养方案。</p>
+  </details>
+  <details class="study-panel" id="saved-majors"><summary>专业收藏</summary><a href="#major-compare">对比收藏专业 ›</a><div id="saved-major-links" class="study-links"></div></details>
+  <details class="study-panel" id="recent"><summary>最近浏览与院校对比</summary><div id="recent-compare"></div><div id="recent-schools" class="study-links"></div>
+    <label><input type="checkbox" id="remember-history">在本机保留最近 12 条院校记录</label><p>关闭时删除已有浏览记录。</p><button id="clear-history">清空浏览记录</button>
+  </details>
+  <details class="study-panel" id="my-data"><summary>备份、恢复与隐私</summary>
+    <p>本站不需要姓名、证件号或考生号。个人偏好在浏览器中匹配，不随报告跳转地址发送。</p>
+    <p>档案保存在本浏览器，不跨设备同步。清理浏览器、使用无痕模式或更换设备可能导致记录丢失。公共设备使用后请清除数据。</p>
+    <p>完整备份包含所有方案、收藏、偏好、对比、浏览记录、任务进度和费用输入。请妥善保管，不要公开分享备份文件。</p>
+    <div class="study-actions"><button id="full-export">导出完整档案</button><label class="file-choice">恢复完整档案<input type="file" id="full-import" accept=".json,application/json"></label><button id="remove-personal" class="study-alert">清除本站个人数据</button></div>
+    <p>旧版志愿备份可在<a href="#plan">志愿清单</a>中合并导入。</p>
+  </details>
+  <section class="study-panel" id="schemes">
+    <div class="study-row"><h2>我的方案</h2><select id="plan-selector" aria-label="切换志愿方案"></select></div>
+    <p>切换后，新加入的志愿保存在当前方案。各方案共用选校偏好和收藏。</p>
+    <div class="study-actions"><button data-scheme="add">新建</button><button data-scheme="duplicate">复制</button><button data-scheme="rename">重命名</button><button id="plan-remove" data-scheme="delete">删除</button></div>
+  </section>
+</div>
     <div id="plan"></div>
     <div id="fav-body"></div>
 
@@ -22,8 +98,13 @@
     <div class="tabbar"></div>
   </div>
 
-  <script src="js/data-major-search.js?v=20261226j" defer></script>
-  <script src="js/planner.js?v=20261226j" defer></script>
-  <script src="js/app.js?v=20261226j" defer></script>
+  <script src="js/data-major-search.js?v=20261227a" defer></script>
+  <script src="js/plan-review.js?v=20261227a" defer></script>
+  <script src="js/planner.js?v=20261227a" defer></script>
+  <script src="js/app.js?v=20261227a" defer></script>
+  <script src="js/student.js?v=20261227a" defer></script>
+  <script src="js/study-fields.js?v=20261227a" defer></script>
+  <script src="js/major-options.js?v=20261227a" defer></script>
 </body>
 </html>
+

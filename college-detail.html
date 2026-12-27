@@ -5,17 +5,36 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>院校详情 - 安徽单招信息查询</title>
-  <link rel="stylesheet" href="css/style.css?v=20261226j">
-  <script src="js/init.js?v=20261226j" defer></script>
-<link rel="stylesheet" href="css/schools.css?v=20261226j">
+  <link rel="stylesheet" href="css/style.css?v=20261227a">
+  <script src="js/init.js?v=20261227a" defer></script>
+<link rel="stylesheet" href="css/schools.css?v=20261227a">
+  <link rel="stylesheet" href="css/study.css?v=20261227a">
+  <script>
+  // Resolve one of the prebuilt same-origin data files while CSS and UI code load.
+  window.schoolDataReady=(()=>{
+    const id=Number(new URLSearchParams(location.search).get('id'));
+    const route=id===94?35:id===95?55:id;
+    const slot=Number.isSafeInteger(route)&&route>0?route%12:0;
+    const load=name=>new Promise(resolve=>{
+      const tag=document.createElement('script');
+      tag.src='js/'+name+'.js?v=20261227a';
+      tag.fetchPriority='high';
+      tag.onload=()=>resolve(true);
+      tag.onerror=()=>resolve(false);
+      document.head.appendChild(tag);
+    });
+    return load('detail-'+slot).then(ok=>ok?true:Promise.all([load('data'),load('exam-groups')]).then(results=>results.every(Boolean)));
+  })();
+  </script>
 </head>
 <body data-page="college-detail">
   <div class="page">
     <div class="navbar">
-      <button class="back-btn" onclick="goBackSmart()">‹</button>
+      <button class="back-btn" onclick="typeof goBackSmart==='function'?goBackSmart():location.href='college-list.html'">‹</button>
       <div class="title">院校详情</div>
     </div>
 
+    <p id="detail-loading" class="major-info" role="status">正在读取院校资料…</p>
     <!-- 院校头部 -->
     <div class="detail-header" id="detail-head" style="position:relative"></div>
 
@@ -43,9 +62,8 @@
     <div class="tabbar"></div>
   </div>
 
-  <script src="js/data.js?v=20261226j" defer></script>
-  <script src="js/exam-groups.js?v=20261226j" defer></script>
-  <script src="js/special-policy.js?v=20261226j" defer></script>
-  <script src="js/app.js?v=20261226j" defer></script>
+  <script src="js/special-policy.js?v=20261227a" defer></script>
+  <script src="js/app.js?v=20261227a" defer></script>
+  <script src="js/student.js?v=20261227a" defer></script>
 </body>
 </html>

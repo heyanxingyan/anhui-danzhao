@@ -113,58 +113,42 @@ function renderNavbar(title, showBack = true) {
 }
 
 // ========== 收藏功能（localStorage） ==========
-function getFavs() {
-  try { return JSON.parse(localStorage.getItem('anhui_danzhao_favs') || '[]'); }
-  catch { return []; }
+function savedIds(key){
+  try{const ids=JSON.parse(localStorage.getItem(key)||'[]');
+    return Array.isArray(ids)?[...new Set(ids.filter(id=>typeof id==='number'||typeof id==='string').map(Number).filter(id=>Number.isSafeInteger(id)&&id>0))]:[];
+  }catch{return []}
 }
-
-function toggleFav(id) {
-  let favs = getFavs();
-  id = Number(id);
-  if (favs.includes(id)) {
-    favs = favs.filter(x => x !== id);
-    toast('已取消收藏');
-  } else {
-    favs.push(id);
-    toast('收藏成功');
-  }
-  localStorage.setItem('anhui_danzhao_favs', JSON.stringify(favs));
-  return favs.includes(id);
+function writeIds(key,ids){
+  try{localStorage.setItem(key,JSON.stringify(ids));return true}
+  catch{toast('浏览器未能保存，请检查本地存储权限或剩余空间');return false}
 }
-
+function getFavs(){return savedIds('anhui_danzhao_favs')}
+function toggleFav(id){
+  id=Number(id);
+  const favs=getFavs(),on=favs.includes(id);
+  if(!writeIds('anhui_danzhao_favs',on?favs.filter(x=>x!==id):[...favs,id]))return on;
+  toast(on?'已取消收藏':'收藏成功');
+  return !on;
+}
 function isFav(id) {
   return getFavs().includes(Number(id));
 }
 
 // ========== 院校对比（localStorage: compareList，最多4所） ==========
-function getCompareList() {
-  try { return JSON.parse(localStorage.getItem('anhui_danzhao_compare') || '[]'); }
-  catch { return []; }
-}
+function getCompareList(){return savedIds('anhui_danzhao_compare').slice(0,4)}
 
 function inCompare(id) {
   return getCompareList().includes(Number(id));
 }
 
 // 返回操作后是否在对比列表中；超出4所返回 'full'
-function toggleCompare(id) {
-  id = Number(id);
-  let list = getCompareList();
-  if (list.includes(id)) {
-    list = list.filter(x => x !== id);
-    localStorage.setItem('anhui_danzhao_compare', JSON.stringify(list));
-    return false;
-  }
-  if (list.length >= 4) return 'full';
-  list.push(id);
-  localStorage.setItem('anhui_danzhao_compare', JSON.stringify(list));
-  return true;
+function toggleCompare(id){
+  id=Number(id);
+  const list=getCompareList(),on=list.includes(id);
+  if(!on&&list.length>=4)return 'full';
+  return writeIds('anhui_danzhao_compare',on?list.filter(x=>x!==id):[...list,id])?!on:null;
 }
-
-function removeFromCompare(id) {
-  let list = getCompareList().filter(x => Number(x) !== Number(id));
-  localStorage.setItem('anhui_danzhao_compare', JSON.stringify(list));
-}
+function removeFromCompare(id){return writeIds('anhui_danzhao_compare',getCompareList().filter(x=>x!==Number(id)))}
 
 /* ============================================================
  * 各页面渲染入口（DOMContentLoaded 后根据 body 的 data-page 判断）
@@ -200,7 +184,18 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   if (['college-list','major-search','score-trend'].includes(page) && typeof COLLEGES==='undefined') return;
-  if (handlers[page]) handlers[page]();
+  if(page==='college-detail' && window.schoolDataReady){
+    window.schoolDataReady.then(ok=>{
+      const status=document.getElementById('detail-loading');
+      if(!ok||typeof COLLEGES==='undefined'||typeof EXAM_GROUPS==='undefined'){
+        status.innerHTML='院校资料暂时无法加载。请检查网络后重试。 <a href="">重新加载</a> · <a href="college-list.html">返回院校库</a>';
+        document.querySelector('.tab-switch')?.setAttribute('hidden','');
+        return;
+      }
+      status.remove();renderCollegeDetail();
+      window.dispatchEvent(new Event('school-rendered'));
+    });
+  }else if(handlers[page]) handlers[page]();
   if (document.querySelector('[data-prep-badge], [data-prep-reg-flag], [data-prep-reg-hint]')) {
     applyPrepStatus();
     document.addEventListener('visibilitychange', applyPrepStatus);
@@ -216,7 +211,7 @@ document.addEventListener('DOMContentLoaded', () => {
 /* ============================================================
  * 2027年分类考试/对口招生报名状态 · 按当前时间自动判断
  *
- * 报名窗口是省教育招生考试院2026-12-25发布的固定时段：
+ * 报名窗口是省教育招生考试院2026-12-24发布的固定时段：
  *   2027-01-19 10:00 ~ 2027-01-23 17:00（缴费截止 2027-01-24 17:00）
  *
  * 本站是纯静态站，如果把「报名进行中」写死进 HTML，10月21日一过就变成错信息。
@@ -407,14 +402,14 @@ function renderIndex() {
   // 分数查询搜索框（按钮点击 + 回车都触发）
   const scoreBtn = document.getElementById('score-search-btn');
   const scoreInput = document.getElementById('score-search-input');
-  if (scoreBtn && scoreInput) {
+  if (scoreBtn && scoreInput && !scoreInput.form) {
     const go = () => {
       const kw = scoreInput.value.trim();
       if (!kw) { toast('请输入院校名或专业名'); return; }
       location.href = `college-list.html?kw=${encodeURIComponent(kw)}`;
     };
     scoreBtn.addEventListener('click', go);
-    scoreInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
+    scoreInput.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) go(); });
   }
 }
 
@@ -487,6 +482,7 @@ function renderCollegeList() {
     if(!btn)return;
     try{
       const state=toggleCompare(btn.dataset.pick);
+      if(state===null)return;
       if(state==='full')return toast('最多对比 4 条，请先移除一条');
       syncCompare();
       toast(state?'已加入对比，可在列表上方查看':'已移出对比');
@@ -735,12 +731,23 @@ function renderCollegeDetail() {
   });
   document.getElementById('cmp-btn').addEventListener('click', () => {
     const r = toggleCompare(c.id);
+    if (r === null) return;
     if (r === 'full') { toast('最多对比4所院校，请先移除'); return; }
     document.getElementById('cmp-btn').textContent = r ? '✓ 已对比' : '＋ 加入对比';
     document.getElementById('cmp-btn').classList.toggle('active', r);
-    toast(r ? '已加入对比，点底部"对比"查看' : '已移出对比');
+    document.getElementById('cmp-btn').setAttribute('aria-pressed',String(r));
+    toast(r ? '已加入对比，可在「我的备考」查看' : '已移出对比');
   });
 
+  const syncSaved=()=>{
+    const fav=document.getElementById('fav-btn'),cmp=document.getElementById('cmp-btn');
+    const saved=isFav(c.id),compared=inCompare(c.id);
+    if(fav){fav.setAttribute('aria-pressed',String(saved));fav.textContent=saved?'★':'☆';fav.classList.toggle('active',saved)}
+    if(cmp){cmp.setAttribute('aria-pressed',String(compared));cmp.textContent=compared?'✓ 已对比':'＋ 加入对比';cmp.classList.toggle('active',compared)}
+  };
+  window.addEventListener('pageshow',syncSaved);
+  window.addEventListener('storage',syncSaved);
+  syncSaved();
   if(total>0 && head.insertAdjacentHTML){
     const score=scoreLabel(c).replace('2026 校级最低分 · ','').replace('校级最低分待查证','待核实');
     head.insertAdjacentHTML('afterend',`<section class="metrics" aria-label="2026 年招生数据">
@@ -1151,6 +1158,11 @@ function majorExam(c,m) {
   if(info.scope==='regular') return /面试/.test(m.note||'') || (c.id===86 && m.name==='音乐学') ? '该专业有面试' : '该校有面试安排';
   return info.scope==='veteran' ? '退役专项有面试' : info.scope==='policy' ? '鼓励政策有面试' : '章程未列面试';
 }
+function specialBreakdown(m){
+  if(!m.plan2026Zhuanxiang)return "";
+  const items=[['老区专项',m.plan2026RevolutionaryArea],['退役军人',m.plan2026RetiredMilitary],['村医定向',m.plan2026RuralDoctor]].filter(([label,n])=>n>0);
+  return items.length?'<p class="special-counts">'+items.map(([label,n])=>label+' '+n+' 人').join(' · ')+'</p>':'';
+}
 function offerHTML(c,m,track) {
   const x=majorText, info=c.interview||{};
   const tracks=c.isDuikouBenke ? [['对口本科',m.plan2026]] : [['普高',m.plan2026Gaozhong],['中职',m.plan2026Zhongzhi],['专项',m.plan2026Zhuanxiang]];
@@ -1160,6 +1172,7 @@ function offerHTML(c,m,track) {
   return `<article class="offer">
     <div class="offer-title"><a href="college-detail.html?id=${c.id}">${x(c.name)} ›</a><span>${x(c.city)} · ${x(c.nature)}</span></div>
     <div class="offer-numbers"><b>${annualFee(m)}</b><span>${tracks.filter(t=>t[1]>0).map(t=>t[0]+' '+t[1]+' 人').join(' · ')}</span></div>
+    ${(!track||track==="zx")?specialBreakdown(m):""}
     <p class="offer-exam"><strong>${majorExam(c,m)}</strong>　${x(info.content)}</p>
     ${warning ? `<p class="offer-warn"><b>报考注意</b>　${x(m.note)}</p>` : ''}
     ${m.categoryText ? `<p>招生类别　${x(m.categoryText)}</p>` : ''}
@@ -1171,7 +1184,8 @@ function offerHTML(c,m,track) {
       ${source(info.extra,c.id===21?'原安徽商贸章程':'学校说明')}
       ${m.planSource!==info.source?source(m.planSource,'计划原文'):''}
       ${source(m.feeSource2026,'学费来源')}
-      ${typeof wishButton==="function"?wishButton(c,m):""}
+      ${!c.isDuikouBenke?[['gz','普高',m.plan2026Gaozhong],['zz','中职',m.plan2026Zhongzhi]].filter(([k,l,v])=>v>0&&(!track||track===k)).map(([k,l])=>'<a href="probability.html?school='+c.id+'&amp;type='+k+'&amp;major='+encodeURIComponent(m.name)+'">'+l+'折算 ›</a>').join(''):''}
+      ${typeof wishButton==="function"?wishButton(c,m,track):""}
       <button type="button" data-compare-id="${c.id}" aria-pressed="${inList}">${inList?'已加入对比':'＋ 对比院校'}</button>
     </div></article>`;
 }
@@ -1180,6 +1194,7 @@ function bindOffers(root) {
     const btn=e.target.closest('[data-compare-id]');
     if(!btn)return;
     const id=Number(btn.dataset.compareId),added=toggleCompare(id);
+    if(added===null)return;
     if(added==='full')return toast('最多对比 4 条，请先移除一条');
     root.querySelectorAll('[data-compare-id="'+id+'"]').forEach(b=>{
       b.setAttribute('aria-pressed',String(added));
@@ -1235,8 +1250,18 @@ function renderMajorSearch() {
   const city=panel.querySelector('[data-filter=city]');
   for(const name of [...new Set(COLLEGES.map(c=>c.city).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'zh-CN')))city.add(new Option(name,name));
   for(const cat of MAJOR_CATEGORIES)panel.querySelector('[data-filter=cat]').add(new Option(cat.name,cat.key));
+  // Read private filters on this device. Keep the public search-link format for other visits.
+  const personal=location.hash==='#my-preferences';
+  let prefs={};
+  if(personal)try{
+    const s=JSON.parse(localStorage.getItem('anhui_danzhao_student_v1')||'{}');
+    prefs={kw:s.interest,track:s.track,fee:s.budget,city:s.city,nature:s.nature,exam:s.preferredExam};
+  }catch{}
+  const initial=k=>personal?(typeof prefs[k]==='string'?prefs[k]:''):getQuery(k);
+  const cap=initial('fee'),fees=panel.querySelector('[data-filter=fee]');
+  if(fees && /^\d{1,7}$/.test(cap) && ![...fees.options].some(o=>o.value===cap))fees.add(new Option('≤ '+cap+' 元/年',cap));
   for(const f of fields) {
-    if(!f.dataset.edited)f.value=getQuery(f.dataset.filter)||'';
+    if(!f.dataset.edited)f.value=initial(f.dataset.filter)||'';
     if(f.tagName==='SELECT' && f.selectedIndex<0)f.selectedIndex=0;
   }
   bindOffers(root);
@@ -1259,7 +1284,7 @@ function renderMajorSearch() {
   function refresh(){
     filters=Object.fromEntries(fields.map(f=>[f.dataset.filter,f.value.trim()]));
     const params=new URLSearchParams(Object.entries(filters).filter(([,v])=>v));
-    history.replaceState(history.state,'',location.pathname+(params.size?'?'+params:''));
+    if(!personal)history.replaceState(history.state,'',location.pathname+(params.size?'?'+params:''));
     const summary=document.getElementById('fit-summary');
     summary.textContent=fields.filter(f=>f.value&&f.dataset.filter!=='sort').map(f=>f.tagName==='SELECT'?f.selectedOptions[0].text:f.value.trim()).join(' · ') || '选择条件，查看匹配的专业和院校';
     groups=majorGroups(filters);
@@ -1305,7 +1330,7 @@ function renderMajorDetail(){
   const matches=majorGroups().filter(g=>g.name===name && (code===null||g.code===code));
   if(!matches.length){root.innerHTML='<div class=empty>未找到该专业</div>';return;}
   document.title=name+' - 安徽单招';
-  root.innerHTML=`<div class="major-info"><b>2026 全部院校计划</b> · 按计划人数排序　<a href="major-search.html?kw=${encodeURIComponent(name)}">筛选院校</a>　<a href="compare.html">查看对比</a><p>参考金额含政策基准，最终收费和报考条件以各校章程为准。面试提示按院校汇总。</p></div>`+matches.map(g=>`<h2 class="section-title">${majorText(g.name)} · ${g.code||'代码待核'}</h2><div class="offer-grid">${g.schools.map(t=>offerHTML(t.c,t.m,'')).join('')}</div>`).join('');
+  root.innerHTML=`<div class="major-info"><b>2026 全部院校计划</b> · 按计划人数排序　<a href="major-search.html?kw=${encodeURIComponent(name)}">筛选院校</a>　<a href="compare.html">院校对比</a><p>参考金额含政策基准，最终收费和报考条件以各校章程为准。面试提示按院校汇总。</p></div>`+matches.map(g=>`<h2 class="section-title">${majorText(g.name)} · ${g.code||'代码待核'}</h2><div class="offer-grid">${g.schools.map(t=>offerHTML(t.c,t.m,'')).join('')}</div>`).join('');
   bindOffers(root);
 }
 
@@ -1433,6 +1458,7 @@ let SC_Q = '';
 let SC_MODE = 'all';
 
 function scHasData(c) {
+  if(c.scorePending)return true;
   if(c.isDuikouBenke && c.bkScores2026?.lines?.length) return true;
   return c.minScore2026 != null || c.minScore2026Zhongzhi != null ||
     (Array.isArray(c.majorScores2026) && c.majorScores2026.length);
@@ -1449,25 +1475,21 @@ function renderScoreTrend() {
   const benke = all.filter(c => c.isDuikouBenke);
   const general = all.filter(c => !c.isDuikouBenke && !c.scorePending);
   const pending = all.filter(c=>c.scorePending);
-  const rest = COLLEGES.filter(c => !scHasData(c));
+  const rest = COLLEGES.filter(c => !c.stoppedEnrollment && !scHasData(c));
   host.innerHTML = `
-    <div class="data-intro">按招生通道查询 2026 年分数。各校满分和录取批次不同，合格线不能代替录取最低分。待核记录不参与分数推荐。</div>
+    <div class="data-intro">已收录 ${general.length+benke.length} 条有分数的招生记录，另有 ${pending.length} 条待核。各校满分、批次不同，合格线不能代替录取最低分。</div>
     <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px">
       <input id="sc-q" aria-label="搜索院校或专业" type="search" placeholder="搜院校或专业，如：护理" autocomplete="off"
         style="flex:1;height:38px;border:1px solid #e8e8e8;border-radius:10px;padding:0 12px;font-size:13px;background:#fff;outline:none">
     </div>
     <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap" id="sc-chips">
-      <button class="sc-chip is-on" data-mode="all">全部 ${all.length}</button>
-      <button class="sc-chip" data-mode="general">高职 ${general.length}</button>
-      <button class="sc-chip" data-mode="benke">对口本科 ${benke.length}</button>
+      <button class="sc-chip is-on" data-mode="all">全部</button>
+      <button class="sc-chip" data-mode="general">高职</button>
+      <button class="sc-chip" data-mode="benke">对口本科</button>
       <button class="sc-chip" data-mode="pending">待核 ${pending.length}</button>
     </div>
     <div id="sc-list" aria-live="polite"></div>
-    <div style="margin-top:20px">
-      <div style="font-size:13px;font-weight:700;color:#434343;margin-bottom:8px">暂未查到分数的院校（${rest.filter(c => !c.stoppedEnrollment).length} 所）</div>
-      <div style="font-size:12.5px;color:#8c8c8c;line-height:2">${rest.filter(c => !c.stoppedEnrollment).map(c => c.name).join('、')}</div>
-      ${rest.some(c => c.stoppedEnrollment) ? '<div style="font-size:12px;color:#bfbfbf;margin-top:6px">未收录当年招生计划的院校不在此列。</div>' : ''}
-    </div>
+    <div id="sc-unlisted"></div>
     <div class="note" style="margin-top:16px">
       展开院校查看分数和来源，点击详情查看招生计划与计分规则。
     </div>`;
@@ -1478,7 +1500,9 @@ function renderScoreTrend() {
 
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 
+  const missingCard=c=>`<a class="sc-unlisted-link" href="college-detail.html?id=${c.id}"><span><b>${esc(c.name)}</b><small>${c.isDuikouBenke?"对口本科":"高职分类"} · ${esc(c.city)} · ${esc(c.scoreScope||"暂无已核实录取分数，请查看招生章程")}</small></span><span>›</span></a>`;
   const cardHTML = (c) => {
+    if(c.scorePending)return missingCard(c);
     if(c.isDuikouBenke && c.bkScores2026?.lines?.length) {
       return `<details class="sc-wrap"><summary><div style="flex:1;min-width:0"><div class="sc-name">${esc(c.name)} <span class="tag tag-type">对口本科</span></div>
         <div class="sc-meta">${esc(c.city)} · ${esc(c.nature)} · ${c.bkScores2026.lines.length} 条专业或方向记录</div></div>
@@ -1496,9 +1520,9 @@ function renderScoreTrend() {
         <summary>
           <div style="flex:1;min-width:0">
             <div class="sc-name">${esc(c.name)} ${scoreTagHTML(c.score2026Tag || '官方')}</div>
-            <div class="sc-meta">${c.scoreScope ? esc(c.scoreScope) + " · " : ""}${esc(c.city)} · ${esc(c.nature)}${majors.length ? ` · 分专业 ${majors.length} 个` : ' · 仅全校最低分'}</div>
+            <div class="sc-meta">${esc(c.city)} · ${esc(c.nature)}${majors.length ? ` · 分专业 ${majors.length} 个` : ' · 仅全校最低分'}</div>
           </div>
-          <div class="sc-num">${inline || '<span class="u">—</span>'}</div>
+          ${inline ? `<div class="sc-num">${inline}</div>` : ""}
           <div class="sc-arrow">›</div>
         </summary>
         <div class="inner">
@@ -1521,9 +1545,11 @@ function renderScoreTrend() {
         (Array.isArray(c.majorScores2026) && c.majorScores2026.some(m => m.n.indexOf(kw) >= 0)));
     }
     const sorted = pool.slice().sort((a,b) => schoolNameOrder.compare(a.name,b.name));
-    listEl.innerHTML = sorted.length
-      ? sorted.map(cardHTML).join('')
-      : `<div class="empty" style="padding:36px 10px;text-align:center;color:#8c8c8c;font-size:13px">没有匹配的院校或专业</div>`;
+    const unlisted=rest.filter(c=>SC_MODE!=='pending' && (SC_MODE==='all'||Boolean(c.isDuikouBenke)===(SC_MODE==='benke')) && (!kw||c.name.includes(kw)||c.city.includes(kw)));
+    const more=document.getElementById('sc-unlisted');
+    more.innerHTML=unlisted.length?`<details class="sc-wrap" ${kw?'open':''}><summary>暂无已核实分数（${unlisted.length} 条）<span class="sc-arrow">›</span></summary>${unlisted.map(missingCard).join('')}</details>`:'';
+    listEl.innerHTML=sorted.length ? sorted.map(cardHTML).join('') :
+      unlisted.length ? '' : '<div class="empty" style="padding:36px 10px">没有匹配的院校或专业</div>';
   };
 
   if (qEl) qEl.addEventListener('input', () => { SC_Q = qEl.value; paint(); });
@@ -2685,7 +2711,7 @@ function renderCompare() {
       url.searchParams.set('ids', next.join(','));
       history.replaceState(history.state, '', url);
     } else {
-      localStorage.setItem('anhui_danzhao_compare', JSON.stringify(next));
+      if(!writeIds('anhui_danzhao_compare',next))return;
     }
     renderCompare();
     document.getElementById('cmp-add')?.focus({preventScroll:true});
@@ -2913,7 +2939,7 @@ function renderFavorites() {
       </div>
       <div class="meta-row">
         <a href="college-detail.html?id=${c.id}" style="color:var(--primary)">查看详情 ›</a>
-        <span class="fav-remove" data-id="${c.id}" style="color:#ff4d4f;font-size:13px">✕ 取消收藏</span>
+        <button type="button" class="fav-remove" data-id="${c.id}" aria-label="取消收藏${c.name}">取消收藏</button>
       </div>
     </div>
   `).join('');
@@ -2924,14 +2950,21 @@ function renderFavorites() {
     copyBtn.addEventListener('click', () => {
       const lines = list.map((c, i) => `${i + 1}. ${c.name}（${c.city} · ${c.nature} · ${c.type} · ${c.isDuikouBenke ? "对口本科" : "分类考试"}）${scoreLabel(c) !== '校级最低分待查证' ? ' — ' + scoreLabel(c) : ''}`);
       const text = `我收藏了 ${list.length} 条安徽单招记录：\n${lines.join('\n')}\n\n来源：https://heyanxingyan.github.io/anhui-danzhao/`;
-      navigator.clipboard.writeText(text).then(() => toast('已复制到剪贴板')).catch(() => toast('复制失败，请手动复制'));
+      const manual=()=>{
+        let box=document.getElementById('fav-text');
+        if(!box){box=document.createElement('textarea');box.id='fav-text';box.readOnly=true;box.setAttribute('aria-label','院校收藏清单，长按或使用快捷键复制');copyBtn.parentElement.after(box)}
+        box.value=text;box.focus();box.select();toast('请长按或使用快捷键复制清单');
+      };
+      if(!navigator.clipboard?.writeText)return manual();
+      navigator.clipboard.writeText(text).then(()=>toast('已复制到剪贴板')).catch(manual);
     });
   }
 
   body.querySelectorAll('.fav-remove').forEach(el => {
     el.addEventListener('click', () => {
-      localStorage.setItem('anhui_danzhao_favs', JSON.stringify(getFavs().filter(x => Number(x) !== Number(el.dataset.id))));
+      if(!writeIds('anhui_danzhao_favs',getFavs().filter(x=>x!==Number(el.dataset.id))))return;
       renderFavorites();
+      window.dispatchEvent(new Event('study-favs'));
       toast('已取消收藏');
     });
   });
