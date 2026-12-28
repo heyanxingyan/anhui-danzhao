@@ -14,7 +14,7 @@
     const slot=Number.isSafeInteger(route)&&route>0?route%12:0;
     const load=name=>new Promise(resolve=>{
       const tag=document.createElement('script');
-      tag.src='js/'+name+'.js?v=20261228g';
+      tag.src='js/'+name+'.js?v=20261228h';
       tag.fetchPriority='high';
       tag.onload=()=>resolve(true);
       tag.onerror=()=>resolve(false);
@@ -28,8 +28,8 @@
     return load('detail-'+slot).then(ok=>ok?true:Promise.all([load('data'),load('exam-groups')]).then(results=>results.every(Boolean)));
   })();
   </script>
-  <script src="js/init.js?v=20261228g" defer></script>
-  <script src="js/app-schools.js?v=20261228g" defer></script>
+  <script src="js/init.js?v=20261228h" defer></script>
+  <script src="js/app-schools.js?v=20261228h" defer></script>
 <style id="early-school">
 *{box-sizing:border-box}
 body{margin:0;background:#f3f6fb;color:#121f37;font:14px/1.55 system-ui,sans-serif}
@@ -47,9 +47,9 @@ body{margin:0;background:#f3f6fb;color:#121f37;font:14px/1.55 system-ui,sans-ser
 @media(prefers-color-scheme:dark){body{background:#0a1222;color:#edf4ff}.navbar,.search-bar,.early-card{background:#152135}.navbar .back-btn{background:#1c3654;color:#98ccff}}
 @media(min-width:900px){.page{max-width:1120px;padding-top:77px;margin:auto}.navbar{justify-content:start;padding-left:60px;font-size:24px;position:relative}.search-bar{height:56px;margin-top:12px}body[data-page=college-detail] .page{max-width:940px;padding-inline:12px}}
 </style>
-  <link rel="preload" as="style" href="css/academic.css?v=20261228g">
-  <link rel="preload" as="style" href="css/schools.css?v=20261228g">
-  <link rel="preload" as="style" href="css/study.css?v=20261228g">
+  <link rel="preload" as="style" href="css/academic.css?v=20261228h">
+  <link rel="preload" as="style" href="css/schools.css?v=20261228h">
+  <link rel="preload" as="style" href="css/study.css?v=20261228h">
 <style>
 #plan-preview{margin:12px 12px 18px;border-radius:18px;border:1px solid #d4e3f7;color:#142849;background:#fff;overflow:hidden;font:15px/1.5 system-ui,sans-serif}#plan-preview summary{padding:14px 16px;color:#1457b6;font-weight:600;cursor:pointer}#plan-preview .instant-body{padding:0 16px 10px}#plan-preview span{display:block;color:#415a78;font-size:14px;font-variant-numeric:tabular-nums}#plan-preview .instant-list{max-height:min(42vh,410px);overflow:auto;overscroll-behavior:contain;margin-top:8px;overflow-wrap:anywhere}#plan-preview .instant-list>div{padding:10px 0;border-top:1px solid #dbe5f2}#plan-preview strong{display:block;margin-bottom:3px}@media(prefers-color-scheme:dark){#plan-preview{color:#f2f6fe;background:#12213a;border-color:#345174}#plan-preview summary{color:#9bcaff}#plan-preview span{color:#c0d1eb}#plan-preview .instant-list>div{border-color:#304660}}
 #detail-loading.early-card{display:block;margin:16px 12px;padding:22px;border-radius:22px;background:linear-gradient(128deg,#101f40,#143967);color:#f6faff;line-height:1.6;font-size:14px;overflow-wrap:anywhere}
@@ -131,9 +131,9 @@ body{margin:0;background:#f3f6fb;color:#121f37;font:14px/1.55 system-ui,sans-ser
       }
     })();
     </script>
-    <link rel="stylesheet" href="css/academic.css?v=20261228g">
-    <link rel="stylesheet" href="css/schools.css?v=20261228g">
-    <link rel="stylesheet" href="css/study.css?v=20261228g">
+    <link rel="stylesheet" href="css/academic.css?v=20261228h">
+    <link rel="stylesheet" href="css/schools.css?v=20261228h">
+    <link rel="stylesheet" href="css/study.css?v=20261228h">
     <script>
       document.getElementById("early-school").remove();
 

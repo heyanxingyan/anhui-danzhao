@@ -12,7 +12,7 @@
  * 字段含义：
  *   mode         'sum'            文化 + 校考直接相加，轴 = cultureMax + examMax
  *                'weightedScaled' 加权，轴 = cultureMax×wc + examMax×we
- *                'examOnly'       文化过线后按校考排序，轴 = 100（百分制）
+ *                'examOnly'       文化过线后按校考排序，按该校规定的校考满分计分
  *                'percent'        折算百分制，轴 = 100
  *   cultureMax   文化素质测试满分
  *   examMax      校考（职业适应性测试/职业技能考试）满分
@@ -597,10 +597,11 @@ var SCORE_FORMULA = {
     mode: 'examOnly',
     cultureMax: 300,
     examMax: 300,
-    axisMax: 100,
+    axisMax: 300,
     wc: null,
     we: null,
     risk: 'ok',
+    flags: ["人工修正：万博科技职业学院 2026 年分类考试招生章程按校考原始成绩录取，满分 300 分。"],
     basis: "文化过线后按校考成绩排序（校考成绩即总成绩）",
   },
   60: {
@@ -738,10 +739,11 @@ var SCORE_FORMULA = {
     mode: 'examOnly',
     cultureMax: 300,
     examMax: 300,
-    axisMax: 100,
+    axisMax: 300,
     wc: null,
     we: null,
     risk: 'ok',
+    flags: ["人工修正：芜湖航空职业学院 2026 年分类考试招生章程按校考原始成绩录取，满分 300 分。"],
     basis: "文化过线后按校考成绩排序（校考成绩即总成绩）",
   },
   74: {
