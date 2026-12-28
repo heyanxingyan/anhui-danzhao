@@ -42,10 +42,11 @@
   function buttonData(btn){
     const row={id:+btn.dataset.wish,name:btn.dataset.name,code:btn.dataset.code};
     if(["gz","zz","bk"].includes(btn.dataset.path))row.path=btn.dataset.path;
-    if(btn.dataset.path==="zx"){
+    if(["zx","area","veteran","rural"].includes(btn.dataset.path)){
       const m=find(row)?.m;
       const paths=[['area',m?.plan2026RevolutionaryArea],['veteran',m?.plan2026RetiredMilitary],['rural',m?.plan2026RuralDoctor]].filter(t=>t[1]>0);
-      if(paths.length===1)row.path=paths[0][0];
+      if(paths.some(([v])=>v===btn.dataset.path))row.path=btn.dataset.path;
+      else if(paths.length===1)row.path=paths[0][0];
     }
     return row;
   }

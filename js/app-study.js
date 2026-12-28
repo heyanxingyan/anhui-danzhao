@@ -138,6 +138,11 @@ function majorTrack(c,m,track) {
   if (c.isDuikouBenke) return !track || track==='bk' ? m.plan2026 : 0;
   return ({gz:m.plan2026Gaozhong,zz:m.plan2026Zhongzhi,zx:m.plan2026Zhuanxiang,bk:0})[track || 'all'] ?? (track ? 0 : m.plan2026);
 }
+function examHintsFor(m,track){
+  if(track==='zx')return '';
+  const hints=(m.examHints||[]).filter(h=>track==='gz'?h.startsWith('普高'):track==='zz'?h.startsWith('中职'):true);
+  return hints.join(' · ');
+}
 function majorNotice(m) {
   return /男生慎报|色弱|色盲|身高|视力|身体|疤痕|体检|听力|健康状况|须|慎报|不招|仅限|只限|证书|资格|只接受|限报|面试|限男|限女/.test(m.note || '');
 }
@@ -254,11 +259,6 @@ function describeRegularExam(c,m,track){
   if(track==='zx')return '专项按具体类别核对';
   if(!interviewForTrack(c,m,track))return track==='gz'?'普高无面试':track==='zz'?'中职无面试':'普通报考无面试';
   return rule==='both'?'普通报考有面试':rule==='zz'?'中职有面试':'普高有面试';
-}
-function examHintsFor(m,track){
-  if(track==='zx')return '';
-  const hints=(m.examHints||[]).filter(h=>track==='gz'?h.startsWith('普高'):track==='zz'?h.startsWith('中职'):true);
-  return hints.join(' · ');
 }
 /* 2027 年省级志愿规则。分专业通道由 2026 年有计划的类别生成，不能用于审核资格。 */
 const PlanReview = (() => {
@@ -452,10 +452,11 @@ if(typeof COLLEGES!=='undefined'){
   function buttonData(btn){
     const row={id:+btn.dataset.wish,name:btn.dataset.name,code:btn.dataset.code};
     if(["gz","zz","bk"].includes(btn.dataset.path))row.path=btn.dataset.path;
-    if(btn.dataset.path==="zx"){
+    if(["zx","area","veteran","rural"].includes(btn.dataset.path)){
       const m=find(row)?.m;
       const paths=[['area',m?.plan2026RevolutionaryArea],['veteran',m?.plan2026RetiredMilitary],['rural',m?.plan2026RuralDoctor]].filter(t=>t[1]>0);
-      if(paths.length===1)row.path=paths[0][0];
+      if(paths.some(([v])=>v===btn.dataset.path))row.path=btn.dataset.path;
+      else if(paths.length===1)row.path=paths[0][0];
     }
     return row;
   }
@@ -844,19 +845,49 @@ document.addEventListener('DOMContentLoaded',()=>{renderFavorites();renderFooter
       const links=urls.map((u,i)=>'<a target="_blank" rel="noopener noreferrer" href="'+esc(u)+'">'+(urls.length>1?(i?'原商贸':'原机电'):'')+'2026 年章程 ↗</a>').join('　');
       return '<p><b>匹配理由</b>　'+esc(why.join('，'))+'。</p><p>'+links+'</p>';
     }
+    const panel=q('matches'),reportHost=q('suggested');
+    const version=document.querySelector('script[src*="app-study.js"]')?.src?.match(/\?v=[a-z0-9]+/i)?.[0]||'';
+    let pending=false,failed=false;
+    const assets=new Map();
+    function asset(path){
+      if(assets.has(path))return assets.get(path);
+      const request=new Promise((resolve,reject)=>{
+        const css=path.endsWith('.css'),el=document.createElement(css?'link':'script');
+        if(css){el.rel='stylesheet';el.href=path+version}else el.src=path+version;
+        el.onload=resolve;el.onerror=()=>{el.remove();assets.delete(path);reject()};document.head.append(el);
+      });
+      assets.set(path,request);return request;
+    }
+    function enableReport(){
+      if(pending||!panel.open||!reportHost.querySelector('article')||window.MatchReport&&!failed)return;
+      pending=true;failed=false;
+      Promise.all([asset('css/match-report.css'),asset('js/match-report.js')])
+        .then(()=>{if(!window.MatchReport){assets.delete('js/match-report.js');throw Error()}pending=false;matches()})
+        .catch(()=>{pending=false;failed=true;matches()});
+    }
+    panel.addEventListener('toggle',()=>{if(panel.open)matches()});
     function matches(){
       const s=state(),host=q('suggested'),track=tracks[s.track],opts={kw:s.interest,track:s.track,city:s.city,nature:s.nature,fee:s.budget,exam:s.preferredExam};
       const filters=Object.entries(opts).filter(([,v])=>v);
       const url='major-search.html#my-preferences';
       const terms=[track,s.city,s.nature,s.interest,s.budget?'学费上限 '+s.budget+' 元':'',s.preferredExam==='none'?'普通报考无面试':s.preferredExam==='yes'?'有面试安排':''].filter(Boolean);
+      panel.classList.remove('has-report');
+      window.MatchReport?.resetTrack(s.track);
       if(!filters.length){host.innerHTML='<p>选择报考通道或想读的专业，查看匹配理由。</p><a href="#profile">设置选校偏好 ›</a>';return}
       const groups=majorGroups(opts);
+      if(groups.length&&window.MatchReport&&!failed&&!pending){
+        panel.classList.add('has-report');
+        window.MatchReport.show({host,s,track,terms,groups,reason,esc,schoolLabel,majorLink,specialBreakdown,wishButton,annualFee,waivedTuition,budgetTuition,examHintsFor,asset,favs:list('favs'),url});
+        return;
+      }
       const records=groups.flatMap(g=>g.schools).sort((a,b)=>Number(b.m.name===s.interest)-Number(a.m.name===s.interest)||b.count-a.count||budgetTuition(a.m)-budgetTuition(b.m)||a.c.id-b.c.id);
       const seen=new Set(),picks=records.filter(({c})=>!seen.has(c.id)&&seen.add(c.id)).slice(0,6);
       host.innerHTML='<p>'+esc(terms.join(' · '))+'</p>'+
         (groups.length?'<b>'+groups.length+' 个专业 · '+seen.size+' 条院校记录</b>':'<p>没有匹配项，请放宽条件或换个关键词。不会自动放宽你的要求。</p>')+
         picks.map(({m,c,count})=>'<article><a href="college-detail.html?id='+c.id+'">'+schoolLabel(c.id)+' ›</a><p>'+esc(c.city)+' · '+esc(c.nature)+' · '+(c.isDuikouBenke?'对口本科':'分类考试')+'</p><a href="'+majorLink({name:m.name,code:m.code||''})+'">'+esc(m.name)+' ›</a><p>'+(track||'该专业合计')+' '+count+' 人 · '+(waivedTuition(m)?annualFee(m)+'（限条件）':m.fee>0?'参考学费 '+m.fee+' 元/年':'学费待核')+'</p>'+(s.track==='zx'?specialBreakdown(m):'')+reason(s,c,m,count)+wishButton(c,m,s.track)+'</article>').join('')+
         '<a href="'+esc(url)+'">查看全部匹配与报考限制 ›</a>';
+      if(failed){const btn=document.createElement('button');btn.type='button';btn.textContent='高级报告加载失败，重试';btn.onclick=()=>{btn.remove();enableReport()};host.prepend(btn)}
+      else enableReport();
     }
     function switchPlan(kind,index){
       const s=state(),rows=list('rows');

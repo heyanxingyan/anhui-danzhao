@@ -1,0 +1,41 @@
+/* Loaded only when the report has results. */
+#suggested>*{min-width:0}
+#suggested .mr-summary{position:relative;isolation:isolate;overflow:hidden;padding:18px 20px;border-radius:18px;color:#fff;background:radial-gradient(ellipse at 90% 0,#3778dd,transparent 64%),#103a80}
+.mr-summary::after{content:"";position:absolute;z-index:-1;width:220px;height:220px;right:-100px;top:12%;border-radius:50%;border:1px solid #ffffff36;box-shadow:0 0 0 22px #ffffff0d,0 0 0 48px #ffffff0a,0 0 0 82px #ffffff08}
+.mr-kicker{font-size:12px;letter-spacing:.06em;color:#d8ebff}
+.mr-summary h3{font-size:clamp(23px,4vw,32px);line-height:1.3;margin:6px 0 8px;color:inherit;font-weight:650}
+body[data-page=favorites] #student-space #suggested .mr-summary a:not(.tabbar-item){display:inline-block;color:#fff!important;font-size:13px;padding:10px 0 4px}
+.mr-tools,.mr-actions{display:flex;align-items:flex-end;flex-wrap:wrap;gap:10px;margin:15px 0 8px}
+.mr-tools:empty,#mr-error:empty{display:none}
+#mr-error{color:var(--danger)}
+.mr-tools label{min-width:0;flex:1 1 220px;font-size:13px;font-weight:600}
+#suggested .mr-tools :is(select,input){width:100%;display:block;margin-top:5px;font-size:16px}
+.mr-tools button,.mr-actions button{flex:1 0 auto}
+#suggested :is(.mr-help,.mr-meta p,.mr-policy p){font-size:13px;margin:4px 0}
+#suggested .mr-meta summary{min-height:40px;font-size:13px;color:var(--accent)}
+#suggested .mr-meta details:not([open]) summary:after{transform:rotate(45deg)}
+.mr-policy{font-size:13px;padding:12px 14px;background:var(--wash);border-radius:14px;line-height:2}
+.mr-order{display:flex;gap:3px;border-radius:14px;padding:4px;background:var(--bg);margin:14px 0}
+#suggested .mr-order button{flex:1;padding:6px 2px;border:0;min-height:39px;font-size:13px}
+#suggested .mr-order button[aria-pressed=true]{background:var(--surface,#fff);box-shadow:0 2px 7px #021c5014;color:var(--accent)}
+#suggested article.mr-card{display:flex;flex-direction:column;align-items:flex-start;border:1px solid var(--border);border-radius:17px;padding:16px;margin:5px 0 10px}
+.mr-card>*{max-width:100%}
+.mr-loc{display:flex;width:100%;justify-content:space-between;gap:8px;color:var(--accent);font-size:12px;font-weight:600}
+.mr-loc span{color:var(--text-secondary)}
+#suggested article .mr-name{font-size:17px;margin:7px 0 1px}
+body[data-page=favorites] #student-space #suggested .mr-name:not(.tabbar-item){color:var(--text)!important}
+#suggested article .mr-major{font-size:14px;margin:3px 0}
+.mr-count{font-size:14px;margin:6px 0;font-weight:620}
+#suggested article p,#suggested article p a{font-size:13px}
+.mr-ref{font-size:13px;background:var(--wash);border-radius:12px;padding:10px;margin:4px 0 10px;font-variant-numeric:tabular-nums}
+.mr-ref strong{display:block;color:var(--accent);margin-top:5px}
+#suggested article button{width:100%;margin-top:auto}
+#mr-more{width:100%;margin:6px 0}
+@media print{
+  #suggested :is(.mr-tools,.mr-actions,.mr-order,.mr-help,.mr-summary a,.mr-meta details,.mr-ref strong,#mr-error){display:none}
+  #suggested .mr-summary{color:#000;background:none;padding:0}
+  #suggested .mr-summary::after{display:none}
+  #suggested :is(.mr-kicker,.mr-ref strong){color:#000}
+}
+
+#matches.has-report>p:nth-of-type(-n+2){display:none}
