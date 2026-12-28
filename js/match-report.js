@@ -162,5 +162,49 @@
       }catch(e){if(e.name!=='AbortError')status.textContent='无法分享，请下载报告。'}
     });
   }
-  window.MatchReport={resetTrack,show(data){ctx=data;limit=6;render()}};
+  // Compute each alternative independently. Never relax the selected track or exam requirements.
+  function alternatives({host,s,terms,esc,opts,majorGroups,annualFee,budgetTuition,waivedTuition,schoolLabel,track,apply}){
+    const choices=[];
+    const offer=(field,filter,value,title,action)=>{
+      const next={...opts,[filter]:value};
+      if(field!=='budget'&&!Object.values(next).some(Boolean))return;
+      let rows=majorGroups(next).flatMap(g=>g.schools);
+      if(!rows.length)return;
+      if(field==='budget'){
+        const fees=rows.map(({m})=>budgetTuition(m)).filter(n=>Number.isSafeInteger(n)&&n>Number(s.budget)&&n<=9999999);
+        if(!fees.length)return;
+        const low=Math.min(...fees);
+        value=String(low);
+        rows=rows.filter(({m})=>budgetTuition(m)<=low);
+        title='学费上限调至 '+value+' 元';
+        action='采用这个上限';
+      }
+      const term=next.kw.trim().toLowerCase();
+      const rank=m=>term&&(m.name.toLowerCase()===term||String(m.code||'')===term)?1:0;
+      rows.sort((a,b)=>rank(b.m)-rank(a.m)||b.count-a.count||budgetTuition(a.m)-budgetTuition(b.m)||a.c.id-b.c.id);
+      const seen=new Set();
+      const schools=rows.filter(({c})=>!seen.has(c.id)&&seen.add(c.id));
+      choices.push({field,value,title,action,schools});
+    };
+    if(s.budget)offer('budget','fee','');
+    if(s.city)offer('city','city','','城市改为全省','改为全省');
+    if(s.nature)offer('nature','nature','','办学性质改为不限','不限办学性质');
+    if(s.interest)offer('interest','kw','','清空专业关键词','清空关键词');
+    host.innerHTML='<div class="mr-summary"><div class="mr-kicker">2026 年计划参考</div><h3>暂时没有匹配项</h3><div>'+esc(terms.join(' · '))+'</div><a href="#profile">修改偏好 ›</a></div>'+
+      '<div class="mr-adjust"><h4>'+(choices.length?'只改一个条件，会怎样？':'可以再核对一下关键词和条件')+'</h4>'+
+      '<p>'+(choices.length?'每项都按当前偏好单独试算。报考通道和面试条件保持不变，展开预览不会更改偏好。':'仅调整城市、学费、办学性质或关键词，暂时找不到可推荐的组合。可以检查专业全名、代码或其他条件。')+'</p></div>'+
+      choices.map(({field,title,action,schools})=>{
+        const list=schools.slice(0,3).map(({c,m,count})=>{
+          const tag=(track||'专业合计')+' '+count+' 人 · '+annualFee(m)+(waivedTuition(m)?'（限条件）':'');
+          return '<li><a href="college-detail.html?id='+c.id+'">'+schoolLabel(c.id)+' ›</a><span>'+esc(c.city+' · '+c.nature+' · '+m.name)+'</span><span>'+esc(tag)+'</span></li>';
+        }).join('');
+        return '<details class="mr-choice"><summary><span>'+esc(title)+'</span><b>'+schools.length+' 条匹配</b></summary>'+
+          '<ul>'+list+'</ul><p>'+(schools.length>3?'仅展示前 3 条。':'')+'每条记录展示一个专业。学费含政策参考值，具体条件请查学校章程。</p>'+
+          '<button type="button" data-adjust="'+field+'">'+esc(action)+'并查看报告</button></details>';
+      }).join('')+'<a class="mr-return" href="#profile">返回修改偏好 ›</a>';
+    host.querySelectorAll('[data-adjust]').forEach(btn=>{
+      btn.onclick=()=>{const item=choices.find(x=>x.field===btn.dataset.adjust);if(item)apply(item.field,item.value,item.title)};
+    });
+  }
+  window.MatchReport={resetTrack,alternatives,show(data){ctx=data;limit=6;render()}};
 })();

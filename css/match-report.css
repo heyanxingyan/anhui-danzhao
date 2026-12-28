@@ -39,3 +39,24 @@ body[data-page=favorites] #student-space #suggested .mr-name:not(.tabbar-item){c
 }
 
 #matches.has-report>p:nth-of-type(-n+2){display:none}
+
+#suggested .mr-adjust{margin:18px 0 4px}
+#suggested .mr-adjust h4{font-size:17px;line-height:1.5;margin:0;font-weight:650;color:var(--text)}
+#suggested .mr-choice{border:1px solid var(--border);border-radius:16px;margin:6px 0;padding:0;overflow:hidden}
+#suggested .mr-choice summary{padding:11px 13px;gap:8px;font-size:14px;min-height:60px;line-height:1.45;list-style:none}
+#suggested .mr-choice summary span{flex:1;text-wrap:balance}
+#suggested .mr-choice:not([open]) summary:after{transform:rotate(45deg);margin-top:-4px}
+#suggested .mr-choice summary:after{flex:none;margin-left:2px}
+#suggested .mr-choice b{color:var(--accent);background:var(--wash);font-size:12px;font-weight:600;line-height:1.5;border-radius:8px;padding:5px 7px}
+#suggested .mr-choice[open] summary{background:var(--wash)}
+#suggested .mr-choice ul{list-style:none;margin:0;padding:0 14px}
+.mr-choice li{padding:11px 0}
+.mr-choice li+li{border-top:1px solid var(--border)}
+.mr-choice li span{display:block;font-size:13px;line-height:1.5;margin-top:4px}
+.mr-choice li span:last-child{color:var(--text-secondary)}
+#suggested .mr-choice p{margin:3px 14px 13px;font-size:12px}
+#suggested .mr-choice button{color:white;background:#175fcf;width:calc(100% - 28px);margin:0 14px 14px;border:none}
+#suggested .mr-return{padding:12px 0;display:block}
+#mr-undo{display:flex;gap:8px;align-items:center;color:var(--text);background:var(--wash);border-radius:14px;margin:10px 0;padding:6px 8px 6px 14px}
+#mr-undo button{flex:none;background:var(--surface,#fff);color:var(--accent)}
+@media print{#matches #mr-undo{display:none}}

@@ -851,28 +851,42 @@ document.addEventListener('DOMContentLoaded',()=>{renderFavorites();renderFooter
       return '<p><b>匹配理由</b>　'+esc(why.join('，'))+'。</p><p>'+links+'</p>';
     }
     const panel=q('matches'),reportHost=q('suggested');
-    const version=document.querySelector('script[src*="app-study.js"]')?.src?.match(/\?v=[a-z0-9]+/i)?.[0]||'';
-    let pending=false,failed=false;
-    const assets=new Map();
-    function asset(path){
-      if(assets.has(path))return assets.get(path);
-      const request=new Promise((resolve,reject)=>{
-        const css=path.endsWith('.css'),el=document.createElement(css?'link':'script');
-        if(css){el.rel='stylesheet';el.href=path+version}else el.src=path+version;
-        el.onload=resolve;el.onerror=()=>{el.remove();assets.delete(path);reject()};document.head.append(el);
-      });
-      assets.set(path,request);return request;
-    }
+    const files=window.studyFiles;
+    let pending=false,failed=false,undo=null;
     function enableReport(){
-      if(pending||!panel.open||!reportHost.querySelector('article')||window.MatchReport&&!failed)return;
+      if(!files||pending||!panel.open||files.ready)return;
       pending=true;failed=false;
-      Promise.all([asset('css/match-report.css'),asset('js/match-report.js')])
-        .then(()=>{if(!window.MatchReport){assets.delete('js/match-report.js');throw Error()}pending=false;matches()})
-        .catch(()=>{pending=false;failed=true;matches()});
+      files.load().then(ok=>{pending=false;failed=!ok;matches()});
+    }
+    const keys=['track','city','nature','budget','preferredExam','interest'];
+    const samePreferences=(a,b)=>keys.every(k=>a[k]===b[k]);
+    function edit(field,value,previous,title){
+      if(!samePreferences(previous,state())||form.querySelector('[data-pending-edit]')){
+        notify('偏好已有修改，请先确认当前条件');return;
+      }
+      if(!update({[field]:value}))return;
+      clearTimeout(refreshTimer);
+      undo=title?{field,old:previous[field],now:state(),title}:null;
+      refresh();
+      panel.scrollIntoView({block:'start'});
+      const next=undo?q('mr-undo')?.querySelector('button'):panel.querySelector('summary');
+      next?.focus({preventScroll:true});
+    }
+    function undoMessage(s){
+      q('mr-undo')?.remove();
+      if(!undo)return;
+      if(!samePreferences(undo.now,s)){undo=null;return}
+      const {field,old,now,title}=undo;
+      const box=document.createElement('div'),btn=document.createElement('button');
+      box.id='mr-undo';box.setAttribute('role','status');
+      box.append('偏好已保存 · '+title);
+      btn.type='button';btn.textContent='撤销';btn.onclick=()=>edit(field,old,now);
+      box.append(btn);reportHost.before(box);
     }
     panel.addEventListener('toggle',()=>{if(panel.open)matches()});
     function matches(){
       const s=state(),host=q('suggested'),track=tracks[s.track],opts={kw:s.interest,track:s.track,city:s.city,nature:s.nature,fee:s.budget,exam:s.preferredExam};
+      undoMessage(s);
       const filters=Object.entries(opts).filter(([,v])=>v);
       const url='major-search.html#my-preferences';
       const terms=[track,s.city,s.nature,s.interest,s.budget?'学费上限 '+s.budget+' 元':'',s.preferredExam==='none'?'普通报考无面试':s.preferredExam==='yes'?'有面试安排':''].filter(Boolean);
@@ -880,9 +894,16 @@ document.addEventListener('DOMContentLoaded',()=>{renderFavorites();renderFooter
       window.MatchReport?.resetTrack(s.track);
       if(!filters.length){host.innerHTML='<p>选择报考通道或想读的专业，查看匹配理由。</p><a href="#profile">设置选校偏好 ›</a>';return}
       const groups=majorGroups(opts);
-      if(groups.length&&window.MatchReport&&!failed&&!pending){
+      if(files?.ready&&window.MatchReport&&!failed&&!pending){
+        if(!groups.length&&panel.open){
+          panel.classList.add('has-report');
+          window.MatchReport.alternatives({host,s,terms,opts,esc,majorGroups,annualFee,budgetTuition,waivedTuition,schoolLabel,track,apply:(field,value,title)=>edit(field,value,s,title)});
+          return;
+        }
+      }
+      if(groups.length&&files?.ready&&window.MatchReport&&!failed&&!pending){
         panel.classList.add('has-report');
-        window.MatchReport.show({host,s,track,terms,groups,reason,esc,schoolLabel,majorLink,specialBreakdown,wishButton,annualFee,waivedTuition,budgetTuition,examHintsFor,asset,favs:list('favs'),url});
+        window.MatchReport.show({host,s,track,terms,groups,reason,esc,schoolLabel,majorLink,specialBreakdown,wishButton,annualFee,waivedTuition,budgetTuition,examHintsFor,asset:files.asset,favs:list('favs'),url});
         return;
       }
       const records=groups.flatMap(g=>g.schools).sort((a,b)=>Number(b.m.name===s.interest)-Number(a.m.name===s.interest)||b.count-a.count||budgetTuition(a.m)-budgetTuition(b.m)||a.c.id-b.c.id);
@@ -891,7 +912,7 @@ document.addEventListener('DOMContentLoaded',()=>{renderFavorites();renderFooter
         (groups.length?'<b>'+groups.length+' 个专业 · '+seen.size+' 条院校记录</b>':'<p>没有匹配项，请放宽条件或换个关键词。不会自动放宽你的要求。</p>')+
         picks.map(({m,c,count})=>'<article><a href="college-detail.html?id='+c.id+'">'+schoolLabel(c.id)+' ›</a><p>'+esc(c.city)+' · '+esc(c.nature)+' · '+(c.isDuikouBenke?'对口本科':'分类考试')+'</p><a href="'+majorLink({name:m.name,code:m.code||''})+'">'+esc(m.name)+' ›</a><p>'+(track||'该专业合计')+' '+count+' 人 · '+(waivedTuition(m)?annualFee(m)+'（限条件）':m.fee>0?'参考学费 '+m.fee+' 元/年':'学费待核')+'</p>'+(s.track==='zx'?specialBreakdown(m):'')+reason(s,c,m,count)+wishButton(c,m,s.track)+'</article>').join('')+
         '<a href="'+esc(url)+'">查看全部匹配与报考限制 ›</a>';
-      if(failed){const btn=document.createElement('button');btn.type='button';btn.textContent='高级报告加载失败，重试';btn.onclick=()=>{btn.remove();enableReport()};host.prepend(btn)}
+      if(failed){const btn=document.createElement('button');btn.type='button';btn.textContent='高级报告加载失败，重试';btn.onclick=()=>{btn.remove();files.retry();enableReport()};host.prepend(btn)}
       else enableReport();
     }
     function switchPlan(kind,index){
@@ -922,7 +943,7 @@ document.addEventListener('DOMContentLoaded',()=>{renderFavorites();renderFooter
       if(update({[control.name]:value})){
         delete control.dataset.pendingEdit;
         note.textContent='选校偏好已自动保存在本机。';
-        clearTimeout(refreshTimer);refreshTimer=setTimeout(matches,200);
+        undo=null;q('mr-undo')?.remove();clearTimeout(refreshTimer);refreshTimer=setTimeout(matches,200);
       }else note.textContent='无法自动保存，请检查浏览器存储权限。';
     }
     form.addEventListener('input',e=>{if(!e.isComposing)autoSave(e.target)});
@@ -930,7 +951,7 @@ document.addEventListener('DOMContentLoaded',()=>{renderFavorites();renderFooter
     form.onsubmit=e=>{
       e.preventDefault();const patch=Object.fromEntries(new FormData(form));
       patch.interest=patch.interest.trim();
-      if(update(patch)){saved(form);refresh();q('matches').open=true;location.hash='matches';q('matches').scrollIntoView({block:'start'});notify('选校偏好已保存在本机')}
+      if(update(patch)){clearTimeout(refreshTimer);saved(form);refresh();q('matches').open=true;location.hash='matches';q('matches').scrollIntoView({block:'start'});notify('选校偏好已保存在本机')}
     };
     q('forget-preferences').onclick=()=>{if(update({city:'',interest:'',budget:'',track:'',nature:'',preferredExam:''})){saved(form);note.textContent='已清除选校偏好。';refresh()}};
     q('plan-selector').onchange=e=>switchPlan('select',Number(e.target.value)-1);
