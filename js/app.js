@@ -2545,7 +2545,7 @@ function goBackSmart() {
  * @param {object} c 院校对象（COLLEGES 中的对口本科条目）
  */
 function schoolFeeSource(c){
-  return c.feeSourceUrl ? '<div class="note" id="fee-evidence"><a target="_blank" rel="noopener" href="'+majorText(c.feeSourceUrl)+'">'+(c.id===33?'校方高考简章（参考）':c.id===96?'普高章程（未列金额）':c.feeSourceUrl==='https://www.ja.gov.cn/public/6597931/26556341.html'?'省级收费政策（参考）':'校方收费标准')+' ↗</a>'+([35,94].includes(c.id)?' · <a href="https://www.ja.gov.cn/public/6597931/26556341.html" target="_blank" rel="noopener">省级分类依据 ↗</a>':'')+(c.feeCampusUrl?' · <a href="'+majorText(c.feeCampusUrl)+'" target="_blank" rel="noopener">南陵校区 ↗</a>':'')+' · 核对日期 '+majorText(c.feeChecked)+'<br>'+majorText(c.feePolicyNote)+'</div>' : '';
+  return c.feeSourceUrl ? '<div class="note" id="fee-evidence"><a target="_blank" rel="noopener" href="'+majorText(c.feeSourceUrl)+'">'+(c.id===33?'校方高考简章（参考）':c.id===96?'分类考试章程（第 1、11、12 页）':c.feeSourceUrl==='https://www.ja.gov.cn/public/6597931/26556341.html'?'省级收费政策（参考）':'校方收费标准')+' ↗</a>'+([35,94].includes(c.id)?' · <a href="https://www.ja.gov.cn/public/6597931/26556341.html" target="_blank" rel="noopener">省级分类依据 ↗</a>':'')+(c.id===40?' · <a href="https://www.quanjiao.gov.cn/ztzl/msfwztylly/tzgg/392396622.html" target="_blank" rel="noopener">全椒县定向补助 ↗</a>':'')+(c.feeCampusUrl?' · <a href="'+majorText(c.feeCampusUrl)+'" target="_blank" rel="noopener">南陵校区 ↗</a>':'')+' · 核对日期 '+majorText(c.feeChecked)+'<br>'+majorText(c.feePolicyNote)+'</div>' : '';
 }
 function renderDuikouBenkePlanPanel(c) {
   const panel = document.getElementById('panel-plan');
@@ -3176,7 +3176,7 @@ function renderRecommend() {
 
 /* ============================================================
  * 14.5 校园环境页
- * 数据：js/campus-data.js 的 CAMPUS_DATA（91 所，官网/百科/阳光高考/在校生分享整理）
+ * 数据：js/campus-data.js 的 CAMPUS_DATA（92 所，官网/百科/阳光高考/在校生分享整理）
  * 展示：占地与校区、宿舍（几人间/床型）、位置周边（商圈/交通）、
  *       日常管理（晚自习/早自习/校园跑/晚训），页首有「仅供参考」声明。
  * ============================================================ */
@@ -3334,7 +3334,7 @@ function renderCampus() {
             <div class="campus-rule-row"><span class="rk">校园跑</span><span>${campusEsc(d.rules.campusRun)}</span></div>
             <div class="campus-rule-row"><span class="rk">晚训</span><span>${campusEsc(d.rules.eveningTraining)}</span></div>
           </div>
-          ${srcs ? `<div class="campus-src"><span class="src-note">原始资料出处：下面保留的是各网站/报刊的原名（如「考动力」「高校数据」等是第三方高考资讯站的站名），方便你自行核对。</span><br>来源：${srcs}</div>` : ''}
+          ${d.id === 96 ? `<div class="campus-src"><a href="https://www.lastc.edu.cn/upload/files/2026/3/311eb79f54b1aca7.pdf" target="_blank" rel="noopener">学校原文 · ${srcs} ↗</a></div>` : srcs ? `<div class="campus-src"><span class="src-note">原始资料出处：下面保留的是各网站/报刊的原名（如「考动力」「高校数据」等是第三方高考资讯站的站名），方便你自行核对。</span><br>来源：${srcs}</div>` : ''}
         </div>
       </div>`;
     }).join('');

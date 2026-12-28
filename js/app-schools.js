@@ -1338,7 +1338,7 @@ function renderSpecialPolicyPanel(c, kind) {
     </div>`;
 }
 function schoolFeeSource(c){
-  return c.feeSourceUrl ? '<div class="note" id="fee-evidence"><a target="_blank" rel="noopener" href="'+majorText(c.feeSourceUrl)+'">'+(c.id===33?'校方高考简章（参考）':c.id===96?'普高章程（未列金额）':c.feeSourceUrl==='https://www.ja.gov.cn/public/6597931/26556341.html'?'省级收费政策（参考）':'校方收费标准')+' ↗</a>'+([35,94].includes(c.id)?' · <a href="https://www.ja.gov.cn/public/6597931/26556341.html" target="_blank" rel="noopener">省级分类依据 ↗</a>':'')+(c.feeCampusUrl?' · <a href="'+majorText(c.feeCampusUrl)+'" target="_blank" rel="noopener">南陵校区 ↗</a>':'')+' · 核对日期 '+majorText(c.feeChecked)+'<br>'+majorText(c.feePolicyNote)+'</div>' : '';
+  return c.feeSourceUrl ? '<div class="note" id="fee-evidence"><a target="_blank" rel="noopener" href="'+majorText(c.feeSourceUrl)+'">'+(c.id===33?'校方高考简章（参考）':c.id===96?'分类考试章程（第 1、11、12 页）':c.feeSourceUrl==='https://www.ja.gov.cn/public/6597931/26556341.html'?'省级收费政策（参考）':'校方收费标准')+' ↗</a>'+([35,94].includes(c.id)?' · <a href="https://www.ja.gov.cn/public/6597931/26556341.html" target="_blank" rel="noopener">省级分类依据 ↗</a>':'')+(c.id===40?' · <a href="https://www.quanjiao.gov.cn/ztzl/msfwztylly/tzgg/392396622.html" target="_blank" rel="noopener">全椒县定向补助 ↗</a>':'')+(c.feeCampusUrl?' · <a href="'+majorText(c.feeCampusUrl)+'" target="_blank" rel="noopener">南陵校区 ↗</a>':'')+' · 核对日期 '+majorText(c.feeChecked)+'<br>'+majorText(c.feePolicyNote)+'</div>' : '';
 }
 function renderDuikouBenkePlanPanel(c) {
   const panel = document.getElementById('panel-plan');
