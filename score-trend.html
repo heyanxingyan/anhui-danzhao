@@ -6,8 +6,43 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>2026 各校各专业分数 - 安徽单招信息查询</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiIgZmlsbD0ibm9uZSI+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iOCIgZmlsbD0iIzIzNTRlZSIvPjxwYXRoIGQ9Ik0yIDI1IDEzIDUuNWEyLjEgMi4xIDAgMCAxIDMuNy4xbDMuNiA3LTQuMiAzLjgtMi4xLTQuM0w3IDI1WiIgZmlsbD0id2hpdGUiLz48cGF0aCBkPSJtMTEgMjUgMTEuNi0xMi41TDMwIDI1aC02bC0yLjctNS4xLTUgNS4xWiIgZmlsbD0iIzllZWVmZiIvPjxwYXRoIGQ9Ik0yNCAxLjhjLjggMy4yIDEuNiA0IDQuOCA0LjgtMy4yLjgtNCAxLjYtNC44IDQuOC0uOC0zLjItMS42LTQtNC44LTQuOEMyMi40IDUuOCAyMy4yIDUgMjQgMS44WiIgZmlsbD0id2hpdGUiLz48L3N2Zz4=">
-  <link rel="stylesheet" href="css/style.css?v=20261228d">
-  <script src="js/init.js?v=20261228d" defer></script>
+  <link rel="stylesheet" href="css/style.css?v=20261228e">
+  <script src="js/init.js?v=20261228e" defer></script>
+<style>
+.yr{--ink:#142a49;--label:#465e7d;--line:#dce6f3;--surface:#fff;--tint:#eef5ff;--action:#115ac0;color:var(--ink);background:var(--surface);margin:12px auto;border:1px solid var(--line);border-radius:19px;width:calc(100% - 24px);max-width:880px;font-size:14px;line-height:1.55;scroll-margin-top:62px;font-variant-numeric:tabular-nums}
+.yr summary{display:flex;align-items:center;justify-content:space-between;list-style:none;cursor:pointer;padding:13px 16px}
+.yr summary::-webkit-details-marker{display:none}
+.yr summary b{font-size:17px}
+.yr small,.yr label{display:block;font-size:13px;color:var(--label)}
+.yr summary svg{color:var(--action)}
+.yr[open] summary svg{transform:rotate(180deg)}
+.yr [hidden]{display:none!important}
+.yr-main{padding:14px;border-top:1px solid var(--line)}
+.yr select,.yr input,.yr button{border-radius:12px;background:var(--tint);font:inherit;font-size:16px;color:var(--ink);border:1px solid var(--line);width:100%;padding:9px 10px;min-height:44px}
+.yr button{cursor:pointer;color:var(--action);font-weight:550}
+.yr select{margin:6px 0 10px}
+.yr input{margin-top:10px;background:var(--surface)}
+.yr input::placeholder{color:var(--label)}
+.yr p{margin:10px 0;color:var(--label);font-size:13px}
+#yr-track{display:flex;gap:8px}
+.yr button[aria-pressed=true]{background:#145ed3;color:#fff;border-color:transparent}
+.yr button:disabled{opacity:.53;cursor:default}
+#yr-sources>div{display:flex;align-items:center;gap:6px;justify-content:space-between;border-top:1px solid var(--line);font-size:13px}
+#yr-sources a{color:var(--action);padding:10px 0}
+#yr-count{margin:10px 0;font-size:13px;font-weight:600}
+.yr-item{border-top:1px solid var(--line);padding:14px 0}
+.yr-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.yr-head b{font-size:15px;overflow-wrap:anywhere}
+.yr-head small{flex:none}
+.yr-values{display:grid;grid-template-columns:repeat(3,1fr);margin:10px 0 0;padding:10px 0;text-align:center;background:var(--tint);border-radius:13px}
+.yr-values strong{display:block;font-size:clamp(16px,4.5vw,21px);line-height:1.35}
+.yr-values div+div{border-left:1px solid var(--line)}
+.yr-diff strong{color:var(--action)}
+.yr-early{font-size:12px;margin-top:6px;color:var(--label)}
+@media(min-width:800px){#yr-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}#yr-sources{display:flex;gap:18px}#yr-sources>div{flex:1}.yr-main{padding:20px}}
+@media(prefers-color-scheme:dark){.yr{--ink:#edf5ff;--label:#b3c7de;--line:#30445e;--surface:#142239;--tint:#1e3350;--action:#9ac7ff;color-scheme:dark}}
+.yr .yr-evidence summary{display:list-item;color:var(--action);padding:8px 0;list-style:revert;font-weight:550}.yr .yr-evidence summary::marker{font-size:12px}.yr .yr-evidence{border-block:1px solid var(--line)}
+</style>
 </head>
 <body data-page="score-trend">
   <div class="page">
@@ -15,6 +50,44 @@
       <button class="back-btn" onclick="typeof backOrHome==='function'?backOrHome():location.href='index.html'">‹</button>
       <div class="title">2026 各校各专业分数</div>
     </div>
+
+    <details id="history" class="yr">
+      <summary><span><b>历年分数对照</b><small>2024–2026 · 3 所院校 · 按考生类别查</small></span><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="yr-main">
+        <div id="yr-loading" role="status">正在读取历年分数…</div>
+        <div id="yr-view" hidden>
+          <label for="yr-school">选择院校</label>
+          <select id="yr-school"></select>
+          <div id="yr-track" role="group" aria-label="考生类别"><button type="button">普高</button><button type="button">中职</button></div>
+          <input id="yr-kw" type="search" placeholder="在本校分数表中查专业" aria-label="查找专业">
+          <p id="yr-notes"></p>
+          <p id="yr-rule"></p>
+          <details class="yr-evidence"><summary>查看分数原表和招生章程</summary><div id="yr-sources"></div></details>
+          <div id="yr-count" role="status"></div>
+          <div id="yr-results"></div>
+          <button id="yr-more" type="button">展开更多</button>
+          <p>分差只描述历史变化。试题难度和招生计划会变，请勿将分差用作下一年录取预测。</p>
+        </div>
+      </div>
+    </details>
+    <script>
+    (()=>{
+      const panel=document.getElementById('history'),status=document.getElementById('yr-loading');
+      const version=new URL(document.querySelector('script[src*="js/init.js"]').src).searchParams.get('v');
+      let pending=false;
+      function loadHistory(){
+        if(!panel.open||pending)return;
+        pending=true;status.textContent='正在读取历年分数…';
+        const s=document.createElement('script');s.src='js/score-history.js?v='+encodeURIComponent(version);
+        s.onerror=()=>{pending=false;s.remove();status.textContent='历年数据暂时无法读取。';const retry=document.createElement('button');retry.type='button';retry.textContent='重新加载';retry.onclick=loadHistory;status.append(retry)};
+        document.head.append(s);
+      }
+      panel.addEventListener('toggle',loadHistory);
+      function jump(){if(location.hash==='#history'){panel.open=true;loadHistory()}}
+      addEventListener('hashchange',jump);jump();
+    })();
+    </script>
+
 
     <div id="score2026-body"><div class="query-wait" role="status">正在加载录取分数…</div></div>
     <a class="sc-archive" href="2026_anhui_danzhao_scores.html">
@@ -27,8 +100,8 @@
     <div class="tabbar"></div>
   </div>
 
-  <script src="js/data-score2026.js?v=20261228d" defer></script>
-  <script src="js/app.js?v=20261228d" defer></script>
+  <script src="js/data-score2026.js?v=20261228e" defer></script>
+  <script src="js/app.js?v=20261228e" defer></script>
   <script>
     (() => {
       const params=new URLSearchParams(location.search);
