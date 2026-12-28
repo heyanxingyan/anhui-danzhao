@@ -79,7 +79,7 @@
       return `<article class="wish" tabindex="-1" id="wish-${i}" data-i="${i}"><small>意向 ${i+1}　${pair?.c.isDuikouBenke?'对口本科':'分类考试'}</small>
       <h3>${pair?`<a href="college-detail.html?id=${w.id}">${x(pair.c.name)} ›</a>`:'计划有变，请重新确认'}</h3>
       <b>${x(w.name)}</b>　${pair?annualFee(pair.m):''}
-      <p>院校面试提示　${x(pair?.c.interview?.content||"请核对当年章程")}</p>${pair&&majorNotice(pair.m)?`<p class="offer-warn">${x(pair.m.note)}</p>`:''}
+      <div class="wish-check" aria-live="polite">${PlanReview.checkForWish(pair,w)}</div>
       ${PlanReview.selector(pair,w,i)}
       <div class="exam-dates">${['from','to'].map((k,n)=>`<label>${n?'结束':'开始'}时间<input type="datetime-local" data-time="${k}" value="${x(w[k])}"></label>`).join('')}</div>
       <p role="status" class="clash">${alerts[i]||''}</p>
@@ -94,6 +94,7 @@
         if(input.value)n.path=input.value;else delete n.path;
         if(!store(next)){dashboard();return}
         rows[pos]=n;
+        input.closest("article").querySelector(".wish-check").innerHTML=PlanReview.checkForWish(find(n),n);
         document.getElementById("plan-review").innerHTML=PlanReview.panel(rows,find);
       }else if(input.dataset.time){
         const i=+input.closest('article').dataset.i;

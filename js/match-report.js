@@ -29,8 +29,8 @@
     return {row,kind};
   }
   function render(){
-    const {host,groups,terms,s,esc,track:label,annualFee,waivedTuition,schoolLabel,majorLink,reason,
-      specialBreakdown,wishButton,budgetTuition,examHintsFor,favs,url}=ctx;
+    const {host,groups,terms,s,esc,track:label,annualFee,waivedTuition,schoolLabel,majorLink,reason,admissionCheck,
+      specialBreakdown,wishButton,budgetTuition,favs,url}=ctx;
     const history=window.AnhuiScoreHistory;
     const pool=groups.flatMap(g=>g.schools);
     const candidates=new Map(pool.map(t=>[String(t.c.id),t.c.name]));
@@ -91,29 +91,46 @@
       '<div class="mr-tools">'+tools+'</div>'+
       (school?'<p class="mr-help">综合分仅在本页使用，换校或换通道会清空。分享、下载和打印均隐藏个人分数与分差。</p><p role="status" id="mr-error"></p>':channels[track]&&options.length?'<p class="mr-help">仅列出有同通道可对照数据的学校。</p>':'')+source+
       '<div class="mr-order">'+Object.entries(modes).map(([v,t])=>'<button type="button" data-order="'+v+'" aria-pressed="'+(sort===v)+'">'+t+'</button>').join('')+'</div>'+
-      '<div class="mr-meta"><b>'+shown+'</b><p>'+note+'</p><details><summary>排序依据与数据范围</summary><p>'+rule+'计划数及历史分差不能预测录取结果。学费含政策参考值，设置上限后排除待核项。安庆职业、芜湖职业、滁州城市分类考试按专业筛选面试，其余按院校汇总。2027 年以当年章程为准。</p></details></div>';
+      '<div class="mr-meta"><b>'+shown+'</b><p>'+note+'</p><details><summary>排序依据与数据范围</summary><p>'+rule+'计划数及历史分差不能预测录取结果。学费含政策参考值，设置上限后排除待核项。面试按已有的通道和专业规则筛选，仅有院校汇总时需核对具体考试类别。2027 年以当年章程为准。</p></details></div>';
     const title='安徽单招信息查询 · 选校报告';
     const text=[title,'2026 年历史参考 · '+conditions,shown,note,'计划数及历史分差不能预测录取结果，2027 年以当年章程为准。',scope];
     if(school)for(const [y,a,b] of school.sources)if(y>=2025)text.push(y+' 分数与规则 '+a+' '+b);
     if(!rows.length)html+='<p>这类专项没有匹配计划，请切换类别或修改偏好。</p>';
+    const checks=picks.map(({c,m})=>admissionCheck(c,m,track,path));
+    const flagsToRead=checks.flatMap((review,i)=>review.label?[i]:[]);
+    if(flagsToRead.length){
+      html+='<details class="mr-guide"><summary>报考前核对 <b>当前 '+picks.length+' 条中有 '+flagsToRead.length+' 条提醒</b></summary>'+
+        '<p>点选可查看对应专业。未列出提醒的专业也要核对当年章程。</p>'+
+        flagsToRead.map(i=>'<button type="button" data-check-target="'+i+'"><span>'+schoolLabel(picks[i].c.id)+' · '+esc(picks[i].m.name)+'</span><small>'+esc(checks[i].label)+' ›</small></button>').join('')+'</details>';
+      text.push('报考前核对 · 当前 '+picks.length+' 条中有 '+flagsToRead.length+' 条提醒，未列出事项也请核对当年章程。');
+    }
+    function checkBlock(review){
+      const {exam,extra,label,facts,subjects}=review;
+      return '<section class="mr-notice'+(label?' has-check':'')+'">'+
+        (label?'<b>'+esc(label)+'</b>':'')+
+        '<div class="mr-exam">'+esc(exam)+'</div>'+
+        (extra?'<div>'+esc(extra)+'</div>':'')+
+        facts.map(f=>'<div>'+esc(f)+'</div>').join('')+
+        (subjects?'<div class="mr-subjects">'+esc(subjects)+'</div>':'')+'</section>';
+    }
     for(const [i,{c,m,count,n,line,gap,star,fav}] of picks.entries()){
       const price=waivedTuition(m)?annualFee(m)+'（限条件）':m.fee>0?'参考学费 '+m.fee+' 元/年':'学费待核';
       const stats=(key?.[0]||label||'专业合计')+' '+n+' 人 · '+price;
-      const hint=[examHintsFor(m,track),c.id===19&&m.note?.includes('需单独参加专业面试')?'需单独参加专业面试，合格方可录取':'',track==='bk'?m.examSubjects:''].filter(Boolean).join(' · ');
+      const check=checks[i];
       const flags=[star?'收藏专业':'',fav?'收藏院校':''].filter(Boolean).join(' · ');
-      const why=reason(s,c,m,count).replace('专项有 '+count+' 个计划名额','专项合计 '+count+' 个计划名额');
+      const why=reason(s,c,m,count,path).replace('专项有 '+count+' 个计划名额','专项合计 '+count+' 个计划名额');
       const ref=line?line.kind+' · '+line.row.phase+'　2026 年 '+line.row['26']+' 分'+(Number.isFinite(line.row['25'])?' / 2025 年 '+line.row['25']+' 分':' / 2025 年待核'):school?'无对应的同口径分数，仅列计划':'';
       const delta=gap===null?'':gap===0?'与 2026 年参考线持平':(gap>0?'高于':'低于')+' 2026 年参考线 '+Math.abs(gap)+' 分';
       const plan=link(m.planSource,'招生计划');
-      html+='<article class="mr-card"><div class="mr-loc"><span>'+String(i+1).padStart(2,'0')+'　'+esc(c.city)+' · '+esc(c.nature)+'</span>'+esc(flags)+'</div>'+
+      html+='<article class="mr-card" tabindex="-1"><div class="mr-loc"><span>'+String(i+1).padStart(2,'0')+'　'+esc(c.city)+' · '+esc(c.nature)+'</span>'+esc(flags)+'</div>'+
         '<a class="mr-name" href="college-detail.html?id='+c.id+'">'+schoolLabel(c.id)+' ›</a>'+
         '<a class="mr-major" href="'+majorLink({name:m.name,code:m.code||''})+'">'+esc(m.name)+' ›</a>'+
         '<div class="mr-count">'+esc(stats)+'</div>'+
-        (track==='zx'?specialBreakdown(m):'')+(hint?'<p>'+esc(hint)+'</p>':'')+
+        (track==='zx'?specialBreakdown(m):'')+checkBlock(check)+
         (ref?'<div class="mr-ref">'+esc(ref)+(delta?'<strong>'+esc(delta)+'</strong>':'')+'</div>':'')+
         why+(plan?'<p>'+plan+'</p>':'')+wishButton(c,m,path||track)+'</article>';
       const plain=document.createElement('div');plain.innerHTML=why;
-      text.push('',(i+1)+'. '+c.name+' · '+m.name,stats,plain.firstChild.textContent,hint,ref,...Array.from(plain.querySelectorAll('a'),a=>a.textContent+' '+a.href));
+      text.push('',(i+1)+'. '+c.name+' · '+m.name,stats,plain.firstChild.textContent,check.label?'需核对 · '+check.label:'',check.summary,ref,...Array.from(plain.querySelectorAll('a'),a=>a.textContent+' '+a.href));
       if(plan)text.push('招生计划 '+m.planSource);
     }
     html+=(picks.length<ordered.length?'<button id="mr-more" type="button">再看 '+Math.min(6,ordered.length-picks.length)+' 条</button>':'')+
@@ -122,6 +139,10 @@
     host.innerHTML=html;
     const q=v=>host.querySelector('#mr-'+v);
     const bind=(v,event,fn)=>q(v)?.addEventListener(event,fn);
+    host.querySelectorAll('[data-check-target]').forEach(btn=>btn.onclick=()=>{
+      const card=host.querySelectorAll('.mr-card')[Number(btn.dataset.checkTarget)];
+      card?.focus({preventScroll:true});card?.scrollIntoView({block:'start',behavior:'instant'});
+    });
     const refresh=()=>{limit=6;render()};
     bind('history','click',async()=>{
       busy=true;error=false;render();
@@ -163,7 +184,7 @@
     });
   }
   // Compute each alternative independently. Never relax the selected track or exam requirements.
-  function alternatives({host,s,terms,esc,opts,majorGroups,annualFee,budgetTuition,waivedTuition,schoolLabel,track,apply}){
+  function alternatives({host,s,terms,esc,opts,admissionCheck,majorGroups,annualFee,budgetTuition,waivedTuition,schoolLabel,track,apply}){
     const choices=[];
     const offer=(field,filter,value,title,action)=>{
       const next={...opts,[filter]:value};
@@ -195,8 +216,9 @@
       '<p>'+(choices.length?'每项都按当前偏好单独试算。报考通道和面试条件保持不变，展开预览不会更改偏好。':'仅调整城市、学费、办学性质或关键词，暂时找不到可推荐的组合。可以检查专业全名、代码或其他条件。')+'</p></div>'+
       choices.map(({field,title,action,schools})=>{
         const list=schools.slice(0,3).map(({c,m,count})=>{
+          const review=admissionCheck(c,m,s.track);
           const tag=(track||'专业合计')+' '+count+' 人 · '+annualFee(m)+(waivedTuition(m)?'（限条件）':'');
-          return '<li><a href="college-detail.html?id='+c.id+'">'+schoolLabel(c.id)+' ›</a><span>'+esc(c.city+' · '+c.nature+' · '+m.name)+'</span><span>'+esc(tag)+'</span></li>';
+          return '<li><a href="college-detail.html?id='+c.id+'">'+schoolLabel(c.id)+' ›</a><span>'+esc(c.city+' · '+c.nature+' · '+m.name)+'</span><span>'+esc(tag)+'</span><span class="mr-trial-note">'+esc(review.exam+(review.label?' · 核对'+review.label:''))+'</span></li>';
         }).join('');
         return '<details class="mr-choice"><summary><span>'+esc(title)+'</span><b>'+schools.length+' 条匹配</b></summary>'+
           '<ul>'+list+'</ul><p>'+(schools.length>3?'仅展示前 3 条。':'')+'每条记录展示一个专业。学费含政策参考值，具体条件请查学校章程。</p>'+

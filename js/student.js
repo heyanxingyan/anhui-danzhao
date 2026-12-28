@@ -250,10 +250,11 @@
           return '<p>'+schoolLabel(w.id)+' · '+esc(w.name)+'<br>'+(waivedTuition(m)?'符合免学费条件时约 '+fixed.toLocaleString('zh-CN')+' 元':Number.isFinite(m?.fee)&&m.fee>0?'计入参考学费后约 '+(fixed+m.fee).toLocaleString('zh-CN')+' 元':'学费待核，暂不估算合计')+'</p>'
         }).join('')
     }
-    function reason(s,c,m,count){
+    const admissionCheck=PlanReview.admissionCheck;
+    function reason(s,c,m,count,path=''){
       const why=[];
       if(s.track)why.push(tracks[s.track]+'有 '+count+' 个计划名额');
-      if(s.city)why.push('位于'+c.city);
+      if(s.city)why.push('院校所在市为'+c.city);
       if(s.nature)why.push(c.nature+'院校');
       if(s.interest){
         const kw=s.interest.trim().toLowerCase();
@@ -261,7 +262,7 @@
         if(field)why.push(field[1]+'匹配“'+s.interest+'”');
       }
       if(s.budget)why.push('参考学费在 '+s.budget+' 元以内');
-      if(s.preferredExam)why.push(typeof m.interview2026==='boolean'?majorExam(c,m,s.track):(c.interview?.form||'请核对面试要求'));
+      if(s.preferredExam&&!why.length)why.push(admissionCheck(c,m,s.track,path).exam);
       const urls=[c.interview?.source,c.id===21&&c.interview?.extra].filter(u=>u&&/^https:\/\//.test(u));
       const links=urls.map((u,i)=>'<a target="_blank" rel="noopener noreferrer" href="'+esc(u)+'">'+(urls.length>1?(i?'原商贸':'原机电'):'')+'2026 年章程 ↗</a>').join('　');
       return '<p><b>匹配理由</b>　'+esc(why.join('，'))+'。</p><p>'+links+'</p>';
@@ -313,20 +314,20 @@
       if(files?.ready&&window.MatchReport&&!failed&&!pending){
         if(!groups.length&&panel.open){
           panel.classList.add('has-report');
-          window.MatchReport.alternatives({host,s,terms,opts,esc,majorGroups,annualFee,budgetTuition,waivedTuition,schoolLabel,track,apply:(field,value,title)=>edit(field,value,s,title)});
+          window.MatchReport.alternatives({host,s,terms,opts,esc,admissionCheck,majorGroups,annualFee,budgetTuition,waivedTuition,schoolLabel,track,apply:(field,value,title)=>edit(field,value,s,title)});
           return;
         }
       }
       if(groups.length&&files?.ready&&window.MatchReport&&!failed&&!pending){
         panel.classList.add('has-report');
-        window.MatchReport.show({host,s,track,terms,groups,reason,esc,schoolLabel,majorLink,specialBreakdown,wishButton,annualFee,waivedTuition,budgetTuition,examHintsFor,asset:files.asset,favs:list('favs'),url});
+        window.MatchReport.show({host,s,track,terms,groups,reason,admissionCheck,esc,schoolLabel,majorLink,specialBreakdown,wishButton,annualFee,waivedTuition,budgetTuition,asset:files.asset,favs:list('favs'),url});
         return;
       }
       const records=groups.flatMap(g=>g.schools).sort((a,b)=>Number(b.m.name===s.interest)-Number(a.m.name===s.interest)||b.count-a.count||budgetTuition(a.m)-budgetTuition(b.m)||a.c.id-b.c.id);
       const seen=new Set(),picks=records.filter(({c})=>!seen.has(c.id)&&seen.add(c.id)).slice(0,6);
       host.innerHTML='<p>'+esc(terms.join(' · '))+'</p>'+
         (groups.length?'<b>'+groups.length+' 个专业 · '+seen.size+' 条院校记录</b>':'<p>没有匹配项，请放宽条件或换个关键词。不会自动放宽你的要求。</p>')+
-        picks.map(({m,c,count})=>'<article><a href="college-detail.html?id='+c.id+'">'+schoolLabel(c.id)+' ›</a><p>'+esc(c.city)+' · '+esc(c.nature)+' · '+(c.isDuikouBenke?'对口本科':'分类考试')+'</p><a href="'+majorLink({name:m.name,code:m.code||''})+'">'+esc(m.name)+' ›</a><p>'+(track||'该专业合计')+' '+count+' 人 · '+(waivedTuition(m)?annualFee(m)+'（限条件）':m.fee>0?'参考学费 '+m.fee+' 元/年':'学费待核')+'</p>'+(s.track==='zx'?specialBreakdown(m):'')+reason(s,c,m,count)+wishButton(c,m,s.track)+'</article>').join('')+
+        picks.map(({m,c,count})=>'<article><a href="college-detail.html?id='+c.id+'">'+schoolLabel(c.id)+' ›</a><p>'+esc(c.city)+' · '+esc(c.nature)+' · '+(c.isDuikouBenke?'对口本科':'分类考试')+'</p><a href="'+majorLink({name:m.name,code:m.code||''})+'">'+esc(m.name)+' ›</a><p>'+(track||'该专业合计')+' '+count+' 人 · '+(waivedTuition(m)?annualFee(m)+'（限条件）':m.fee>0?'参考学费 '+m.fee+' 元/年':'学费待核')+'</p>'+(s.track==='zx'?specialBreakdown(m):'')+'<p>'+esc(admissionCheck(c,m,s.track).summary).replaceAll('\n','<br>')+'</p>'+reason(s,c,m,count)+wishButton(c,m,s.track)+'</article>').join('')+
         '<a href="'+esc(url)+'">查看全部匹配与报考限制 ›</a>';
       if(failed){const btn=document.createElement('button');btn.type='button';btn.textContent='高级报告加载失败，重试';btn.onclick=()=>{btn.remove();files.retry();enableReport()};host.prepend(btn)}
       else enableReport();

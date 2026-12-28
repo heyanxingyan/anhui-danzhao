@@ -2,7 +2,7 @@
 (()=>{
 if(document.getElementById('report-styles'))return;
 const style=document.createElement('style');style.id='report-styles';
-style.textContent="/* Loaded only when the report has results. */\n#suggested>*{min-width:0}\n#suggested .mr-summary{position:relative;isolation:isolate;overflow:hidden;padding:18px 20px;border-radius:18px;color:#fff;background:radial-gradient(ellipse at 90% 0,#3778dd,transparent 64%),#103a80}\n.mr-summary::after{content:\"\";position:absolute;z-index:-1;width:220px;height:220px;right:-100px;top:12%;border-radius:50%;border:1px solid #ffffff36;box-shadow:0 0 0 22px #ffffff0d,0 0 0 48px #ffffff0a,0 0 0 82px #ffffff08}\n.mr-kicker{font-size:12px;letter-spacing:.06em;color:#d8ebff}\n.mr-summary h3{font-size:clamp(23px,4vw,32px);line-height:1.3;margin:6px 0 8px;color:inherit;font-weight:650}\nbody[data-page=favorites] #student-space #suggested .mr-summary a:not(.tabbar-item){display:inline-block;color:#fff!important;font-size:13px;padding:10px 0 4px}\n.mr-tools,.mr-actions{display:flex;align-items:flex-end;flex-wrap:wrap;gap:10px;margin:15px 0 8px}\n.mr-tools:empty,#mr-error:empty{display:none}\n#mr-error{color:var(--danger)}\n.mr-tools label{min-width:0;flex:1 1 220px;font-size:13px;font-weight:600}\n#suggested .mr-tools :is(select,input){width:100%;display:block;margin-top:5px;font-size:16px}\n.mr-tools button,.mr-actions button{flex:1 0 auto}\n#suggested :is(.mr-help,.mr-meta p,.mr-policy p){font-size:13px;margin:4px 0}\n#suggested .mr-meta summary{min-height:40px;font-size:13px;color:var(--accent)}\n#suggested .mr-meta details:not([open]) summary:after{transform:rotate(45deg)}\n.mr-policy{font-size:13px;padding:12px 14px;background:var(--wash);border-radius:14px;line-height:2}\n.mr-order{display:flex;gap:3px;border-radius:14px;padding:4px;background:var(--bg);margin:14px 0}\n#suggested .mr-order button{flex:1;padding:6px 2px;border:0;min-height:39px;font-size:13px}\n#suggested .mr-order button[aria-pressed=true]{background:var(--surface,#fff);box-shadow:0 2px 7px #021c5014;color:var(--accent)}\n#suggested article.mr-card{display:flex;flex-direction:column;align-items:flex-start;border:1px solid var(--border);border-radius:17px;padding:16px;margin:5px 0 10px}\n.mr-card>*{max-width:100%}\n.mr-loc{display:flex;width:100%;justify-content:space-between;gap:8px;color:var(--accent);font-size:12px;font-weight:600}\n.mr-loc span{color:var(--text-secondary)}\n#suggested article .mr-name{font-size:17px;margin:7px 0 1px}\nbody[data-page=favorites] #student-space #suggested .mr-name:not(.tabbar-item){color:var(--text)!important}\n#suggested article .mr-major{font-size:14px;margin:3px 0}\n.mr-count{font-size:14px;margin:6px 0;font-weight:620}\n#suggested article p,#suggested article p a{font-size:13px}\n.mr-ref{font-size:13px;background:var(--wash);border-radius:12px;padding:10px;margin:4px 0 10px;font-variant-numeric:tabular-nums}\n.mr-ref strong{display:block;color:var(--accent);margin-top:5px}\n#suggested article button{width:100%;margin-top:auto}\n#mr-more{width:100%;margin:6px 0}\n@media print{\n  #suggested :is(.mr-tools,.mr-actions,.mr-order,.mr-help,.mr-summary a,.mr-meta details,.mr-ref strong,#mr-error){display:none}\n  #suggested .mr-summary{color:#000;background:none;padding:0}\n  #suggested .mr-summary::after{display:none}\n  #suggested :is(.mr-kicker,.mr-ref strong){color:#000}\n}\r\n\n#matches.has-report>p:nth-of-type(-n+2){display:none}\n\n#suggested .mr-adjust{margin:18px 0 4px}\n#suggested .mr-adjust h4{font-size:17px;line-height:1.5;margin:0;font-weight:650;color:var(--text)}\n#suggested .mr-choice{border:1px solid var(--border);border-radius:16px;margin:6px 0;padding:0;overflow:hidden}\n#suggested .mr-choice summary{padding:11px 13px;gap:8px;font-size:14px;min-height:60px;line-height:1.45;list-style:none}\n#suggested .mr-choice summary span{flex:1;text-wrap:balance}\n#suggested .mr-choice:not([open]) summary:after{transform:rotate(45deg);margin-top:-4px}\n#suggested .mr-choice summary:after{flex:none;margin-left:2px}\n#suggested .mr-choice b{color:var(--accent);background:var(--wash);font-size:12px;font-weight:600;line-height:1.5;border-radius:8px;padding:5px 7px}\n#suggested .mr-choice[open] summary{background:var(--wash)}\n#suggested .mr-choice ul{list-style:none;margin:0;padding:0 14px}\n.mr-choice li{padding:11px 0}\n.mr-choice li+li{border-top:1px solid var(--border)}\n.mr-choice li span{display:block;font-size:13px;line-height:1.5;margin-top:4px}\n.mr-choice li span:last-child{color:var(--text-secondary)}\n#suggested .mr-choice p{margin:3px 14px 13px;font-size:12px}\n#suggested .mr-choice button{color:white;background:#175fcf;width:calc(100% - 28px);margin:0 14px 14px;border:none}\n#suggested .mr-return{padding:12px 0;display:block}\n#mr-undo{display:flex;gap:8px;align-items:center;color:var(--text);background:var(--wash);border-radius:14px;margin:10px 0;padding:6px 8px 6px 14px}\n#mr-undo button{flex:none;background:var(--surface,#fff);color:var(--accent)}\n@media print{#matches #mr-undo{display:none}}\n";
+style.textContent="/* Loaded only when the report has results. */\n#suggested>*{min-width:0}\n#suggested .mr-summary{position:relative;isolation:isolate;overflow:hidden;padding:18px 20px;border-radius:18px;color:#fff;background:radial-gradient(ellipse at 90% 0,#3778dd,transparent 64%),#103a80}\n.mr-summary::after{content:\"\";position:absolute;z-index:-1;width:220px;height:220px;right:-100px;top:12%;border-radius:50%;border:1px solid #ffffff36;box-shadow:0 0 0 22px #ffffff0d,0 0 0 48px #ffffff0a,0 0 0 82px #ffffff08}\n.mr-kicker{font-size:12px;letter-spacing:.06em;color:#d8ebff}\n.mr-summary h3{font-size:clamp(23px,4vw,32px);line-height:1.3;margin:6px 0 8px;color:inherit;font-weight:650}\nbody[data-page=favorites] #student-space #suggested .mr-summary a:not(.tabbar-item){display:inline-block;color:#fff!important;font-size:13px;padding:10px 0 4px}\n.mr-tools,.mr-actions{display:flex;align-items:flex-end;flex-wrap:wrap;gap:10px;margin:15px 0 8px}\n.mr-tools:empty,#mr-error:empty{display:none}\n#mr-error{color:var(--danger)}\n.mr-tools label{min-width:0;flex:1 1 220px;font-size:13px;font-weight:600}\n#suggested .mr-tools :is(select,input){width:100%;display:block;margin-top:5px;font-size:16px}\n.mr-tools button,.mr-actions button{flex:1 0 auto}\n#suggested :is(.mr-help,.mr-meta p,.mr-policy p){font-size:13px;margin:4px 0}\n#suggested .mr-meta summary{min-height:40px;font-size:13px;color:var(--accent)}\n#suggested .mr-meta details:not([open]) summary:after{transform:rotate(45deg)}\n.mr-policy{font-size:13px;padding:12px 14px;background:var(--wash);border-radius:14px;line-height:2}\n.mr-order{display:flex;gap:3px;border-radius:14px;padding:4px;background:var(--bg);margin:14px 0}\n#suggested .mr-order button{flex:1;padding:6px 2px;border:0;min-height:39px;font-size:13px}\n#suggested .mr-order button[aria-pressed=true]{background:var(--surface,#fff);box-shadow:0 2px 7px #021c5014;color:var(--accent)}\n#suggested article.mr-card{display:flex;flex-direction:column;align-items:flex-start;border:1px solid var(--border);border-radius:17px;padding:16px;margin:5px 0 10px}\n.mr-card>*{max-width:100%}\n.mr-loc{display:flex;width:100%;justify-content:space-between;gap:8px;color:var(--accent);font-size:12px;font-weight:600}\n.mr-loc span{color:var(--text-secondary)}\n#suggested article .mr-name{font-size:17px;margin:7px 0 1px}\nbody[data-page=favorites] #student-space #suggested .mr-name:not(.tabbar-item){color:var(--text)!important}\n#suggested article .mr-major{font-size:14px;margin:3px 0}\n.mr-count{font-size:14px;margin:6px 0;font-weight:620}\n#suggested article p,#suggested article p a{font-size:13px}\n.mr-ref{font-size:13px;background:var(--wash);border-radius:12px;padding:10px;margin:4px 0 10px;font-variant-numeric:tabular-nums}\n.mr-ref strong{display:block;color:var(--accent);margin-top:5px}\n#suggested article button{width:100%;margin-top:auto}\n#mr-more{width:100%;margin:6px 0}\n@media print{\n  #suggested :is(.mr-tools,.mr-actions,.mr-order,.mr-help,.mr-summary a,.mr-meta details,.mr-ref strong,#mr-error){display:none}\n  #suggested .mr-summary{color:#000;background:none;padding:0}\n  #suggested .mr-summary::after{display:none}\n  #suggested :is(.mr-kicker,.mr-ref strong){color:#000}\n}\r\n\n#matches.has-report>p:nth-of-type(-n+2){display:none}\n\n#suggested .mr-adjust{margin:18px 0 4px}\n#suggested .mr-adjust h4{font-size:17px;line-height:1.5;margin:0;font-weight:650;color:var(--text)}\n#suggested .mr-choice{border:1px solid var(--border);border-radius:16px;margin:6px 0;padding:0;overflow:hidden}\n#suggested .mr-choice summary{padding:11px 13px;gap:8px;font-size:14px;min-height:60px;line-height:1.45;list-style:none}\n#suggested .mr-choice summary span{flex:1;text-wrap:balance}\n#suggested .mr-choice:not([open]) summary:after{transform:rotate(45deg);margin-top:-4px}\n#suggested .mr-choice summary:after{flex:none;margin-left:2px}\n#suggested .mr-choice b{color:var(--accent);background:var(--wash);font-size:12px;font-weight:600;line-height:1.5;border-radius:8px;padding:5px 7px}\n#suggested .mr-choice[open] summary{background:var(--wash)}\n#suggested .mr-choice ul{list-style:none;margin:0;padding:0 14px}\n.mr-choice li{padding:11px 0}\n.mr-choice li+li{border-top:1px solid var(--border)}\n.mr-choice li span{display:block;font-size:13px;line-height:1.5;margin-top:4px}\n.mr-choice li span:last-child{color:var(--text-secondary)}\n#suggested .mr-choice p{margin:3px 14px 13px;font-size:12px}\n#suggested .mr-choice button{color:white;background:#175fcf;width:calc(100% - 28px);margin:0 14px 14px;border:none}\n#suggested .mr-return{padding:12px 0;display:block}\n#mr-undo{display:flex;gap:8px;align-items:center;color:var(--text);background:var(--wash);border-radius:14px;margin:10px 0;padding:6px 8px 6px 14px}\n#mr-undo button{flex:none;background:var(--surface,#fff);color:var(--accent)}\n@media print{#matches #mr-undo{display:none}}\n\n.mr-guide{margin:6px 0 10px;border:1px solid var(--border);border-radius:16px;background:var(--surface,#fff);overflow:hidden}\n#suggested .mr-guide{padding:0}\n#suggested .mr-guide summary{padding:12px 14px;gap:7px;font-size:14px;min-height:48px}\n#suggested .mr-guide:not([open]) summary:after{transform:rotate(45deg);margin-top:-3px}\n#suggested .mr-guide summary b{font-size:12px;color:var(--accent);font-weight:600}\n#suggested .mr-guide p{padding:0 14px;font-size:13px;margin:0 0 8px}\n#suggested .mr-guide button{display:block;width:100%;text-align:left;white-space:normal;border:0;border-top:1px solid var(--border);border-radius:0;padding:12px 14px;background:transparent;overflow-wrap:anywhere}\n#suggested .mr-guide button small{display:block;margin-top:4px;color:var(--accent);font-size:13px}\n#suggested .mr-guide button:active{background:var(--wash)}\n#suggested article.mr-card{scroll-margin-top:84px}\n#suggested article.mr-card:focus{outline:2px solid var(--accent);outline-offset:1px}\n#suggested .mr-notice{width:100%;font-size:13px;line-height:1.65;color:var(--text-secondary);margin:3px 0 10px}\n#suggested .mr-notice.has-check{background:var(--wash);color:var(--text);border-radius:12px;padding:11px 13px}\n#suggested .mr-notice b{display:block;color:var(--accent);font-weight:650;margin-bottom:4px}\n.mr-notice div+div{margin-top:4px}\n.mr-notice.has-check .mr-subjects{border-top:1px solid var(--border);padding-top:7px;margin-top:7px}\n#suggested .mr-trial-note{color:var(--accent);font-size:12px}\n@media print{#suggested .mr-guide{display:none}#suggested .mr-notice.has-check{color:#000;background:none;border:1px solid #bbb}}\n";
 document.head.append(style);
 })();
 /* Local report. Temporary score and sort choices never enter storage or URLs. */
@@ -36,8 +36,8 @@ document.head.append(style);
     return {row,kind};
   }
   function render(){
-    const {host,groups,terms,s,esc,track:label,annualFee,waivedTuition,schoolLabel,majorLink,reason,
-      specialBreakdown,wishButton,budgetTuition,examHintsFor,favs,url}=ctx;
+    const {host,groups,terms,s,esc,track:label,annualFee,waivedTuition,schoolLabel,majorLink,reason,admissionCheck,
+      specialBreakdown,wishButton,budgetTuition,favs,url}=ctx;
     const history=window.AnhuiScoreHistory;
     const pool=groups.flatMap(g=>g.schools);
     const candidates=new Map(pool.map(t=>[String(t.c.id),t.c.name]));
@@ -98,29 +98,46 @@ document.head.append(style);
       '<div class="mr-tools">'+tools+'</div>'+
       (school?'<p class="mr-help">综合分仅在本页使用，换校或换通道会清空。分享、下载和打印均隐藏个人分数与分差。</p><p role="status" id="mr-error"></p>':channels[track]&&options.length?'<p class="mr-help">仅列出有同通道可对照数据的学校。</p>':'')+source+
       '<div class="mr-order">'+Object.entries(modes).map(([v,t])=>'<button type="button" data-order="'+v+'" aria-pressed="'+(sort===v)+'">'+t+'</button>').join('')+'</div>'+
-      '<div class="mr-meta"><b>'+shown+'</b><p>'+note+'</p><details><summary>排序依据与数据范围</summary><p>'+rule+'计划数及历史分差不能预测录取结果。学费含政策参考值，设置上限后排除待核项。安庆职业、芜湖职业、滁州城市分类考试按专业筛选面试，其余按院校汇总。2027 年以当年章程为准。</p></details></div>';
+      '<div class="mr-meta"><b>'+shown+'</b><p>'+note+'</p><details><summary>排序依据与数据范围</summary><p>'+rule+'计划数及历史分差不能预测录取结果。学费含政策参考值，设置上限后排除待核项。面试按已有的通道和专业规则筛选，仅有院校汇总时需核对具体考试类别。2027 年以当年章程为准。</p></details></div>';
     const title='安徽单招信息查询 · 选校报告';
     const text=[title,'2026 年历史参考 · '+conditions,shown,note,'计划数及历史分差不能预测录取结果，2027 年以当年章程为准。',scope];
     if(school)for(const [y,a,b] of school.sources)if(y>=2025)text.push(y+' 分数与规则 '+a+' '+b);
     if(!rows.length)html+='<p>这类专项没有匹配计划，请切换类别或修改偏好。</p>';
+    const checks=picks.map(({c,m})=>admissionCheck(c,m,track,path));
+    const flagsToRead=checks.flatMap((review,i)=>review.label?[i]:[]);
+    if(flagsToRead.length){
+      html+='<details class="mr-guide"><summary>报考前核对 <b>当前 '+picks.length+' 条中有 '+flagsToRead.length+' 条提醒</b></summary>'+
+        '<p>点选可查看对应专业。未列出提醒的专业也要核对当年章程。</p>'+
+        flagsToRead.map(i=>'<button type="button" data-check-target="'+i+'"><span>'+schoolLabel(picks[i].c.id)+' · '+esc(picks[i].m.name)+'</span><small>'+esc(checks[i].label)+' ›</small></button>').join('')+'</details>';
+      text.push('报考前核对 · 当前 '+picks.length+' 条中有 '+flagsToRead.length+' 条提醒，未列出事项也请核对当年章程。');
+    }
+    function checkBlock(review){
+      const {exam,extra,label,facts,subjects}=review;
+      return '<section class="mr-notice'+(label?' has-check':'')+'">'+
+        (label?'<b>'+esc(label)+'</b>':'')+
+        '<div class="mr-exam">'+esc(exam)+'</div>'+
+        (extra?'<div>'+esc(extra)+'</div>':'')+
+        facts.map(f=>'<div>'+esc(f)+'</div>').join('')+
+        (subjects?'<div class="mr-subjects">'+esc(subjects)+'</div>':'')+'</section>';
+    }
     for(const [i,{c,m,count,n,line,gap,star,fav}] of picks.entries()){
       const price=waivedTuition(m)?annualFee(m)+'（限条件）':m.fee>0?'参考学费 '+m.fee+' 元/年':'学费待核';
       const stats=(key?.[0]||label||'专业合计')+' '+n+' 人 · '+price;
-      const hint=[examHintsFor(m,track),c.id===19&&m.note?.includes('需单独参加专业面试')?'需单独参加专业面试，合格方可录取':'',track==='bk'?m.examSubjects:''].filter(Boolean).join(' · ');
+      const check=checks[i];
       const flags=[star?'收藏专业':'',fav?'收藏院校':''].filter(Boolean).join(' · ');
-      const why=reason(s,c,m,count).replace('专项有 '+count+' 个计划名额','专项合计 '+count+' 个计划名额');
+      const why=reason(s,c,m,count,path).replace('专项有 '+count+' 个计划名额','专项合计 '+count+' 个计划名额');
       const ref=line?line.kind+' · '+line.row.phase+'　2026 年 '+line.row['26']+' 分'+(Number.isFinite(line.row['25'])?' / 2025 年 '+line.row['25']+' 分':' / 2025 年待核'):school?'无对应的同口径分数，仅列计划':'';
       const delta=gap===null?'':gap===0?'与 2026 年参考线持平':(gap>0?'高于':'低于')+' 2026 年参考线 '+Math.abs(gap)+' 分';
       const plan=link(m.planSource,'招生计划');
-      html+='<article class="mr-card"><div class="mr-loc"><span>'+String(i+1).padStart(2,'0')+'　'+esc(c.city)+' · '+esc(c.nature)+'</span>'+esc(flags)+'</div>'+
+      html+='<article class="mr-card" tabindex="-1"><div class="mr-loc"><span>'+String(i+1).padStart(2,'0')+'　'+esc(c.city)+' · '+esc(c.nature)+'</span>'+esc(flags)+'</div>'+
         '<a class="mr-name" href="college-detail.html?id='+c.id+'">'+schoolLabel(c.id)+' ›</a>'+
         '<a class="mr-major" href="'+majorLink({name:m.name,code:m.code||''})+'">'+esc(m.name)+' ›</a>'+
         '<div class="mr-count">'+esc(stats)+'</div>'+
-        (track==='zx'?specialBreakdown(m):'')+(hint?'<p>'+esc(hint)+'</p>':'')+
+        (track==='zx'?specialBreakdown(m):'')+checkBlock(check)+
         (ref?'<div class="mr-ref">'+esc(ref)+(delta?'<strong>'+esc(delta)+'</strong>':'')+'</div>':'')+
         why+(plan?'<p>'+plan+'</p>':'')+wishButton(c,m,path||track)+'</article>';
       const plain=document.createElement('div');plain.innerHTML=why;
-      text.push('',(i+1)+'. '+c.name+' · '+m.name,stats,plain.firstChild.textContent,hint,ref,...Array.from(plain.querySelectorAll('a'),a=>a.textContent+' '+a.href));
+      text.push('',(i+1)+'. '+c.name+' · '+m.name,stats,plain.firstChild.textContent,check.label?'需核对 · '+check.label:'',check.summary,ref,...Array.from(plain.querySelectorAll('a'),a=>a.textContent+' '+a.href));
       if(plan)text.push('招生计划 '+m.planSource);
     }
     html+=(picks.length<ordered.length?'<button id="mr-more" type="button">再看 '+Math.min(6,ordered.length-picks.length)+' 条</button>':'')+
@@ -129,6 +146,10 @@ document.head.append(style);
     host.innerHTML=html;
     const q=v=>host.querySelector('#mr-'+v);
     const bind=(v,event,fn)=>q(v)?.addEventListener(event,fn);
+    host.querySelectorAll('[data-check-target]').forEach(btn=>btn.onclick=()=>{
+      const card=host.querySelectorAll('.mr-card')[Number(btn.dataset.checkTarget)];
+      card?.focus({preventScroll:true});card?.scrollIntoView({block:'start',behavior:'instant'});
+    });
     const refresh=()=>{limit=6;render()};
     bind('history','click',async()=>{
       busy=true;error=false;render();
@@ -170,7 +191,7 @@ document.head.append(style);
     });
   }
   // Compute each alternative independently. Never relax the selected track or exam requirements.
-  function alternatives({host,s,terms,esc,opts,majorGroups,annualFee,budgetTuition,waivedTuition,schoolLabel,track,apply}){
+  function alternatives({host,s,terms,esc,opts,admissionCheck,majorGroups,annualFee,budgetTuition,waivedTuition,schoolLabel,track,apply}){
     const choices=[];
     const offer=(field,filter,value,title,action)=>{
       const next={...opts,[filter]:value};
@@ -202,8 +223,9 @@ document.head.append(style);
       '<p>'+(choices.length?'每项都按当前偏好单独试算。报考通道和面试条件保持不变，展开预览不会更改偏好。':'仅调整城市、学费、办学性质或关键词，暂时找不到可推荐的组合。可以检查专业全名、代码或其他条件。')+'</p></div>'+
       choices.map(({field,title,action,schools})=>{
         const list=schools.slice(0,3).map(({c,m,count})=>{
+          const review=admissionCheck(c,m,s.track);
           const tag=(track||'专业合计')+' '+count+' 人 · '+annualFee(m)+(waivedTuition(m)?'（限条件）':'');
-          return '<li><a href="college-detail.html?id='+c.id+'">'+schoolLabel(c.id)+' ›</a><span>'+esc(c.city+' · '+c.nature+' · '+m.name)+'</span><span>'+esc(tag)+'</span></li>';
+          return '<li><a href="college-detail.html?id='+c.id+'">'+schoolLabel(c.id)+' ›</a><span>'+esc(c.city+' · '+c.nature+' · '+m.name)+'</span><span>'+esc(tag)+'</span><span class="mr-trial-note">'+esc(review.exam+(review.label?' · 核对'+review.label:''))+'</span></li>';
         }).join('');
         return '<details class="mr-choice"><summary><span>'+esc(title)+'</span><b>'+schools.length+' 条匹配</b></summary>'+
           '<ul>'+list+'</ul><p>'+(schools.length>3?'仅展示前 3 条。':'')+'每条记录展示一个专业。学费含政策参考值，具体条件请查学校章程。</p>'+

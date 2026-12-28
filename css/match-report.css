@@ -60,3 +60,22 @@ body[data-page=favorites] #student-space #suggested .mr-name:not(.tabbar-item){c
 #mr-undo{display:flex;gap:8px;align-items:center;color:var(--text);background:var(--wash);border-radius:14px;margin:10px 0;padding:6px 8px 6px 14px}
 #mr-undo button{flex:none;background:var(--surface,#fff);color:var(--accent)}
 @media print{#matches #mr-undo{display:none}}
+
+.mr-guide{margin:6px 0 10px;border:1px solid var(--border);border-radius:16px;background:var(--surface,#fff);overflow:hidden}
+#suggested .mr-guide{padding:0}
+#suggested .mr-guide summary{padding:12px 14px;gap:7px;font-size:14px;min-height:48px}
+#suggested .mr-guide:not([open]) summary:after{transform:rotate(45deg);margin-top:-3px}
+#suggested .mr-guide summary b{font-size:12px;color:var(--accent);font-weight:600}
+#suggested .mr-guide p{padding:0 14px;font-size:13px;margin:0 0 8px}
+#suggested .mr-guide button{display:block;width:100%;text-align:left;white-space:normal;border:0;border-top:1px solid var(--border);border-radius:0;padding:12px 14px;background:transparent;overflow-wrap:anywhere}
+#suggested .mr-guide button small{display:block;margin-top:4px;color:var(--accent);font-size:13px}
+#suggested .mr-guide button:active{background:var(--wash)}
+#suggested article.mr-card{scroll-margin-top:84px}
+#suggested article.mr-card:focus{outline:2px solid var(--accent);outline-offset:1px}
+#suggested .mr-notice{width:100%;font-size:13px;line-height:1.65;color:var(--text-secondary);margin:3px 0 10px}
+#suggested .mr-notice.has-check{background:var(--wash);color:var(--text);border-radius:12px;padding:11px 13px}
+#suggested .mr-notice b{display:block;color:var(--accent);font-weight:650;margin-bottom:4px}
+.mr-notice div+div{margin-top:4px}
+.mr-notice.has-check .mr-subjects{border-top:1px solid var(--border);padding-top:7px;margin-top:7px}
+#suggested .mr-trial-note{color:var(--accent);font-size:12px}
+@media print{#suggested .mr-guide{display:none}#suggested .mr-notice.has-check{color:#000;background:none;border:1px solid #bbb}}
