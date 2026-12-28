@@ -1054,9 +1054,9 @@ function renderCollegeDetail() {
 
   // 2026录取规则
   const scoreCompHtml = c.scoreComposition ? `
-    <div style="background:linear-gradient(135deg,#fff7e6,#ffe7ba);border:2px solid #fa8c16;border-radius:12px;padding:14px 16px;margin:10px 0">
-      <div style="font-size:13px;color:#ad6800;font-weight:600;margin-bottom:6px">📐 取分规则（2026年院校章程）</div>
-      <div style="font-size:15px;color:#5c3a00;font-weight:600;line-height:1.6">${c.scoreComposition}</div>
+    <div class="score-composition">
+      <div>📐 取分规则（2026年院校章程）</div>
+      <div>${c.scoreComposition}</div>
     </div>` : '';
   // 退役军人专项计划录取政策：**仅**在"从专项计划页进入"时显示。
   // 普通浏览（普高/中职/对口等入口）不展示退役军人政策，避免误导非专项考生。

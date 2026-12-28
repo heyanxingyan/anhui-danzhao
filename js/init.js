@@ -9,7 +9,9 @@
   // 1) Service Worker
   if ('serviceWorker' in navigator) {
     window.addEventListener('DOMContentLoaded', function () {
-      const firstView=!navigator.serviceWorker.controller;
+      // A newly activated worker can claim an already loading page before DOMContentLoaded.
+      const navigation=window.performance?.getEntriesByType?.('navigation')?.[0];
+      const firstView=!navigator.serviceWorker.controller||navigation?.workerStart===0;
       navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).then(reg=>{
         const page=location.pathname.split('/').pop().replace(/\.html$/,'')||'index';
         const id=page==='college-detail'?new URLSearchParams(location.search).get('id'):null;
