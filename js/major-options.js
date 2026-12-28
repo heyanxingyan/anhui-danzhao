@@ -38,7 +38,19 @@
     const saved=()=>{const s=state();return Array.isArray(s)?window.currentSavedMajors(s).map(a=>a&&pool.find(g=>same(a,g))).filter(Boolean):[]};
     const params=new URLSearchParams(location.search);
     const targets=pool.filter(g=>g.name===params.get('major')&&(g.code===params.get('code')||(params.get('code')===''&&g.name==='电子商务'&&['120801','330701'].includes(g.code))));
-    let picks=[],ready=false;
+    let picks=[],ready=false,loading=false;
+    function loadFields(){
+      if(loading||typeof STUDY_FIELDS!=='undefined'||!picks.length)return;
+      loading=true;
+      const retry=document.createElement('button'),script=document.createElement('script');
+      retry.type='button';retry.disabled=true;retry.textContent='正在加载课程与职业资料…';
+      q('major-comparison').before(retry);
+      const v=document.querySelector('script[src*="app-study.js"]')?.src?.match(/\?v=[a-z0-9]+/i)?.[0]||'';
+      script.src='js/study-fields.js'+v;
+      script.onerror=()=>{script.remove();retry.disabled=false;retry.textContent='课程资料加载失败，点击重试';retry.onclick=()=>{retry.remove();loading=false;loadFields()}};
+      script.onload=()=>{if(typeof STUDY_FIELDS==='undefined'){script.onerror();return}retry.remove();loading=false;refresh()};
+      document.head.append(script);
+    }
     const label=g=>g.name+' · '+(g.code||'代码待核');
     function choicesList(){
       const term=search.value.trim().toLowerCase();
@@ -53,6 +65,7 @@
       if(!ready){
         picks=[...new Set([...targets,...saved()].filter(Boolean))].slice(0,3);ready=true
       }
+      loadFields();
       const data=picks.map(g=>{
         const rows=g.schools.map(t=>({...t,count:majorTrack(t.c,t.m,track.value)})).filter(t=>t.count>0);
         const fees=rows.map(t=>t.m.fee).filter(v=>Number.isFinite(v)&&v>0);

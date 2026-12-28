@@ -175,7 +175,12 @@
     const q=id=>document.getElementById(id);
     const cityList=[...new Set(COLLEGES.map(c=>c.city).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'zh-CN'));
     const form=q('study-profile');
-    for(const name of cityList)form.elements.city.add(new Option(name,name));
+    const currentCity=form.elements.city.value;
+    if(Array.from(form.elements.city.options||[]).slice(1).map(o=>o.value).join()!==cityList.join()){
+      form.elements.city.length=1;
+      for(const name of cityList)form.elements.city.add(new Option(name,name));
+      form.elements.city.value=currentCity;
+    }
     function restore(input,value){
       if(!input.dataset.pendingEdit)input.value=value;
     }
