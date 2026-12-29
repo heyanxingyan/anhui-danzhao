@@ -69,6 +69,28 @@ async function save(cache,key,res,html){
     await cache.put(key,new Response(doc,{headers}));
   }else await cache.put(key,res);
 }
+// Start a second request only when a visible school script is still waiting for headers.
+// Both files contain the requested school. Only the winning script reaches the document.
+async function schoolResponse(req,slot){
+  const primary=new AbortController(),backup=new AbortController();
+  const first=fetch(req,{signal:primary.signal});
+  let timer;
+  try{
+    const late=new Promise(resolve=>{timer=setTimeout(()=>resolve(null),3200)});
+    const early=await Promise.race([first,late]);
+    if(early)return early;
+    const alt=root+'js/detail-'+slot+'.js?v='+version;
+    const check=res=>{
+      if(!res.ok||res.redirected||!/(?:java|ecma)script/i.test(res.headers.get('Content-Type')||''))throw Error('Invalid school file');
+      return res;
+    };
+    const second=fetch(alt,{signal:backup.signal,priority:'high'});
+    const res=await Promise.any([first.then(check),second.then(check)]);
+    if(res.url===alt)primary.abort();
+    else backup.abort();
+    return res;
+  }finally{clearTimeout(timer)}
+}
 async function respond(req,url,html,refresh,wait){
   const key=html?pageKey(url):url.href;
   if(html&&key.startsWith(root)){
@@ -91,12 +113,16 @@ async function respond(req,url,html,refresh,wait){
   if(active.has(key)&&!refresh){
     try{const res=await active.get(key);if(res.ok)return res.clone()}catch{}
   }
-  const net=fetch(req);
+  const school=req.destination==='script'&&url.pathname.match(/\/js\/school-(\d+)\.js$/);
+  const net=school&&schoolRoutes[school[1]]&&!self.navigator.connection?.saveData&&typeof Promise.any==='function'
+    ?schoolResponse(req,Number(school[1])%12):fetch(req);
   active.set(key,net);
   try{
     const res=await net;
     if(!res.ok)return hit||res;
-    const write=cache?save(cache,key,res.clone(),html):Promise.resolve();
+    // Keep a group response under its own path so offline use and future upgrades agree.
+    const dest=school&&res.url===root+'js/detail-'+(Number(school[1])%12)+'.js?v='+version?res.url:key;
+    const write=cache?save(cache,dest,res.clone(),html):Promise.resolve();
     wait(write.catch(()=>{}));
     return res;
   }catch(err){
