@@ -91,6 +91,40 @@ async function schoolResponse(req,slot){
     return res;
   }finally{clearTimeout(timer)}
 }
+// Coalesce only the three mandatory, cold detail resources. Never send a school ID or profile.
+const viewParts=["js/app-schools.js","css/academic.css","css/study.css"];
+const viewURLs=viewParts.map(f=>root+f+'?v='+version);
+let pendingView=null;
+function prepareView(wait){
+  if(pendingView||!self.crypto?.subtle||typeof AbortController!=='function'||self.navigator.onLine===false)return;
+  const task=(async()=>{
+    const cache=await caches.open(CACHE);
+    const hits=await Promise.all(viewURLs.map(k=>cache.match(k)));
+    if(hits.some(Boolean)||viewURLs.some(k=>active.has(k)))return;
+    const controller=new AbortController();
+    const timer=setTimeout(()=>controller.abort(),5500);
+    try{
+      const r=await fetch(root+'js/school-view.js?v='+version,{signal:controller.signal,priority:'high'});
+      if(!r.ok||r.redirected)return;
+      const parts=await r.json();
+      if(!Array.isArray(parts)||parts.length!==viewParts.length)return;
+      return await Promise.all(parts.map(async(text,i)=>{
+        if(typeof text!=='string')throw Error('Missing view part');
+        const bytes=new TextEncoder().encode(text);
+        const digest=await crypto.subtle.digest('SHA-256',bytes);
+        const hex=Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('');
+        if(hex!==assetDigests[viewParts[i]])throw Error('View version mismatch');
+        return new Response(bytes,{headers:{'Content-Type':(viewParts[i].endsWith('.js')?'application/javascript':'text/css')+'; charset=utf-8'}});
+      }));
+    }finally{clearTimeout(timer)}
+  })().catch(()=>null);
+  pendingView=task;
+  wait(task.then(async responses=>{
+    if(!responses)return;
+    const cache=await caches.open(CACHE);
+    await Promise.all(responses.map((r,i)=>cache.put(viewURLs[i],r.clone())));
+  }).catch(()=>{}).finally(()=>{if(pendingView===task)pendingView=null}));
+}
 async function respond(req,url,html,refresh,wait){
   const key=html?pageKey(url):url.href;
   if(html&&key.startsWith(root)){
@@ -99,6 +133,7 @@ async function respond(req,url,html,refresh,wait){
       const page=key.slice(root.length,-5);
       if(self.navigator.onLine===false&&!await available(page,url.searchParams.get('id')))return offline();
       const id=Number(url.searchParams.get('id'));
+      if(page==='college-detail'&&schoolRoutes[id])prepareView(wait);
       const rows=key===root+'college-detail.html'&&Number.isSafeInteger(id)&&instantPlans[id];
       const htmlText=rows?doc.replace('/*instant-plans*/null',()=>JSON.stringify(rows).replaceAll('<','\\u003c')):doc;
       return new Response(htmlText,{headers:{'Content-Type':'text/html;charset=utf-8'}});
@@ -110,6 +145,15 @@ async function respond(req,url,html,refresh,wait){
     hit=await cached(cache,key);
     if(hit&&!refresh)return hit;
   }catch{}
+  if(pendingView&&!refresh){
+    const part=viewURLs.indexOf(key);
+    if(part>=0){
+      const responses=await pendingView;
+      if(responses)return responses[part].clone();
+      // A cache write may have finished between the first lookup and this request.
+      try{const saved=await cache?.match(key);if(saved)return saved}catch{}
+    }
+  }
   if(active.has(key)&&!refresh){
     try{const res=await active.get(key);if(res.ok)return res.clone()}catch{}
   }
