@@ -65,7 +65,7 @@ if(typeof document!=='undefined'&&document.currentScript&&typeof window.addEvent
   };
   window.addEventListener('error',e=>{if(e.target?.matches?.('script[defer][src]'))notice()},true);
   document.addEventListener('DOMContentLoaded',()=>{
-    if(document.querySelector('script[src^="js/app"]')&&typeof renderIndex!=='function'&&typeof renderFavorites!=='function'&&typeof renderCollegeList!=='function')notice();
+    if(document.querySelector('script[src^="js/app"]')&&typeof renderIndex!=='function'&&typeof renderFavorites!=='function'&&typeof renderCollegeList!=='function'&&typeof renderMajorSearch!=='function')notice();
     if(document.querySelector('script[defer][src^="js/data"]')&&typeof COLLEGES==='undefined')notice();
 
   });

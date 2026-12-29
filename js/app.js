@@ -1238,7 +1238,7 @@ function offerHTML(c,m,track) {
   const inList=inCompare(c.id);
   return `<article class="offer">
     <div class="offer-title"><a href="college-detail.html?id=${c.id}">${x(c.name)} ›</a><span>${x(c.city)} · ${x(c.nature)}</span></div>
-    <div class="offer-numbers"><b>${annualFee(m)}</b><span>${tracks.filter(t=>t[1]>0).map(t=>t[0]+' '+t[1]+' 人').join(' · ')}</span></div>
+    <div class="offer-numbers"><b>${annualFee(m)}</b><span>${tracks.filter((t,i)=>t[1]>0&&(!track||track===(c.isDuikouBenke?'bk':['gz','zz','zx'][i]))).map(t=>t[0]+' '+t[1]+' 人').join(' · ')}</span></div>
     ${(!track||track==="zx")?specialBreakdown(m):""}
     <p class="offer-exam"><strong>${majorExam(c,m,track)}</strong>　${m.interview2026===undefined && !(c.id===9&&track!=='zx'&&!interviewForTrack(c,m,track)) ? x(info.content) : ''}</p>
     ${warning ? `<p class="offer-warn"><b>报考注意</b>　${x(m.note)}</p>` : ''}
@@ -1326,6 +1326,9 @@ function renderMajorSearch() {
     const s=JSON.parse(localStorage.getItem('anhui_danzhao_student_v1')||'{}');
     prefs={kw:s.interest,track:s.track,fee:s.budget,city:s.city,nature:s.nature,exam:s.preferredExam};
   }catch{}
+  // Keep edits made from "my preferences" in this history entry only.
+  const restored=history.state?.majorSearch;
+  if(personal&&restored?.fields)prefs=restored.fields;
   const initial=k=>personal?(typeof prefs[k]==='string'?prefs[k]:''):getQuery(k);
   const cap=initial('fee'),fees=panel.querySelector('[data-filter=fee]');
   if(fees && /^\d{1,7}$/.test(cap) && ![...fees.options].some(o=>o.value===cap))fees.add(new Option('≤ '+cap+' 元/年',cap));
@@ -1340,7 +1343,9 @@ function renderMajorSearch() {
     const next=groups.slice(shown,shown+20);
     root.insertAdjacentHTML('beforeend',next.map((g,i)=>{
       const warn=g.schools.filter(t=>majorNotice(t.m)).length;
-      const url='major-detail.html?name='+encodeURIComponent(g.name)+'&code='+encodeURIComponent(g.code);
+      // Carry ordered public record IDs, never the user's budget, keywords or scores.
+      const selection=Object.values(filters).some(Boolean)?'#plans='+g.schools.map(t=>t.c.id).join(',')+(filters.track?'&path='+filters.track:''):'';
+      const url='major-detail.html?name='+encodeURIComponent(g.name)+'&code='+encodeURIComponent(g.code)+selection;
       return `<article class="major-item"><div class="top"><div><a class="m-name" href="${url}">${majorText(g.name)} ›</a><div class="m-code">${g.code||'代码待核'} · ${majorText(getMajorCategoryName(g.category))}</div></div></div>
         <div class="major-metrics"><b>${g.total} 人</b><span>${g.low===0?'含免学费计划，限条件':Number.isFinite(g.low)?'参考学费 '+g.low+' 元/年起':'学费待核'}</span></div>
         ${warn?`<p class="notice-count">${warn} 条报考提醒</p>`:''}
@@ -1353,7 +1358,8 @@ function renderMajorSearch() {
   function refresh(){
     filters=Object.fromEntries(fields.map(f=>[f.dataset.filter,f.value.trim()]));
     const params=new URLSearchParams(Object.entries(filters).filter(([,v])=>v));
-    if(!personal)history.replaceState(history.state,'',location.pathname+(params.size?'?'+params:''));
+    const state={...history.state,majorSearch:personal?{fields:filters}:{}};
+    history.replaceState(state,'',personal?location.href:location.pathname+(params.toString()?'?'+params:''));
     const summary=document.getElementById('fit-summary');
     summary.textContent=fields.filter(f=>f.value&&f.dataset.filter!=='sort').map(f=>f.tagName==='SELECT'?f.selectedOptions[0].text:f.value.trim()).join(' · ') || '选择条件，查看匹配的专业和院校';
     groups=majorGroups(filters);
@@ -1364,7 +1370,11 @@ function renderMajorSearch() {
     more();
   }
   root.addEventListener('click',e=>{
-    if(e.target.closest('#major-load-more'))return more();
+    if(e.target.closest('#major-load-more')){
+      more();
+      history.replaceState({...history.state,majorSearch:{...history.state?.majorSearch,shown}},'');
+      return;
+    }
     const btn=e.target.closest('.schools-toggle');
     if(!btn)return;
     const g=groups[Number(btn.dataset.row)],box=btn.nextElementSibling;
@@ -1391,6 +1401,27 @@ function renderMajorSearch() {
   document.getElementById('major-sort').addEventListener('change',refresh);
   document.getElementById('major-reset').onclick=()=>{fields.forEach(f=>f.value='');refresh()};
   refresh();
+  if(!fields.some(f=>f.dataset.edited)&&Number.isInteger(restored?.shown)&&restored.shown>20){
+    while(shown<Math.min(groups.length,restored.shown))more();
+    history.replaceState({...history.state,majorSearch:{...history.state?.majorSearch,shown}},'');
+  }
+}
+// Treat the fragment as a selection only. Re-read every count from this year's linked plans.
+function matchedMajorPlans(matches,ref){
+  const ids=ref.get('plans'),track=ref.get('path')||'';
+  if(matches.length!==1||ref.has('school')||ref.getAll('plans').length!==1||ref.getAll('path').length>1||
+     !['','gz','zz','bk','zx'].includes(track)||!ids||ids.length>1024||!/^[1-9][0-9]*(,[1-9][0-9]*)*$/.test(ids))return;
+  const g=matches[0],keys=ids.split(','),pool=new Map(g.schools.map(t=>[String(t.c.id),t]));
+  if(pool.size!==g.schools.length||new Set(keys).size!==keys.length||keys.length>pool.size)return;
+  const schools=keys.map(id=>pool.get(id));
+  let total=0;
+  for(const t of schools){
+    if(!t)return;
+    const count=majorTrack(t.c,t.m,track);
+    if(!(count>0))return;
+    total+=Number(count);
+  }
+  return {g,schools,track,total};
 }
 function renderMajorDetail(){
   renderNavbar('专业详情',true);
@@ -1399,6 +1430,24 @@ function renderMajorDetail(){
   const matches=majorGroups().filter(g=>g.name===name && (code===null||g.code===code||(code===''&&name==='电子商务'&&['120801','330701'].includes(g.code))));
   if(!matches.length){root.innerHTML='<div class=empty>未找到该专业</div>';return;}
   document.title=name+' - 安徽单招';
+  const ref=new URLSearchParams(location.hash.slice(1));
+  if(ref.has('plans')){
+    const pick=matchedMajorPlans(matches,ref);
+    if(!pick){
+      root.innerHTML='<div class="major-info">这组筛选结果已失效，请重新筛选或<a href="#">查看全部院校</a>。</div>';
+      return;
+    }
+    const {g,schools,track,total}=pick;
+    const label={gz:'普高',zz:'中职',bk:'对口本科',zx:'专项', '':'全部通道'}[track];
+    root.innerHTML='<section class="plan-match" aria-labelledby="match-name"><div>2026 年历史计划 · '+label+'</div>'+
+      '<h1 id="match-name">'+majorText(name)+'</h1><div class="match-stats"><strong>'+total+' 人</strong> · 匹配 '+schools.length+' 所院校</div>'+
+      '<div class="match-actions"><a href="#">查看全部院校</a><a href="compare.html">院校对比 ›</a></div></section>'+
+      '<p class="match-note">专业目录代码 '+majorText(g.code||'待核')+'，填报代号以当年系统为准。学费以学校公示为准。'+
+      (track==='zx'?'有多类专项时，请在志愿清单中核对并选择具体专项。':'')+'</p>'+
+      '<div class="offer-grid">'+schools.map(t=>offerHTML(t.c,t.m,track)).join('')+'</div>';
+    bindOffers(root);
+    return;
+  }
   root.innerHTML=`<div class="major-info"><b>2026 全部院校计划</b> · 按计划人数排序　<a href="major-search.html?kw=${encodeURIComponent(name)}">筛选院校</a>　<a href="compare.html">院校对比</a><p>专业代码为目录代码，填报时请使用当年系统中的代号。参考金额含政策基准，实收以校方公示为准。面试提示按院校汇总。</p></div>`+matches.map(g=>`<h2 class="section-title">${majorText(g.name)} · ${g.code||'代码待核'}</h2><div class="offer-grid">${g.schools.map(t=>offerHTML(t.c,t.m,'')).join('')}</div>`).join('');
   bindOffers(root);
 }
