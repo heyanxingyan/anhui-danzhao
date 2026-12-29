@@ -164,7 +164,7 @@ const PlanReview = (() => {
     overlaps.forEach((o,i)=>{
       if(o.n)notes[i].push('与第 '+o.ids.sort((a,b)=>a-b).join('、')+(o.n>3?' 等 '+o.n:'')+' 项时间重叠，请核对是否同场考试');
     });
-    return {dates,alerts:notes.map(x=>x.join('。'))};
+    return {dates,overlaps,alerts:notes.map(x=>x.join('。'))};
   }
   const dateLabel=w=>w.from.replace('T',' ')+' – '+(w.to.slice(0,10)===w.from.slice(0,10)?w.to.slice(11):w.to.replace('T',' '));
   // 用 UTC 时间写入日历，避免设备当前时区影响北京时间。
@@ -215,5 +215,45 @@ const PlanReview = (() => {
     window.addEventListener('afterprint',clear);
     try{window.print()}catch(e){clear();throw e}
   }
-  return {admissionCheck,checkForWish,choices,valid,selector,audit,panel,guide,stamp,schedule,dateLabel,calendar,print};
+  // Compare saved choices by identity, never by display position. No archive writes.
+  function comparePlans(left,right,budget){
+    const index=new Map();
+    for(const c of COLLEGES)if(!c.stoppedEnrollment)index.set(c.id,c);
+    const find=w=>{
+      const c=index.get(w.id),m=c?.majors?.find(m=>m.name===w.name&&(m.code||'')===w.code);
+      return m?{c,m}:null;
+    };
+    function summarize(rows){
+      const a=audit(rows,find),{dates,alerts,overlaps}=schedule(rows);
+      const items=rows.map((w,i)=>{
+        const pair=find(w),m=pair?.m;
+        const key=JSON.stringify([w.id,w.name,w.code]);
+        const path=selected(pair,w),fee=m?.fee>0?m.fee:null;
+        const cost=waivedTuition(m)?'waiver':fee===null?'pending':budget!==''&&fee>Number(budget)?'over':'';
+        return {key,i,w,school:pair?.c.name||'计划待核',path:labels[path]||'通道待核',
+          fee:m?annualFee(m):'金额待核',cost,alert:alerts[i]};
+      });
+      return {items,a,missing:rows.length-dates.length,clashes:overlaps.filter(o=>o.n).length,
+        over:items.filter(x=>x.cost==='over').length,pending:items.filter(x=>x.cost==='pending').length,
+        waiver:items.filter(x=>x.cost==='waiver').length};
+    }
+    const l=summarize(left),r=summarize(right);
+    const remaining=new Map(r.items.map(item=>[item.key,item]));
+    const groups=[[],[],[],[]];
+    for(const x of l.items){
+      const y=remaining.get(x.key);
+      if(!y){groups[1].push({x});continue}
+      remaining.delete(x.key);
+      const diff=[];
+      if(x.path!==y.path)diff.push('通道');
+      if(['from','to'].some(k=>(x.w[k]||'')!==(y.w[k]||'')))diff.push('时间');
+      if(x.i!==y.i)diff.push('顺序');
+      if(x.alert!==y.alert&&!diff.includes('时间'))diff.push('时间提醒');
+      groups[diff.length?0:3].push({x,y,diff});
+    }
+    for(const y of remaining.values())groups[2].push({y});
+    return {l,r,groups};
+  }
+
+  return {comparePlans,admissionCheck,checkForWish,choices,valid,selector,audit,panel,guide,stamp,schedule,dateLabel,calendar,print};
 })();

@@ -191,11 +191,84 @@
       e.target.dataset.pendingEdit='1';
       if(panel.id==='cost-form')budget();
     });
+    let compare,peer,out;
+    function schemePanel(s,rows){
+      q('scheme-tip').textContent=s.schemes.length?'切换后，新加入的志愿保存在当前方案。各方案共用选校偏好和收藏。':'新志愿会加入当前方案。复制一套，调整志愿后即可对比。各方案共用选校偏好和收藏。';
+      if(!s.schemes.length){
+        compare?.remove();compare=peer=out=null;return;
+      }
+      if(!compare){
+        compare=document.createElement('details');compare.id='scheme-compare';
+        compare.innerHTML='<summary>对比两套方案</summary><label>与当前方案对比<select aria-label="选择对比方案"></select></label><div class="sc-result"></div>';
+        peer=compare.querySelector('select');out=compare.querySelector('.sc-result');
+        q('schemes').append(compare);
+        compare.ontoggle=peer.onchange=()=>renderComparison();
+      }
+      const before=peer.value;
+      peer.replaceChildren(...s.schemes.map(p=>new Option(p.name,p.name)));
+      if(s.schemes.some(p=>p.name===before))peer.value=before;
+      if(compare.open)renderComparison(s,rows);
+    }
+    function renderComparison(s=state(),rows=list('rows')){
+      if(!compare?.open)return;
+      const other=s.schemes.find(p=>p.name===peer.value);
+      if(!other){out.textContent='方案有变，请重新选择。';return}
+      if(!rows.length&&!other.rows.length){out.textContent='两套方案都是空的，先加入感兴趣的专业。';return}
+      if(other.rows.some(x=>!x||typeof x.name!=='string')){out.textContent='这套方案的记录不完整，请检查本机备份。';return}
+      const {l,r,groups}=PlanReview.comparePlans(rows,other.rows,s.budget);
+      const metric=(title,value,warning=()=>false)=>'<tr><th scope="row">'+title+'</th>'+[l,r].map(v=>'<td'+(warning(v)?' class="sc-warn"':'')+'>'+value(v)+'</td>').join('')+'</tr>';
+      const optional=(name,fn,warn)=>fn(l)||fn(r)?metric(name,fn,warn):'';
+      const capped=s.budget!=='';
+      const common=groups[0].length+groups[3].length;
+      out.innerHTML='<table><caption>两套方案共有 '+common+' 项志愿</caption><thead><tr><th scope="col">核对项</th><th scope="col">当前<b>'+esc(s.active)+'</b></th><th scope="col">对比<b>'+esc(other.name)+'</b></th></tr></thead><tbody>'+
+        metric('志愿数',v=>v.items.length)+metric('普通高职',v=>v.a.regular+' 所',v=>v.a.regular>3)+
+        optional('对口本科',v=>v.a.b,v=>v.a.b>1)+(l.a.area||r.a.area?metric('老区专项',v=>v.a.area+' 所',v=>v.a.area>3):'')+
+        optional('通道待核',v=>v.a.unknown.length,n=>n.a.unknown.length)+
+        metric('时间重叠',v=>v.clashes,v=>v.clashes)+metric('时间未排妥',v=>v.missing)+
+        (capped?metric('学费超限',v=>v.over,v=>v.over):'')+optional('金额待核',v=>v.pending)+optional('有条件免学费',v=>v.waiver)+
+        '</tbody></table><p>时间重叠按涉及的志愿数统计，同场考试请自行核对。'+
+        (capped?'按每年 '+esc(s.budget)+' 元上限逐项比较。':'可在<a href="#profile">选校偏好</a>设置学费上限。')+
+        '通道和学费参考 2026 年计划。</p>';
+      const warnings=[l,r].map((v,i)=>v.a.warn.length?'<b>'+(i?'对比':'当前')+'方案</b>'+v.a.warn.map(t=>'<p>'+esc(t)+'</p>').join(''):'').join('');
+      if(warnings)out.insertAdjacentHTML('beforeend','<details><summary>查看填报提醒 · '+(l.a.warn.length+r.a.warn.length)+' 条</summary>'+warnings+'</details>');
+      const entry=(z,title)=>{
+        const time=t=>t?esc(String(t).replace('T',' ')):'待填';
+        const {from,to}=z.w;
+        const span=from||to?time(from)+' 至 '+(from&&to&&from.slice(0,10)===to.slice(0,10)?time(to.slice(11)):time(to)):'时间未填';
+        return '<div><b>'+title+' · 第 '+(z.i+1)+' 项</b>　'+esc(z.path)+'<br>'+span+(z.alert?'<br><span class="sc-warn">'+esc(z.alert)+'</span>':'')+'</div>';
+      };
+      const card=({x,y,diff})=>{
+        const z=x||y;
+        return '<article><strong>'+esc(z.school)+' · '+esc(z.w.name)+'</strong><div>'+esc(z.fee)+(z.cost==='over'?' <span class="sc-warn">超出上限</span>':'')+'</div>'+
+          (diff?.length?'<em>'+diff.join('、')+'不同</em>':'')+
+          (x?entry(x,y&&!diff.length?'两套':'当前'):'')+(y&&(!x||diff.length)?entry(y,'对比'):'')+
+          (x?'<a href="#wish-'+x.i+'">查看当前志愿 ›</a>':'')+'</article>';
+      };
+      const headings=['两套都有，安排不同','仅当前方案','仅对比方案','两套安排一致'];
+      let first=true;
+      groups.forEach((group,i)=>{
+        if(!group.length)return;
+        const block=document.createElement('details');
+        block.innerHTML='<summary>'+headings[i]+' · '+group.length+' 项</summary><div></div>';
+        const list=block.lastChild;let shown=0;
+        const more=document.createElement('button');more.type='button';more.textContent='继续查看';
+        const append=()=>{
+          list.insertAdjacentHTML('beforeend',group.slice(shown,shown+8).map(card).join(''));
+          shown+=8;if(shown<group.length)block.append(more);else more.remove();
+        };
+        more.onclick=append;block.ontoggle=()=>{if(block.open&&!shown)append()};
+        if(first){block.open=true;first=false;append()}
+        out.append(block);
+      });
+    }
+
+
     function refresh(){
       const s=state(),rows=list('rows');
       for(const key of ['city','interest','budget','nature','track','preferredExam'])restore(form.elements[key],s[key]);
       q('plan-selector').innerHTML=[s.active,...s.schemes.map(p=>p.name)].map((label,i)=>'<option value="'+i+'">'+esc(label)+'</option>').join('');
       q('plan-remove').disabled=!s.schemes.length;
+      schemePanel(s,rows);
       q('remember-history').checked=s.remember;
       q('recent-schools').innerHTML=s.recent.map(id=>'<a href="college-detail.html?id='+Number(id)+'">'+schoolLabel(id)+' ›</a>').join('')||'<p>还没有最近浏览的院校。</p>';
       q('saved-major-links').innerHTML=s.majors.map((m,i)=>'<div class="study-row"><a href="'+majorLink(m)+'">'+esc(m.name)+' · '+esc(m.code)+' ›</a><button type="button" data-unstar="'+i+'">移除</button></div>').join('')||'<a href="major-search.html">在专业详情中收藏感兴趣的专业 ›</a>';
@@ -359,6 +432,7 @@
       const value=control.value.trim();
       if(update({[control.name]:value})){
         delete control.dataset.pendingEdit;
+        if(control.name==='budget'&&compare?.open)renderComparison();
         note.textContent='选校偏好已自动保存在本机。';
         undo=null;q('mr-undo')?.remove();clearTimeout(refreshTimer);refreshTimer=setTimeout(matches,200);
       }else note.textContent='无法自动保存，请检查浏览器存储权限。';
@@ -414,7 +488,7 @@
     pane.addEventListener('click',e=>{const a=e.target.closest('a');if(a?.hash&&a.hash===location.hash)reveal()});
     window.addEventListener('hashchange',reveal);reveal();
     window.addEventListener('pageshow',e=>{if(e.persisted){renderFavorites();refresh()}});
-    window.addEventListener('study-rows',()=>{schedule();budget();counts()});
+    window.addEventListener('study-rows',()=>{schedule();budget();counts();if(compare?.open)renderComparison()});
     refresh();
     window.studyReady?.();
     for(const el of form.querySelectorAll('[data-pending-edit]'))autoSave(el);
