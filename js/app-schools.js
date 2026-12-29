@@ -589,7 +589,7 @@ function renderCollegeDetail() {
       return `<td>${c.stoppedEnrollment ? '<span style="color:#ff4d4f">停招</span>' : (val ? val + ' 人' : '—')}</td>`;
     }).join('');
     return `<tr${groupId ? ` class="mcg-item" data-group="${groupId}"` : ''}${open === false ? ' style="display:none"' : ''}>
-      <td><a href="major-detail.html?name=${encodeURIComponent(m.name)}&code=${encodeURIComponent(m.code || "")}" style="color:var(--primary)">${m.name}</a>${conditionTag(m)}</td>
+      <td>${schoolMajorLink(c,m,fromCat)}${conditionTag(m)}</td>
       <td>${m.code || '—'}</td>
       ${cells}
       <td>${annualFee(m)}</td>
@@ -1084,6 +1084,14 @@ function isFav(id) {
 function inCompare(id) {
   return getCompareList().includes(Number(id));
 }
+function schoolMajorLink(c,m,category){
+  const name=majorText(m.name);
+  if(c.stoppedEnrollment||!(m.plan2026>0))return name;
+  const hint=c.isDuikouBenke?'bk':({gaozhong:'gz',zhongzhi:'zz',zhuanxiang:'zx','zhuanxiang-tuiyi':'veteran','zhuanxiang-laoxiang':'area','zhuanxiang-xiangcun':'rural'})[category];
+  const suffix=typeof hint==='string'?'&amp;path='+hint:'';
+  const url='major-detail.html?name='+encodeURIComponent(m.name)+'&amp;code='+encodeURIComponent(m.code||'')+'#school='+c.id+suffix;
+  return '<a href="'+url+'" style="color:var(--primary)">'+name+'</a>';
+}
 function majorText(v) {
   return String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
@@ -1354,7 +1362,7 @@ function renderDuikouBenkePlanPanel(c) {
   const key2name = {};
   Object.values(MC).forEach((v) => { if (v && v.key) key2name[v.key] = v.name; });
   const majorRows = majors.map((m) => `<tr>
-      <td>${esc(m.name)}</td>
+      <td>${schoolMajorLink(c,m)}</td>
       <td style="font-size:12px">${esc(key2name[m.category] || m.categoryText || '—')}</td>
       <td style="text-align:right;font-weight:600">${m.plan2026 != null ? esc(m.plan2026) : '—'}</td>
       <td style="text-align:right">${m.fee||waivedTuition(m) ? annualFee(m) : (m.tuitionText ? esc(m.tuitionText) : '—')}</td>

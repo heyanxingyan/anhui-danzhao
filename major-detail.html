@@ -6,9 +6,42 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>专业详情 - 安徽单招信息查询</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiIgZmlsbD0ibm9uZSI+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iOCIgZmlsbD0iIzIzNTRlZSIvPjxwYXRoIGQ9Ik0yIDI1IDEzIDUuNWEyLjEgMi4xIDAgMCAxIDMuNy4xbDMuNiA3LTQuMiAzLjgtMi4xLTQuM0w3IDI1WiIgZmlsbD0id2hpdGUiLz48cGF0aCBkPSJtMTEgMjUgMTEuNi0xMi41TDMwIDI1aC02bC0yLjctNS4xLTUgNS4xWiIgZmlsbD0iIzllZWVmZiIvPjxwYXRoIGQ9Ik0yNCAxLjhjLjggMy4yIDEuNiA0IDQuOCA0LjgtMy4yLjgtNCAxLjYtNC44IDQuOC0uOC0zLjItMS42LTQtNC44LTQuOEMyMi40IDUuOCAyMy4yIDUgMjQgMS44WiIgZmlsbD0id2hpdGUiLz48L3N2Zz4=">
-  <link rel="stylesheet" href="css/style.css?v=20261229i">
-  <script src="js/init.js?v=20261229i" defer></script>
-  <link rel="stylesheet" href="css/study.css?v=20261229i">
+  <link rel="stylesheet" href="css/style.css?v=20261229j">
+  <script src="js/init.js?v=20261229j" defer></script>
+  <link rel="stylesheet" href="css/study.css?v=20261229j">
+  <style>
+    #origin-offer{--ink:#102746;--muted:#536985;--surface:#fff;--soft:#edf4ff;--accent:#0658ca;--border:#dae6f5;margin:14px 12px 18px;background:var(--surface);border-radius:22px;overflow:hidden;border:1px solid var(--border);box-shadow:0 8px 25px #0d43740a;color:var(--ink);overflow-wrap:anywhere}
+    #origin-offer header{padding:20px 19px 18px;background:linear-gradient(113deg,#11294e,#19467f);color:white}
+    .origin-year,.origin-code{font-size:13px;line-height:1.5;color:#d1e4ff}
+    .origin-code{font-variant-numeric:tabular-nums}
+    #origin-title{margin:9px 0 4px;line-height:1.3;font-size:clamp(23px,5vw,30px);letter-spacing:-.02em}
+    #origin-offer .offer{margin:0;border:none;padding:16px 18px 18px;box-shadow:none;background:transparent;border-radius:0;display:block}
+    #origin-offer .offer-title{display:flex;flex-wrap:wrap;gap:5px 12px;align-items:center;margin:0 0 6px}
+    #origin-offer .offer-title a{color:var(--ink);line-height:1.5;font-size:17px}
+    #origin-offer .offer-title span,#origin-offer .offer-numbers{color:var(--muted);font-size:13px}
+    #origin-offer .offer-numbers{justify-content:flex-start;gap:6px 14px;margin:0 0 14px}
+    #origin-offer .offer-numbers b{color:inherit;font-weight:500}
+    .origin-options,.origin-tools{display:flex;gap:8px;flex-wrap:wrap}
+    .origin-options button,.origin-tools button{font:inherit;font-size:14px;cursor:pointer;min-height:45px;font-weight:550;border-radius:13px;line-height:1.4;padding:10px;border:1px solid var(--border);background:var(--surface);color:var(--ink);transition:background .16s,transform .16s}
+    .origin-options button{flex:1 0 auto;font-variant-numeric:tabular-nums}
+    .origin-options strong{font-size:17px;margin-left:3px;font-weight:650}
+    .origin-options button[aria-pressed=true],.origin-tools button[aria-pressed=true]{color:var(--accent);background:var(--soft);border-color:var(--accent)}
+    .origin-options button:disabled{opacity:1;cursor:default}
+    #origin-offer .origin-hint{font-size:13px;color:var(--muted);margin:8px 0 12px;line-height:1.6}
+    #origin-offer .offer-links{margin:11px 0 0;padding-top:6px;border-top:1px solid var(--border);gap:0 14px}
+    #origin-offer .offer-links a{font-size:13px;color:var(--accent);padding:9px 0}
+    .origin-tools{margin-top:10px}
+    .origin-tools button{flex:1 1 auto;color:var(--accent);background:var(--soft);border-color:transparent}
+    .origin-tools button[data-wish]{background:#095dcc;color:white;flex-grow:2}
+    .origin-tools button:disabled{opacity:.55;cursor:default}
+    .origin-tools button:active,.origin-options button:enabled:active{transform:scale(.97)}
+    #origin-offer :focus-visible{outline:3px solid #5699ff;outline-offset:2px}
+    #origin-offer~.section-title{font-size:18px;margin-top:15px}
+    #origin-offer~.major-info a{white-space:nowrap}
+    @media(min-width:800px){#origin-offer{display:grid;grid-template-columns:minmax(200px,32%) 1fr}#origin-offer header{padding:26px;display:flex;flex-direction:column;justify-content:center}#origin-offer .offer{padding:24px}}
+    @media(prefers-color-scheme:dark){#origin-offer{--surface:#142136;--soft:#173460;--ink:#edf5ff;--muted:#b8c9e1;--border:#304560;--accent:#99c7ff}}
+    @media(prefers-reduced-motion:reduce){#origin-offer button{transition:none;transform:none}}
+  </style>
 </head>
 <body data-page="major-detail">
   <div class="page no-tabbar">
@@ -22,11 +55,126 @@
     <div style="height:20px"></div>
   </div>
 
-  <script src="js/data-major-search.js?v=20261229i" defer></script>
-  <script src="js/planner.js?v=20261229i" defer></script>
-  <script src="js/app.js?v=20261229i" defer></script>
-  <script src="js/app-profile.js?v=20261229i" defer></script>
-  <script src="js/study-fields.js?v=20261229i" defer></script>
-  <script src="js/major-options.js?v=20261229i" defer></script>
+  <script src="js/data-major-search.js?v=20261229j" defer></script>
+  <script src="js/planner.js?v=20261229j" defer></script>
+  <script src="js/app.js?v=20261229j" defer></script>
+  <script src="js/app-profile.js?v=20261229j" defer></script>
+  <script src="js/study-fields.js?v=20261229j" defer></script>
+  <script src="js/major-options.js?v=20261229j" defer></script>
+  <script>
+    // Only promote an existing, exact school + major offer. A shared URL cannot add a wish.
+  (()=>{
+  let syncActive=()=>{};
+  function showOrigin(){
+    if(!location.hash||typeof COLLEGES==='undefined'||typeof currentMajor!=='function')return;
+    const box=document.getElementById('major-detail-body'),panel=document.getElementById('teaching');
+    if(!box||!panel)return;
+    const actions=document.getElementById('save-major')?.parentElement;
+    const text=majorText;
+    const ref=new URLSearchParams(location.hash.slice(1)),raw=ref.get('school');
+    if(!/^[1-9]\d*$/.test(raw)||ref.getAll('school').length!==1)return;
+    const id=Number(raw),c=COLLEGES.find(t=>t.id===id&&!t.stoppedEnrollment);
+    const buttons=box.querySelectorAll('[data-wish="'+id+'"]');
+    if(!c||buttons.length!==1)return;
+    const wish=buttons[0],g={name:wish.dataset.name,code:wish.dataset.code};
+    const matches=c.majors.filter(m=>m.plan2026>0&&m.name===g.name&&(m.code||'')===g.code);
+    if(matches.length!==1)return;
+    const m=matches[0];
+    const card=wish.closest('.offer'),grid=card?.closest('.offer-grid');
+    if(!grid)return;
+    const paths=(c.isDuikouBenke?[['bk','对口本科',m.plan2026]]:[
+      ['gz','普高',m.plan2026Gaozhong],['zz','中职',m.plan2026Zhongzhi],
+      ['area','老区专项',m.plan2026RevolutionaryArea],['veteran','退役军人专项',m.plan2026RetiredMilitary],['rural','村医定向',m.plan2026RuralDoctor]
+    ]).filter(t=>t[2]>0);
+    if(!paths.length||paths.reduce((n,t)=>n+t[2],0)!==m.plan2026)return;
+    const find=key=>paths.find(row=>row[0]===key);
+    const requested=ref.getAll('path').length===1?ref.get('path'):'';
+    const special=paths.filter(([key])=>['area','veteran','rural'].includes(key));
+    const hint=requested==='zx'&&special.length===1?special[0]:find(requested);
+    const mismatch=['gz','zz','area','veteran','rural','bk','zx'].includes(requested)&&!hint;
+    let selected=hint?.[0]||(!mismatch&&paths.length===1?paths[0][0]:'');
+    const section=document.createElement('section');section.id='origin-offer';
+    section.setAttribute('aria-labelledby','origin-title');
+    section.innerHTML='<header><div class="origin-year">2026 年历史计划</div>'+
+      '<h1 id="origin-title">'+text(g.name)+'</h1><div class="origin-code">专业目录代码 '+text(g.code||'待核')+'</div></header>';
+    box.prepend(section);
+    section.append(card);
+    const exam=card.querySelector('.offer-exam'),summary=exam?.querySelector('strong');
+    if(summary&&exam.lastChild?.nodeType===3&&exam.lastChild.textContent.trim().startsWith(summary.textContent)){
+      exam.lastChild.textContent=exam.lastChild.textContent.trim().slice(summary.textContent.length);
+    }
+    const number=card.querySelector('.offer-numbers');
+    number.querySelector('span').textContent='合计 '+m.plan2026+' 人';
+    card.querySelector('.special-counts')?.remove();
+    const pick=document.createElement('div');pick.className='origin-pick';
+    pick.innerHTML='<div class="origin-options" role="group" aria-label="2026 年各通道计划">'+paths.map(([key,label,n])=>
+      '<button type="button" data-choice="'+key+'">'+label+' <strong>'+n+'</strong> 人</button>').join('')+'</div>'+
+      '<p class="origin-hint" role="status"></p>';
+    number.after(pick);
+    const note=pick.querySelector('.origin-hint'),options=pick.querySelectorAll('button');
+    const tools=document.createElement('div');tools.className='origin-tools';
+    tools.append(wish,card.querySelector('[data-compare-id]'));card.append(tools);
+    const saved=()=>{
+      try{
+        const rows=JSON.parse(localStorage.getItem('anhui_danzhao_wishes_v2')||'[]');
+        return Array.isArray(rows)&&rows.map(window.currentMajor).find(w=>w?.id===id&&w.name===g.name&&w.code===g.code);
+      }catch{return null}
+    };
+    function syncOrigin(){
+      const row=saved(),path=row?(row.path||(paths.length===1?paths[0][0]:'')):selected;
+      const name=find(path)?.[1];
+      wish.dataset.path=name?path:'';
+      wish.setAttribute('aria-label',(row?'查看已加入的志愿':'加入志愿')+'，'+c.name+'，'+g.name+'，'+(name||'通道待选'));
+      for(const button of options){
+        button.setAttribute('aria-pressed',String(button.dataset.choice===path));
+        button.disabled=!!row||(paths.length===1&&!mismatch);
+      }
+      wish.disabled=!row&&mismatch&&!name;
+      note.textContent=row?'已加入'+(name?' · '+name:' · 通道待选')+'，可在志愿清单调整。':
+        name?'已选'+name+(paths.length>1?'，再次点击可取消。':'。'):'可点选报考通道，也可以加入后再选。';
+      if(wish.disabled)note.textContent=requested==='zx'&&special.length?'请先点选具体的专项计划。':'原通道没有对应的 2026 年计划，请核对后另选通道。';
+      if(['area','veteran','rural'].includes(path))note.textContent+='专项资格请查当年章程。';
+    }
+    for(const button of options)button.addEventListener('click',()=>{
+      selected=selected===button.dataset.choice?'':button.dataset.choice;
+      syncOrigin();
+    });
+    syncOrigin();
+    syncActive=syncOrigin;
+    // Keep all other schools in their original order and preserve the delegated compare handler.
+    if(actions)section.after(actions);
+    (actions||section).after(panel);
+    const info=box.querySelector('.major-info'),heading=box.querySelector('.section-title');
+    const remaining=grid.children.length;
+    if(info&&heading){
+      info.querySelector('b').textContent='2026 年计划';
+      const description=info.querySelector('b').nextSibling;
+      if(description?.nodeType===3)description.textContent='　';
+      heading.textContent=remaining?'其他开设院校 · '+remaining+' 所':'该专业仅查到这所院校的计划';
+      if(remaining)heading.title='按计划人数排序';
+    }
+    if(!remaining)grid.remove();
+  }
+  window.addEventListener('DOMContentLoaded',showOrigin,{once:true});
+  window.addEventListener('study-rows',()=>syncActive());
+  window.addEventListener('pageshow',()=>syncActive());
+  window.addEventListener('storage',e=>{if(!e.key||e.key==='anhui_danzhao_wishes_v2')syncActive()});
+  // A different school can share this exact major URL. Restore the list locally on fragment navigation.
+  window.addEventListener('hashchange',e=>{
+    if(![e.oldURL,e.newURL].some(url=>new URLSearchParams(new URL(url).hash.slice(1)).has('school')))return;
+    const box=document.getElementById('major-detail-body'),panel=document.getElementById('teaching');
+    if(!box||!panel||typeof renderMajorDetail!=='function'||typeof COLLEGES==='undefined')return;
+    const actions=document.getElementById('save-major')?.parentElement;
+    if(actions&&box.contains(actions))box.before(actions);
+    if(box.contains(panel))box.before(panel);
+    syncActive=()=>{};
+    // A fresh wrapper avoids retaining earlier delegated comparison handlers.
+    box.replaceWith(box.cloneNode(false));
+    renderMajorDetail();
+    showOrigin();
+    window.scrollTo(0,0);
+  });
+  })();
+  </script>
 </body>
 </html>
