@@ -802,7 +802,7 @@ document.addEventListener('DOMContentLoaded',()=>{renderFavorites();renderFooter
   function init(){
     if(typeof COLLEGES==='undefined')return;
     if(page==='college-detail')rememberSchool();
-    if(page==='major-detail')bindMajor();
+    if(page==='major-detail'&&typeof majorGroups==='function')bindMajor();
     if(page==='index'){home();window.addEventListener('pageshow',home);window.addEventListener('storage',home)}
     if(page==='favorites')personal();
   }
