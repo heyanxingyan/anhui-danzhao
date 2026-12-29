@@ -6,11 +6,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>我的备考 - 安徽单招信息查询</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiIgZmlsbD0ibm9uZSI+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iOCIgZmlsbD0iIzIzNTRlZSIvPjxwYXRoIGQ9Ik0yIDI1IDEzIDUuNWEyLjEgMi4xIDAgMCAxIDMuNy4xbDMuNiA3LTQuMiAzLjgtMi4xLTQuM0w3IDI1WiIgZmlsbD0id2hpdGUiLz48cGF0aCBkPSJtMTEgMjUgMTEuNi0xMi41TDMwIDI1aC02bC0yLjctNS4xLTUgNS4xWiIgZmlsbD0iIzllZWVmZiIvPjxwYXRoIGQ9Ik0yNCAxLjhjLjggMy4yIDEuNiA0IDQuOCA0LjgtMy4yLjgtNCAxLjYtNC44IDQuOC0uOC0zLjItMS42LTQtNC44LTQuOEMyMi40IDUuOCAyMy4yIDUgMjQgMS44WiIgZmlsbD0id2hpdGUiLz48L3N2Zz4=">
-  <link rel="preload" as="script" href="js/data-major-search.js?v=20261229d">
-  <link rel="preload" as="script" href="js/app-study.js?v=20261229d">
-  <link rel="preload" as="style" href="css/academic.css?v=20261229d">
-  <script src="js/init.js?v=20261229d" defer></script>
-  <link rel="preload" as="style" href="css/study.css?v=20261229d">
+  <link rel="preload" as="script" fetchpriority="high" href="js/data-major-search.js?v=20261229e">
+  <link rel="preload" as="script" href="js/app-study.js?v=20261229e">
+  <link rel="preload" as="style" href="css/academic.css?v=20261229e">
+  <script src="js/init.js?v=20261229e" defer></script>
+  <link rel="preload" as="style" href="css/study.css?v=20261229e">
 <style id="early-personal">
 *{box-sizing:border-box}
 body{margin:0;background:#f3f6fb;color:#121f37;font:14px/1.55 system-ui,sans-serif}
@@ -41,6 +41,15 @@ body.quick-start #profile summary:after{content:"";width:8px;height:8px;border:s
 body.quick-start #profile[open] summary:after{transform:rotate(225deg)}
 body.quick-start #profile summary::-webkit-details-marker{display:none}
 body.quick-start #quick-study{border-left:3px solid #4382f5}
+#local-schemes{margin-bottom:14px;overflow-wrap:anywhere}
+#local-schemes>div:first-child{font-weight:600;font-size:17px;margin-bottom:10px}
+#local-schemes select,#local-schemes button{font:inherit;font-size:16px;border:0;background:#fff;color:#112d54;border-radius:12px;padding:10px 12px;width:100%;min-height:44px;opacity:1}
+#local-schemes a,#local-schemes>div>div{display:block;color:inherit;text-decoration:none;padding:12px 0;border-bottom:1px solid #ffffff38}
+#local-schemes span,#local-schemes small{display:block;color:#d7ecff;font-size:13px;margin-top:5px}
+#local-schemes small{margin-top:12px}
+#local-schemes button{margin-top:8px}
+@media(prefers-color-scheme:dark){#local-schemes select,#local-schemes button{color-scheme:dark;background:#11294c;color:#fff}}
+#local-schemes summary{min-height:44px;padding:12px 0;cursor:pointer}
 </style>
 </head>
 <body class="quick-start" data-page="favorites">
@@ -96,6 +105,79 @@ body.quick-start #quick-study{border-left:3px solid #4382f5}
         const rows=read('wishes_v2').filter(r=>r&&valid(r.id)&&typeof r.name==='string');
         const favs=[...new Set(read('favs').map(v=>typeof v==='string'?Number(v):v).filter(valid))];
         const box=document.getElementById('local-preview');
+        // Saved choices can be read before the public catalogue arrives. Never edit the active plan here.
+        if(['#schemes','#plan'].includes(location.hash)){
+          const el=(tag,text)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;return n};
+          const panel=el('section');panel.id='local-schemes';
+          const line=el('div'),pick=el('select'),items=el('div'),note=el('small');
+          pick.id='local-plan-choice';pick.setAttribute('aria-label','预览本机方案');
+          panel.append(line,pick,items,note);
+          box.append(panel);box.hidden=false;
+          let plans=[],active='';
+          const paths={gz:'普高普通',zz:'中职普通',bk:'对口本科',area:'老区专项',veteran:'退役军人专项',rural:'村医定向'};
+          function render(){
+            const i=pick.selectedIndex,p=plans[i];
+            if(!p)return;
+            const saved=p.rows.filter(w=>w&&typeof w.name==='string');
+            line.textContent=(i?'备选':'当前')+'方案 · '+saved.length+' 项志愿';
+            items.replaceChildren();
+            const add=w=>{
+              const known=valid(w.id),a=el(known?'a':'div');
+              if(known)a.href='college-detail.html?id='+w.id;
+              a.append(el('b',(known?names[w.id]:'院校待核')+' · '+w.name.slice(0,80)));
+              const time=t=>typeof t==='string'&&/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(t)?t.replace('T',' '):'';
+              const start=time(w.from),end=time(w.to);
+              const period=start||end?(start||'待填')+' 至 '+(start&&start.slice(0,10)===end.slice(0,10)?end.slice(11):end||'待填'):'时间未填';
+              a.append(el('span',(Object.hasOwn(paths,w.path)?paths[w.path]:'通道待核')+' · '+period));
+              items.append(a);
+            };
+            let cursor=0;
+            const more=el('button','继续查看');more.type='button';
+            const append=()=>{
+              const next=saved.slice(cursor,cursor+6);next.forEach(add);cursor+=next.length;
+              if(cursor<saved.length)items.append(more);else more.remove();
+            };
+            more.onclick=append;append();
+            if(!saved.length)items.append(el('p','这套方案还没有志愿。'));
+            panel.querySelector('details')?.remove();
+            const others=[...new Set(read('favs').map(v=>typeof v==='string'?Number(v):v).filter(valid))].filter(id=>!saved.some(w=>w.id===id));
+            if(others.length){
+              const extra=el('details');extra.append(el('summary','其他院校收藏 · '+others.length+' 所'));
+              for(const id of others){const a=el('a',names[id]+' ›');a.href='college-detail.html?id='+id;extra.append(a)}
+              panel.append(extra);
+            }
+            note.textContent='本机只读预览 · 北京时间。'+(i?'当前方案仍是「'+active+'」。':'')+'专业和通道以完整清单为准。';
+          }
+          function refreshPlans(){
+            let s;try{s=JSON.parse(localStorage.getItem('anhui_danzhao_student_v1'))}catch{}
+            active=typeof s?.active==='string'?s.active:'默认方案';
+            plans=[{name:active,rows:read('wishes_v2')},...(Array.isArray(s?.schemes)?s.schemes:[]).filter(x=>typeof x?.name==='string'&&Array.isArray(x.rows)).slice(0,11)];
+            const prev=pick.value;
+            pick.replaceChildren(...plans.map(p=>new Option(p.name,p.name)));
+            pick.disabled=plans.length===1;
+            if(plans.some(p=>p.name===prev))pick.value=prev;
+            render();
+          }
+          pick.onchange=render;refreshPlans();
+          document.getElementById('local-status').textContent='正在读取招生计划和完整报考提醒。';
+          const changed=e=>{if(!e.key||['anhui_danzhao_student_v1','anhui_danzhao_wishes_v2','anhui_danzhao_favs'].includes(e.key))refreshPlans()};
+          window.addEventListener('storage',changed);
+          const finish=window.studyReady;
+          window.studyReady=()=>{
+            window.removeEventListener('storage',changed);
+            const open=pick.selectedIndex>0&&['#schemes','#plan'].includes(location.hash);
+            const focused=pick===document.activeElement;
+            finish();
+            const view=document.getElementById('scheme-compare'),peer=view?.querySelector('select');
+            if(open&&peer&&Array.from(peer.options).some(o=>o.value===pick.value)){
+              peer.value=pick.value;view.open=true;
+
+              if(focused)peer.focus({preventScroll:true});
+              requestAnimationFrame(()=>view.scrollIntoView({block:'start',behavior:'instant'}));
+            }else if(focused)document.getElementById('plan-selector')?.focus({preventScroll:true});
+          };
+          return;
+        }
         if(!rows.length&&!favs.length)return;
         const title=document.createElement('strong');
         title.textContent='本机记录 · '+rows.length+' 项志愿 · '+favs.length+' 个院校收藏';
@@ -286,8 +368,8 @@ body.quick-start #quick-study{border-left:3px solid #4382f5}
       };
     })();
     </script>
-    <link rel="stylesheet" href="css/academic.css?v=20261229d">
-    <link rel="stylesheet" href="css/study.css?v=20261229d">
+    <link rel="stylesheet" href="css/academic.css?v=20261229e">
+    <link rel="stylesheet" href="css/study.css?v=20261229e">
   <details id="matches" class="study-panel">
     <summary>选校报告 · 2026 年参考</summary>
     <p>逐项匹配已选条件。专业全名相同的优先，再按对应通道计划数从多到少展示，每条院校记录展示一个专业，最多六条。计划数不代表录取概率。</p>
@@ -350,8 +432,8 @@ body.quick-start #quick-study{border-left:3px solid #4382f5}
     <div class="tabbar"></div>
   </div>
 
-  <script src="js/data-major-search.js?v=20261229d" defer></script>
-  <script src="js/app-study.js?v=20261229d" defer></script>
+  <script src="js/data-major-search.js?v=20261229e" defer></script>
+  <script src="js/app-study.js?v=20261229e" defer></script>
 </body>
 </html>
 
