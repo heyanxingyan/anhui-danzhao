@@ -156,6 +156,7 @@ if(typeof Image==='function' && typeof document!=='undefined' && document.curren
     image.src=new URL(path,site).href;
   };
   const page=document.body.dataset.page;
+  const badgeVersion=new URL(document.currentScript.src).search;
   function hydrateImages(){
     const loadBadges=()=>ready('campus/seals.webp','badges-ready');
     const hot=page==='index'&&document.querySelector('#hot-colleges');
@@ -165,7 +166,20 @@ if(typeof Image==='function' && typeof document!=='undefined' && document.curren
         observer.disconnect();loadBadges();
       },{rootMargin:'180px 0px'});
       observer.observe(hot);
-    }else if(page!=='college-detail'||document.querySelector('#detail-head .seal'))loadBadges();
+    }else if(page!=='college-detail')loadBadges();
+    else {
+      const badge=document.querySelector('#detail-head .seal');
+      const id=badge?.className.match(/(?:^|\s)s(\d+)(?:\s|$)/)?.[1];
+      // Fetch one original cell. The full atlas remains available for lists and failures.
+      if(id&&[1,2,4,6,8,9,10,12,14,15,16,20,21,24,25,26,28,30,31,33,35,37,38,39,40,41,44,45,47,49,50,51,54,55,57,60,62,63,64,66,67,69,70,72,74,75,79,81,82,83,84,85,87,88,91,5,18,29,42,52,76,78,80,86,92,93,7,34,46,61,65].includes(Number(id))){
+        const sheet=document.createElement('link');
+        sheet.rel='stylesheet';sheet.fetchPriority='low';
+        sheet.href=new URL('css/seal-'+id+'.css'+badgeVersion,site).href;
+        sheet.onload=()=>document.documentElement.classList.add('badges-ready');
+        sheet.onerror=loadBadges;
+        document.head.appendChild(sheet);
+      }
+    }
     if(page==='college-detail'){
       const id=Number(new URLSearchParams(location.search).get('id'));
       const key=id===94?35:id===95?55:id;
